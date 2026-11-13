@@ -7,7 +7,7 @@
  * is named *.min.js). Also loads the JS translations at runtime via
  * wp_set_script_translations().
  *
- * 1233 strings.
+ * 1231 strings.
  */
 
 ( function () {
@@ -38,10 +38,8 @@
 	__( "AI Chat", "wdesignkit" );
 	__( "AI Compatible", "wdesignkit" );
 	__( "AI Credits", "wdesignkit" );
-	__( "AI Snippets", "wdesignkit" );
 	__( "AI Support", "wdesignkit" );
 	__( "AI Templates", "wdesignkit" );
-	__( "AI Widgets", "wdesignkit" );
 	__( "AI blog posts", "wdesignkit" );
 	__( "AI is thinking", "wdesignkit" );
 	__( "AI server request failed", "wdesignkit" );

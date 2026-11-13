@@ -11190,6 +11190,10 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 				$token = $this->wdkit_login_user_token( $email );
 				$args  = array( 'token' => $token );
 
+				// Clear stored license data on every logout, including a "session" login
+				// (Remember me unticked), so the Pro-only notices such as the BF banner come back.
+				delete_option( 'wdkit_licence_data' );
+
 				if ( 'session' !== $logout_type ) {
 					delete_transient( 'wdkit_auth_' . wdesignkit_cloud_session_key( $email ) );
 
@@ -11199,8 +11203,6 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 						Wdkit_Import_Remote::forget_registration();
 					}
 
-					// Clear stored license data on logout so banner shows again
-					delete_option( 'wdkit_licence_data' );
 					$response = WDesignKit_Data_Query::get_data( 'logout', $args );
 				}
 			}

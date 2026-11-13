@@ -2,21 +2,21 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: WDesignKit - AI Templates, Widget Builder & MCP Workflow 2.8.1\n"
+"Project-Id-Version: WDesignKit – AI Website Builder for WordPress with MCP & AI Widget Builder 2.8.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wdesignkit\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-05T11:49:42+00:00\n"
+"POT-Creation-Date: 2026-11-12T12:36:27+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wdesignkit\n"
 
 #. Plugin Name of the plugin
 #: wdesignkit.php
-msgid "WDesignKit - AI Templates, Widget Builder & MCP Workflow"
+msgid "WDesignKit – AI Website Builder for WordPress with MCP & AI Widget Builder"
 msgstr ""
 
 #. Plugin URI of the plugin
@@ -876,7 +876,7 @@ msgstr ""
 #: includes/admin/api/class-wdkit-theme-builder.php:75
 #: includes/admin/class-api.php:233
 #: includes/admin/hooks/class-wdkit-login-ajax.php:74
-#: build/wdk-i18n-strings.js:914
+#: build/wdk-i18n-strings.js:912
 msgid "Something went wrong."
 msgstr ""
 
@@ -1034,7 +1034,7 @@ msgstr ""
 #: includes/admin/hooks/class-wdkit-login-ajax.php:414
 #: includes/admin/hooks/class-wdkit-preset-ajax.php:307
 #: includes/admin/hooks/class-wdkit-widget-ajax.php:1559
-#: build/wdk-i18n-strings.js:933
+#: build/wdk-i18n-strings.js:931
 msgid "Success"
 msgstr ""
 
@@ -1049,7 +1049,7 @@ msgstr ""
 #: includes/admin/class-api.php:865
 #: includes/admin/class-api.php:1245
 #: includes/admin/class-api.php:1246
-#: build/wdk-i18n-strings.js:49
+#: build/wdk-i18n-strings.js:47
 msgid "API Error"
 msgstr ""
 
@@ -1242,7 +1242,7 @@ msgstr ""
 #: includes/admin/class-api.php:3830
 #: includes/admin/class-api.php:8293
 #: includes/admin/class-api.php:9339
-#: build/wdk-i18n-strings.js:913
+#: build/wdk-i18n-strings.js:911
 msgid "Something went wrong"
 msgstr ""
 
@@ -1550,24 +1550,24 @@ msgstr ""
 msgid "Rollback Successful, Plugin Re-activated"
 msgstr ""
 
-#: includes/admin/class-api.php:11400
+#: includes/admin/class-api.php:11402
 msgid "Dark Mode Updated"
 msgstr ""
 
-#: includes/admin/class-api.php:11986
+#: includes/admin/class-api.php:11988
 msgid "Insufficient permissions to validate PHP code."
 msgstr ""
 
-#: includes/admin/class-api.php:12007
-#: includes/admin/class-api.php:12028
+#: includes/admin/class-api.php:12009
+#: includes/admin/class-api.php:12030
 msgid "Expected PHP code as a string."
 msgstr ""
 
-#: includes/admin/class-api.php:12038
+#: includes/admin/class-api.php:12040
 msgid "No PHP code to validate."
 msgstr ""
 
-#: includes/admin/class-api.php:12051
+#: includes/admin/class-api.php:12053
 msgid "PHP syntax is valid"
 msgstr ""
 
@@ -1982,17 +1982,17 @@ msgstr ""
 
 #: includes/admin/hooks/class-wdkit-widget-ajax.php:624
 #: includes/admin/hooks/class-wdkit-widget-ajax.php:654
-#: build/wdk-i18n-strings.js:680
+#: build/wdk-i18n-strings.js:678
 msgid "PHP error — widget not saved"
 msgstr ""
 
 #: includes/admin/hooks/class-wdkit-widget-ajax.php:907
-#: build/wdk-i18n-strings.js:1058
+#: build/wdk-i18n-strings.js:1056
 msgid "Updates Saved!"
 msgstr ""
 
 #: includes/admin/hooks/class-wdkit-widget-ajax.php:908
-#: build/wdk-i18n-strings.js:1197
+#: build/wdk-i18n-strings.js:1195
 msgid "Your changes have been saved successfully."
 msgstr ""
 
@@ -2027,22 +2027,22 @@ msgstr ""
 
 #: includes/admin/hooks/class-wdkit-widget-ajax.php:1105
 #: includes/admin/hooks/class-wdkit-widget-ajax.php:1157
-#: build/wdk-i18n-strings.js:1147
+#: build/wdk-i18n-strings.js:1145
 msgid "Widget Exported Fail"
 msgstr ""
 
 #: includes/admin/hooks/class-wdkit-widget-ajax.php:1148
-#: build/wdk-i18n-strings.js:1148
+#: build/wdk-i18n-strings.js:1146
 msgid "Widget Exported"
 msgstr ""
 
 #: includes/admin/hooks/class-wdkit-widget-ajax.php:1149
-#: build/wdk-i18n-strings.js:1204
+#: build/wdk-i18n-strings.js:1202
 msgid "Your widget has been exported successfully."
 msgstr ""
 
 #: includes/admin/hooks/class-wdkit-widget-ajax.php:1158
-#: build/wdk-i18n-strings.js:912
+#: build/wdk-i18n-strings.js:910
 msgid "Something went wrong! please try again later."
 msgstr ""
 
@@ -2275,12 +2275,12 @@ msgid "The import session no longer exists. Start the import again."
 msgstr ""
 
 #: includes/admin/import/class-wdkit-import-wizard.php:519
-#: build/wdk-i18n-strings.js:462
+#: build/wdk-i18n-strings.js:460
 msgid "Imported Blog Posts"
 msgstr ""
 
 #: includes/admin/import/class-wdkit-import-wizard.php:520
-#: build/wdk-i18n-strings.js:465
+#: build/wdk-i18n-strings.js:463
 msgid "Importing Blog Posts"
 msgstr ""
 
@@ -2308,6 +2308,74 @@ msgstr ""
 
 #: includes/admin/import/class-wdkit-page-importer.php:2495
 msgid "Imported Page"
+msgstr ""
+
+#: includes/admin/notices/class-wdkit-bf-banner.php:141
+msgid "WDesignKit Black Friday Sale is Live - Get Up to 40% OFF on Pro Plans"
+msgstr ""
+
+#: includes/admin/notices/class-wdkit-bf-banner.php:142
+msgid "Build websites faster with AI Templates, AI Widget Builder and MCP Workflows. Save up to 40% on Pro plans this Black Friday."
+msgstr ""
+
+#: includes/admin/notices/class-wdkit-bf-banner.php:143
+msgid "Get Up to 40% OFF"
+msgstr ""
+
+#: includes/admin/notices/class-wdkit-bf-banner.php:144
+msgid "Compare Free vs Pro"
+msgstr ""
+
+#: includes/admin/notices/class-wdkit-bf-banner.php:146
+msgid "Elementor & Gutenberg Templates"
+msgstr ""
+
+#: includes/admin/notices/class-wdkit-bf-banner.php:147
+msgid "AI Templates & AI Widget Builder"
+msgstr ""
+
+#: includes/admin/notices/class-wdkit-bf-banner.php:148
+msgid "Widgets for Elementor, Gutenberg & Bricks"
+msgstr ""
+
+#: includes/admin/notices/class-wdkit-bf-banner.php:149
+msgid "1-Click Widget Converter"
+msgstr ""
+
+#: includes/admin/notices/class-wdkit-bf-banner.php:155
+msgid "Unlimited Websites at 40% OFF this Black Friday"
+msgstr ""
+
+#: includes/admin/notices/class-wdkit-bf-banner.php:156
+msgid "Your WDesignKit license has expired or is invalid. Upgrade to get unlimited websites, White Label and the full WDesignKit toolkit."
+msgstr ""
+
+#: includes/admin/notices/class-wdkit-bf-banner.php:157
+msgid "Upgrade Now"
+msgstr ""
+
+#: includes/admin/notices/class-wdkit-bf-banner.php:160
+msgid "Build Unlimited Client Websites"
+msgstr ""
+
+#: includes/admin/notices/class-wdkit-bf-banner.php:161
+msgid "White Label Under Your Own Brand"
+msgstr ""
+
+#: includes/admin/notices/class-wdkit-bf-banner.php:162
+msgid "AI Widget Builder & MCP Workflows"
+msgstr ""
+
+#: includes/admin/notices/class-wdkit-bf-banner.php:163
+msgid "Full Premium Template & Widget Library"
+msgstr ""
+
+#: includes/admin/notices/class-wdkit-bf-banner.php:201
+msgid "Black Friday Sale"
+msgstr ""
+
+#: includes/admin/notices/class-wdkit-bf-banner.php:265
+msgid "You are not allowed to perform this action"
 msgstr ""
 
 #: includes/admin/notices/class-wdkit-deactivate-survey.php:133
@@ -2344,7 +2412,7 @@ msgid "Other"
 msgstr ""
 
 #: includes/admin/notices/class-wdkit-plugin-page.php:95
-#: build/wdk-i18n-strings.js:878
+#: build/wdk-i18n-strings.js:876
 msgid "Settings"
 msgstr ""
 
@@ -2354,7 +2422,7 @@ msgstr ""
 
 #: includes/admin/notices/class-wdkit-plugin-page.php:97
 #: includes/admin/notices/class-wdkit-rating.php:288
-#: build/wdk-i18n-strings.js:606
+#: build/wdk-i18n-strings.js:604
 msgid "Need Help?"
 msgstr ""
 
@@ -2539,7 +2607,7 @@ msgid "You Haven't Saved Templates Yet."
 msgstr ""
 
 #: includes/widget-load/elementor/wb-controller.php:92
-#: build/wdk-i18n-strings.js:852
+#: build/wdk-i18n-strings.js:850
 msgid "Select Template"
 msgstr ""
 
@@ -2563,7 +2631,7 @@ msgstr ""
 
 #: wdesignkit.php:292
 #: assets/js/main/wdkit-cross-copy-paste.js:1070
-#: build/wdk-i18n-strings.js:168
+#: build/wdk-i18n-strings.js:166
 msgid "Close"
 msgstr ""
 
@@ -2580,7 +2648,7 @@ msgid "Save Page in WDesignKit"
 msgstr ""
 
 #: assets/js/main/elementor/elementor-editor.js:70
-#: build/wdk-i18n-strings.js:825
+#: build/wdk-i18n-strings.js:823
 msgid "Save in WDesignKit"
 msgstr ""
 
@@ -2614,12 +2682,12 @@ msgstr ""
 
 #: assets/js/main/wdkit-cross-copy-paste.js:416
 #: assets/js/main/wdkit-cross-copy-paste.js:520
-#: build/wdk-i18n-strings.js:253
+#: build/wdk-i18n-strings.js:251
 msgid "Downloading Widget"
 msgstr ""
 
 #: assets/js/main/wdkit-cross-copy-paste.js:428
-#: build/wdk-i18n-strings.js:720
+#: build/wdk-i18n-strings.js:718
 msgid "Please log in to WDesignKit to download this widget."
 msgstr ""
 
@@ -2869,4763 +2937,4755 @@ msgid "AI Credits"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:41
-msgid "AI Snippets"
-msgstr ""
-
-#: build/wdk-i18n-strings.js:42
 msgid "AI Support"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:43
+#: build/wdk-i18n-strings.js:42
 msgid "AI Templates"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:44
-msgid "AI Widgets"
-msgstr ""
-
-#: build/wdk-i18n-strings.js:45
+#: build/wdk-i18n-strings.js:43
 msgid "AI blog posts"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:46
+#: build/wdk-i18n-strings.js:44
 msgid "AI is thinking"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:47
+#: build/wdk-i18n-strings.js:45
 msgid "AI server request failed"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:48
+#: build/wdk-i18n-strings.js:46
 msgid "AND"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:50
+#: build/wdk-i18n-strings.js:48
 msgid "Above Header Section"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:51
+#: build/wdk-i18n-strings.js:49
 msgid "Access advanced design options like Sticky Headers, available only in Elementor Pro. Take your website's user experience to the next level!"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:52
+#: build/wdk-i18n-strings.js:50
 msgid "Action"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:53
+#: build/wdk-i18n-strings.js:51
 msgid "Activate Now"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:54
+#: build/wdk-i18n-strings.js:52
 msgid "Activate WDesignKit"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:55
+#: build/wdk-i18n-strings.js:53
 msgid "Activate Your Pro License to Access Pro Widgets"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:56
+#: build/wdk-i18n-strings.js:54
 msgid "Activate"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:57
+#: build/wdk-i18n-strings.js:55
 msgid "Add Additional Content"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:58
+#: build/wdk-i18n-strings.js:56
 msgid "Add Controller"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:59
+#: build/wdk-i18n-strings.js:57
 msgid "Add Custom Sanitizer"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:60
+#: build/wdk-i18n-strings.js:58
 msgid "Add Licence Key"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:61
+#: build/wdk-i18n-strings.js:59
 msgid "Add More"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:62
+#: build/wdk-i18n-strings.js:60
 msgid "Add New Workspace"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:63
+#: build/wdk-i18n-strings.js:61
 msgid "Add Nofollow"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:64
+#: build/wdk-i18n-strings.js:62
 msgid "Add Section"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:65
+#: build/wdk-i18n-strings.js:63
 msgid "Add Your Images Here (Supported: PNG, JPEG, WebP, AVIF| Limit: 20 MB)"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:66
+#: build/wdk-i18n-strings.js:64
 msgid "Add a CSS class (e.g., .my-class) or ID (e.g., #my-id) to target and style elements."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:67
+#: build/wdk-i18n-strings.js:65
 msgid "Add a section"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:68
+#: build/wdk-i18n-strings.js:66
 msgid "Add common questions and answers related to your plugin."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:69
+#: build/wdk-i18n-strings.js:67
 msgid "Add custom classes to control wrapper in the panel. "
 msgstr ""
 
-#: build/wdk-i18n-strings.js:70
+#: build/wdk-i18n-strings.js:68
 msgid "Add more information to get even better first version of website. This might useful in AI Content Import templates. Few templates doesn't support those fields for now. These information are just for your content for template. We do not store any of those information on our side."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:71
+#: build/wdk-i18n-strings.js:69
 msgid "Add relevant keywords to help categorize your plugin."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:72
+#: build/wdk-i18n-strings.js:70
 msgid "Add the names of contributors involved in the plugin development."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:73
+#: build/wdk-i18n-strings.js:71
 msgid "Add your WDesignKit, Nexter Blocks, The Plus Addons, UiChemy or other keys to activate and get benefits of pro version."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:74
+#: build/wdk-i18n-strings.js:72
 msgid "Add"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:75
+#: build/wdk-i18n-strings.js:73
 msgid "Address"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:76
+#: build/wdk-i18n-strings.js:74
 msgid "Adds sample pages and media matching the selected demo preview."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:77
+#: build/wdk-i18n-strings.js:75
 msgid "Admin Role Required to Download"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:78
+#: build/wdk-i18n-strings.js:76
 msgid "Advanced Options"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:79
+#: build/wdk-i18n-strings.js:77
 msgid "Affiliate-Program"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:80
+#: build/wdk-i18n-strings.js:78
 msgid "After"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:81
+#: build/wdk-i18n-strings.js:79
 msgid "Ag"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:82
+#: build/wdk-i18n-strings.js:80
 msgid "Agree to contribute to make WDesignKit better by sharing non-sensitive details."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:83
+#: build/wdk-i18n-strings.js:81
 msgid "Alert Type"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:84
+#: build/wdk-i18n-strings.js:82
 msgid "Align Type"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:85
+#: build/wdk-i18n-strings.js:83
 msgid "Align-Center"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:86
+#: build/wdk-i18n-strings.js:84
 msgid "Align-Justify"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:87
+#: build/wdk-i18n-strings.js:85
 msgid "Align-Left"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:88
+#: build/wdk-i18n-strings.js:86
 msgid "Align-Right"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:89
+#: build/wdk-i18n-strings.js:87
 msgid "All"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:90
+#: build/wdk-i18n-strings.js:88
 msgid "Alpha"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:91
+#: build/wdk-i18n-strings.js:89
 msgid "Already Pro? Activate Now"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:92
+#: build/wdk-i18n-strings.js:90
 msgid "An array of available CSS units like px, em, rem, %, deg, vh or custom."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:93
+#: build/wdk-i18n-strings.js:91
 msgid "An array of key => value pairs: [ 'key' => 'value', ... ]"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:94
+#: build/wdk-i18n-strings.js:92
 msgid "An array of ranges for each register size."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:95
+#: build/wdk-i18n-strings.js:93
 msgid "An error occurred while updating the widget."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:96
+#: build/wdk-i18n-strings.js:94
 msgid "And finally, which language should I write your content in?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:97
+#: build/wdk-i18n-strings.js:95
 msgid "Any social profiles to link — Instagram, Facebook, LinkedIn? Paste them in any order, I will work out which is which."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:98
+#: build/wdk-i18n-strings.js:96
 msgid "Applied Filter :"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:99
+#: build/wdk-i18n-strings.js:97
 msgid "Apply Key"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:100
+#: build/wdk-i18n-strings.js:98
 msgid "Apply"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:101
+#: build/wdk-i18n-strings.js:99
 msgid "Are you sure you want to delete this snippet?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:102
+#: build/wdk-i18n-strings.js:100
 msgid "Are you sure you want to replace this snippet ?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:103
+#: build/wdk-i18n-strings.js:101
 msgid "Are you sure you want to replace this template ?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:104
+#: build/wdk-i18n-strings.js:102
 msgid "Are you sure you want to sync this widget ?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:105
+#: build/wdk-i18n-strings.js:103
 msgid "Attach an image, or paste a link"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:106
+#: build/wdk-i18n-strings.js:104
 msgid "Attach logo"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:107
+#: build/wdk-i18n-strings.js:105
 msgid "Attributes"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:108
+#: build/wdk-i18n-strings.js:106
 msgid "Author Name is too long"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:109
+#: build/wdk-i18n-strings.js:107
 msgid "Author Name"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:110
+#: build/wdk-i18n-strings.js:108
 msgid "Author URL"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:111
+#: build/wdk-i18n-strings.js:109
 msgid "Author name must be less than 50 characters"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:112
+#: build/wdk-i18n-strings.js:110
 msgid "BETA"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:113
+#: build/wdk-i18n-strings.js:111
 msgid "BOTTOM"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:114
+#: build/wdk-i18n-strings.js:112
 msgid "Back to Login"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:115
+#: build/wdk-i18n-strings.js:113
 msgid "Back to home"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:116
+#: build/wdk-i18n-strings.js:114
 msgid "Back to login"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:117
+#: build/wdk-i18n-strings.js:115
 msgid "Back"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:118
+#: build/wdk-i18n-strings.js:116
 msgid "Background Color Change"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:119
+#: build/wdk-i18n-strings.js:117
 msgid "Bad Request"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:120
+#: build/wdk-i18n-strings.js:118
 msgid "Basic Requirements"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:121
+#: build/wdk-i18n-strings.js:119
 msgid "Beautiful name! Now, give me a quick description of your business so I can craft content that feels just right."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:122
+#: build/wdk-i18n-strings.js:120
 msgid "Beautiful name! Now, give me a quick description of your business so I can write words that truly fit "
 msgstr ""
 
-#: build/wdk-i18n-strings.js:123
+#: build/wdk-i18n-strings.js:121
 msgid "Before"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:124
+#: build/wdk-i18n-strings.js:122
 msgid "Blur Background"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:125
+#: build/wdk-i18n-strings.js:123
 msgid "Blur"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:126
+#: build/wdk-i18n-strings.js:124
 msgid "Bottom Border Styling"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:127
+#: build/wdk-i18n-strings.js:125
 msgid "Bricks Elements Builder"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:128
+#: build/wdk-i18n-strings.js:126
 msgid "Bricks Theme"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:129
+#: build/wdk-i18n-strings.js:127
 msgid "Bricks"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:130
+#: build/wdk-i18n-strings.js:128
 msgid "Browse Our Templates"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:131
+#: build/wdk-i18n-strings.js:129
 msgid "Browse Snippets"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:132
+#: build/wdk-i18n-strings.js:130
 msgid "Browse Templates"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:133
+#: build/wdk-i18n-strings.js:131
 msgid "Browse Widgets"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:134
+#: build/wdk-i18n-strings.js:132
 msgid "Browse and use ready-made templates."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:135
+#: build/wdk-i18n-strings.js:133
 msgid "Builder"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:136
+#: build/wdk-i18n-strings.js:134
 msgid "Business Name"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:137
+#: build/wdk-i18n-strings.js:135
 msgid "Business Tagline"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:138
+#: build/wdk-i18n-strings.js:136
 msgid "Business name"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:139
+#: build/wdk-i18n-strings.js:137
 msgid "Buy Credits"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:140
+#: build/wdk-i18n-strings.js:138
 msgid "Buy Extra AI Credits"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:141
+#: build/wdk-i18n-strings.js:139
 msgid "Buy More Credits"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:142
+#: build/wdk-i18n-strings.js:140
 msgid "Buy Now"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:143
+#: build/wdk-i18n-strings.js:141
 msgid "By accepting this you agree to our"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:144
+#: build/wdk-i18n-strings.js:142
 msgid "By clicking continue, you agree to our "
 msgstr ""
 
-#: build/wdk-i18n-strings.js:145
+#: build/wdk-i18n-strings.js:143
 msgid "CSS code editor. Press Escape, then Tab, to leave the editor."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:146
+#: build/wdk-i18n-strings.js:144
 msgid "CSS"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:147
+#: build/wdk-i18n-strings.js:145
 msgid "Can Not Find Widget, Please Try Again Later!"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:148
+#: build/wdk-i18n-strings.js:146
 msgid "Cancel"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:149
+#: build/wdk-i18n-strings.js:147
 msgid "Categories"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:150
+#: build/wdk-i18n-strings.js:148
 msgid "Category"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:151
+#: build/wdk-i18n-strings.js:149
 msgid "Center"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:152
+#: build/wdk-i18n-strings.js:150
 msgid "Change Log"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:153
+#: build/wdk-i18n-strings.js:151
 msgid "Changelog"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:154
+#: build/wdk-i18n-strings.js:152
 msgid "Characters"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:155
+#: build/wdk-i18n-strings.js:153
 msgid "Check our other products"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:156
+#: build/wdk-i18n-strings.js:154
 msgid "Choose What Your Site Needs"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:157
+#: build/wdk-i18n-strings.js:155
 msgid "Choose Your Website Images"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:158
+#: build/wdk-i18n-strings.js:156
 msgid "Choose between Normal or RawHTML output type."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:159
+#: build/wdk-i18n-strings.js:157
 msgid "Choose colours & fonts"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:160
+#: build/wdk-i18n-strings.js:158
 msgid "Choose what usage details you share with us."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:161
+#: build/wdk-i18n-strings.js:159
 msgid "Classes"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:162
+#: build/wdk-i18n-strings.js:160
 msgid "Classic"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:163
+#: build/wdk-i18n-strings.js:161
 msgid "Clear All Filters"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:164
+#: build/wdk-i18n-strings.js:162
 msgid "Click the heart icon on any snippet to add it to your favorites."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:165
+#: build/wdk-i18n-strings.js:163
 msgid "Click to know more"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:166
+#: build/wdk-i18n-strings.js:164
 msgid "Click to refresh and check your login status."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:167
+#: build/wdk-i18n-strings.js:165
 msgid "Click to try again."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:169
+#: build/wdk-i18n-strings.js:167
 msgid "Cloud Workspace"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:170
+#: build/wdk-i18n-strings.js:168
 msgid "Code Snippet"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:171
+#: build/wdk-i18n-strings.js:169
 msgid "Code"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:172
+#: build/wdk-i18n-strings.js:170
 msgid "Color & Image"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:173
+#: build/wdk-i18n-strings.js:171
 msgid "Color"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:174
+#: build/wdk-i18n-strings.js:172
 msgid "Colours & fonts selected ✓"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:175
+#: build/wdk-i18n-strings.js:173
 msgid "Colours"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:176
+#: build/wdk-i18n-strings.js:174
 msgid "Coming Soon"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:177
+#: build/wdk-i18n-strings.js:175
 msgid "Complete login in the new tab first, refresh will enable automatically."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:178
+#: build/wdk-i18n-strings.js:176
 msgid "Conditions"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:179
+#: build/wdk-i18n-strings.js:177
 msgid "Continue via Login Key"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:180
+#: build/wdk-i18n-strings.js:178
 msgid "Continue with"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:181
+#: build/wdk-i18n-strings.js:179
 msgid "Continue"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:182
+#: build/wdk-i18n-strings.js:180
 msgid "Contributors"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:183
+#: build/wdk-i18n-strings.js:181
 msgid "Controls"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:184
+#: build/wdk-i18n-strings.js:182
 msgid "Conversion Not Available"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:185
+#: build/wdk-i18n-strings.js:183
 msgid "Convert to"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:186
+#: build/wdk-i18n-strings.js:184
 msgid "Convert"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:187
+#: build/wdk-i18n-strings.js:185
 msgid "Converting your widget"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:188
+#: build/wdk-i18n-strings.js:186
 msgid "Converting"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:189
+#: build/wdk-i18n-strings.js:187
 msgid "Copy to Workspace"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:190
+#: build/wdk-i18n-strings.js:188
 msgid "Copy to workspace"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:191
+#: build/wdk-i18n-strings.js:189
 msgid "Core Gutenberg"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:192
+#: build/wdk-i18n-strings.js:190
 msgid "Couldn’t reach WDesignKit to check your credits. Please try again."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:193
+#: build/wdk-i18n-strings.js:191
 msgid "Create "
 msgstr ""
 
-#: build/wdk-i18n-strings.js:194
+#: build/wdk-i18n-strings.js:192
 msgid "Create Account"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:195
+#: build/wdk-i18n-strings.js:193
 msgid "Create New Category"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:196
+#: build/wdk-i18n-strings.js:194
 msgid "Create Widget"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:197
+#: build/wdk-i18n-strings.js:195
 msgid "Create Workspace"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:198
+#: build/wdk-i18n-strings.js:196
 msgid "Create an account"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:199
+#: build/wdk-i18n-strings.js:197
 msgid "Create and customize your own widgets."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:200
+#: build/wdk-i18n-strings.js:198
 msgid "Create your account to get started."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:201
+#: build/wdk-i18n-strings.js:199
 msgid "Create your free account to import "
 msgstr ""
 
-#: build/wdk-i18n-strings.js:202
+#: build/wdk-i18n-strings.js:200
 msgid "Credit Limit Reached!"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:203
+#: build/wdk-i18n-strings.js:201
 msgid "Credits used for AI content and image generation during the import process. On average, one page consumes ~20 credits, though usage may vary by template."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:204
+#: build/wdk-i18n-strings.js:202
 msgid "Cross Domain Copy/Paste"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:205
+#: build/wdk-i18n-strings.js:203
 msgid "Current Version"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:206
+#: build/wdk-i18n-strings.js:204
 msgid "Current Widget"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:207
+#: build/wdk-i18n-strings.js:205
 msgid "Custom Icon"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:208
+#: build/wdk-i18n-strings.js:206
 msgid "Custom Svg"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:209
+#: build/wdk-i18n-strings.js:207
 msgid "Custom Title"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:210
+#: build/wdk-i18n-strings.js:208
 msgid "Custom attributes string that come as a string of comma-delimited key|value pairs."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:211
+#: build/wdk-i18n-strings.js:209
 msgid "Customize branding with your own identity.   "
 msgstr ""
 
-#: build/wdk-i18n-strings.js:212
+#: build/wdk-i18n-strings.js:210
 msgid "Customize"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:213
+#: build/wdk-i18n-strings.js:211
 msgid "Danger"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:214
+#: build/wdk-i18n-strings.js:212
 msgid "Dark"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:215
+#: build/wdk-i18n-strings.js:213
 msgid "Data Sharing"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:216
+#: build/wdk-i18n-strings.js:214
 msgid "Date"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:217
+#: build/wdk-i18n-strings.js:215
 msgid "Datetime-Local"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:218
+#: build/wdk-i18n-strings.js:216
 msgid "Default Count"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:219
+#: build/wdk-i18n-strings.js:217
 msgid "Default Value"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:220
+#: build/wdk-i18n-strings.js:218
 msgid "Default color in RGB, RGBA, or HEX format."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:221
+#: build/wdk-i18n-strings.js:219
 msgid "Default"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:222
+#: build/wdk-i18n-strings.js:220
 msgid "Delete Snippet"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:223
+#: build/wdk-i18n-strings.js:221
 msgid "Delete all WDesignKit plugin data (templates/widgets)"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:224
+#: build/wdk-i18n-strings.js:222
 msgid "Delete all the WDesignKit promotion related data."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:225
+#: build/wdk-i18n-strings.js:223
 msgid "Delete all the Widget Builder widget data."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:226
+#: build/wdk-i18n-strings.js:224
 msgid "Delete the selected database permanently."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:227
+#: build/wdk-i18n-strings.js:225
 msgid "Delete"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:228
+#: build/wdk-i18n-strings.js:226
 msgid "Describe a widget and let AI build it."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:229
+#: build/wdk-i18n-strings.js:227
 msgid "Description"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:230
+#: build/wdk-i18n-strings.js:228
 msgid "Design Template"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:231
+#: build/wdk-i18n-strings.js:229
 msgid "Design Templates"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:232
+#: build/wdk-i18n-strings.js:230
 msgid "Desktop"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:233
+#: build/wdk-i18n-strings.js:231
 msgid "Details are not valid"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:234
+#: build/wdk-i18n-strings.js:232
 msgid "Developer/Agency"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:235
+#: build/wdk-i18n-strings.js:233
 msgid "Dismissible"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:236
+#: build/wdk-i18n-strings.js:234
 msgid "Do you have a logo? Attach an image or paste a link, or skip and I'll set up type-based branding for you."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:237
+#: build/wdk-i18n-strings.js:235
 msgid "Do you have a tagline that captures your business in one line? I'd love to feature it."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:238
+#: build/wdk-i18n-strings.js:236
 msgid "Do you want to load jQuery ?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:239
+#: build/wdk-i18n-strings.js:237
 msgid "Do you want to replace this?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:240
+#: build/wdk-i18n-strings.js:238
 msgid "Don't have an account?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:241
+#: build/wdk-i18n-strings.js:239
 msgid "Down-Arrow"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:242
+#: build/wdk-i18n-strings.js:240
 msgid "Download Complete"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:243
+#: build/wdk-i18n-strings.js:241
 msgid "Download Completed"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:244
+#: build/wdk-i18n-strings.js:242
 msgid "Download Failed"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:245
+#: build/wdk-i18n-strings.js:243
 msgid "Download Plugin"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:246
+#: build/wdk-i18n-strings.js:244
 msgid "Download Snippet"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:247
+#: build/wdk-i18n-strings.js:245
 msgid "Download Snippets"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:248
+#: build/wdk-i18n-strings.js:246
 msgid "Download WP Plugin"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:249
+#: build/wdk-i18n-strings.js:247
 msgid "Download Widget as Plugin"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:250
+#: build/wdk-i18n-strings.js:248
 msgid "Download ZIP"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:251
+#: build/wdk-i18n-strings.js:249
 msgid "Download failed. Please try again."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:252
+#: build/wdk-i18n-strings.js:250
 msgid "Download"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:254
+#: build/wdk-i18n-strings.js:252
 msgid "Draft"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:255
+#: build/wdk-i18n-strings.js:253
 msgid "Drag & Drop or Upload Widget ZIP File Here"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:256
+#: build/wdk-i18n-strings.js:254
 msgid "Drag & drop or upload an image file here"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:257
+#: build/wdk-i18n-strings.js:255
 msgid "Drop Down Value"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:258
+#: build/wdk-i18n-strings.js:256
 msgid "Drop in ready pricing, FAQ or contact blocks."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:259
+#: build/wdk-i18n-strings.js:257
 msgid "Duplicate"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:260
+#: build/wdk-i18n-strings.js:258
 msgid "Dynamic"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:261
+#: build/wdk-i18n-strings.js:259
 msgid "E-icons"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:262
+#: build/wdk-i18n-strings.js:260
 msgid "E.g. +1 (213) 449-4470"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:263
+#: build/wdk-i18n-strings.js:261
 msgid "E.g. 123 Street...."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:264
+#: build/wdk-i18n-strings.js:262
 msgid "E.g. 221B Baker Street, London"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:265
+#: build/wdk-i18n-strings.js:263
 msgid "E.g. Apple Inc."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:266
+#: build/wdk-i18n-strings.js:264
 msgid "E.g. Baked fresh, made with love"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:267
+#: build/wdk-i18n-strings.js:265
 msgid "E.g. Book a free demo"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:268
+#: build/wdk-i18n-strings.js:266
 msgid "E.g. Bright Bakery Co."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:269
+#: build/wdk-i18n-strings.js:267
 msgid "E.g. Think Different"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:270
+#: build/wdk-i18n-strings.js:268
 msgid "E.g. We craft handmade pastries daily using organic ingredients."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:271
+#: build/wdk-i18n-strings.js:269
 msgid "E.g. admin@gmail.com"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:272
+#: build/wdk-i18n-strings.js:270
 msgid "Edit Widget Information"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:273
+#: build/wdk-i18n-strings.js:271
 msgid "Edit in New Tab"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:274
+#: build/wdk-i18n-strings.js:272
 msgid "Edit"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:275
+#: build/wdk-i18n-strings.js:273
 msgid "Editor Type"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:276
+#: build/wdk-i18n-strings.js:274
 msgid "Elementor Page Builder"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:277
+#: build/wdk-i18n-strings.js:275
 msgid "Elementor Plugin"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:278
+#: build/wdk-i18n-strings.js:276
 msgid "Elementor Pro"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:279
+#: build/wdk-i18n-strings.js:277
 msgid "Elementor Widget Builder"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:280
+#: build/wdk-i18n-strings.js:278
 msgid "Elementor Widgets"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:281
+#: build/wdk-i18n-strings.js:279
 msgid "Elementor"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:282
+#: build/wdk-i18n-strings.js:280
 msgid "Email is not valid"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:283
+#: build/wdk-i18n-strings.js:281
 msgid "Email is not valid."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:284
+#: build/wdk-i18n-strings.js:282
 msgid "Email"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:285
+#: build/wdk-i18n-strings.js:283
 msgid "Email:"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:286
+#: build/wdk-i18n-strings.js:284
 msgid "Enable any one feature to continue!"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:287
+#: build/wdk-i18n-strings.js:285
 msgid "Enable copy and paste between different domains."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:288
+#: build/wdk-i18n-strings.js:286
 msgid "Enable or disable WDesignKit Abilities. When off, WDesignKit does not register its abilities with the WordPress Abilities API, so AI tools and MCP clients cannot use them."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:289
+#: build/wdk-i18n-strings.js:287
 msgid "Enable or disable the Code Snippet feature. Disabling it will also turn off Browse Snippets, My Snippets, and workspace snippet options."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:290
+#: build/wdk-i18n-strings.js:288
 msgid "Enable this if you want us to append unique class at all possible places in your CSS file. If Disabled, You will need to manage it manually from your end."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:291
+#: build/wdk-i18n-strings.js:289
 msgid "Enable/Disable Bricks Widget builder and all Bricks Widgets."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:292
+#: build/wdk-i18n-strings.js:290
 msgid "Enable/Disable Core Gutenberg Widget Builder and all Core Gutenberg Widgets."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:293
+#: build/wdk-i18n-strings.js:291
 msgid "Enable/Disable Elementor Builder Control the Elementor page builder. Only enabled templates will remain active."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:294
+#: build/wdk-i18n-strings.js:292
 msgid "Enable/Disable Elementor widget builder and all Elementor widgets."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:295
+#: build/wdk-i18n-strings.js:293
 msgid "Enable/Disable Gutenberg Builder Control the Gutenberg page builder. Only enabled templates will remain active."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:296
+#: build/wdk-i18n-strings.js:294
 msgid "Enable/Disable Nexter Gutenberg Widget builder and all Nexter Gutenberg Widgets."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:297
+#: build/wdk-i18n-strings.js:295
 msgid "Enable/Disable Templates Feature Manage all template-related options, including downloading, uploading, and workspace functionalities."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:298
+#: build/wdk-i18n-strings.js:296
 msgid "Enable/Disable WDesignKit Copy and WDesignKit Paste inside Elementor editor."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:299
+#: build/wdk-i18n-strings.js:297
 msgid "Enable/Disable WDesignKit Copy and WDesignKit Paste inside Gutenberg editor."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:300
+#: build/wdk-i18n-strings.js:298
 msgid "Enable/Disable Widget Builder Control access to the No-Code Widget Builder, including widget creation, and upload/download options for Elementor, Gutenberg and Bricks."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:301
+#: build/wdk-i18n-strings.js:299
 msgid "End"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:302
+#: build/wdk-i18n-strings.js:300
 msgid "English"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:303
+#: build/wdk-i18n-strings.js:301
 msgid "Enjoying WDesignKit?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:304
+#: build/wdk-i18n-strings.js:302
 msgid "Enter Author Name"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:305
+#: build/wdk-i18n-strings.js:303
 msgid "Enter Author URL"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:306
+#: build/wdk-i18n-strings.js:304
 msgid "Enter CSS properties (e.g., color, font-size, background-color) to apply to the selected class or ID."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:307
+#: build/wdk-i18n-strings.js:305
 msgid "Enter Change Log"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:308
+#: build/wdk-i18n-strings.js:306
 msgid "Enter Contributors"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:309
+#: build/wdk-i18n-strings.js:307
 msgid "Enter Developer Name"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:310
+#: build/wdk-i18n-strings.js:308
 msgid "Enter FAQ"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:311
+#: build/wdk-i18n-strings.js:309
 msgid "Enter Licence URL"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:312
+#: build/wdk-i18n-strings.js:310
 msgid "Enter New Widget Name"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:313
+#: build/wdk-i18n-strings.js:311
 msgid "Enter PHP Version"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:314
+#: build/wdk-i18n-strings.js:312
 msgid "Enter Plugin Description"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:315
+#: build/wdk-i18n-strings.js:313
 msgid "Enter Plugin Name"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:316
+#: build/wdk-i18n-strings.js:314
 msgid "Enter Plugin Prefix"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:317
+#: build/wdk-i18n-strings.js:315
 msgid "Enter Plugin Slug"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:318
+#: build/wdk-i18n-strings.js:316
 msgid "Enter Short Description"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:319
+#: build/wdk-i18n-strings.js:317
 msgid "Enter Snippet Description"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:320
+#: build/wdk-i18n-strings.js:318
 msgid "Enter Snippet Name"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:321
+#: build/wdk-i18n-strings.js:319
 msgid "Enter Tags"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:322
+#: build/wdk-i18n-strings.js:320
 msgid "Enter Template Name"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:323
+#: build/wdk-i18n-strings.js:321
 msgid "Enter Text Domain"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:324
+#: build/wdk-i18n-strings.js:322
 msgid "Enter URL for users to get more information about this widget."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:325
+#: build/wdk-i18n-strings.js:323
 msgid "Enter Version"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:326
+#: build/wdk-i18n-strings.js:324
 msgid "Enter Web URL"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:327
+#: build/wdk-i18n-strings.js:325
 msgid "Enter Widget Name"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:328
+#: build/wdk-i18n-strings.js:326
 msgid "Enter WordPress Version"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:329
+#: build/wdk-i18n-strings.js:327
 msgid "Enter a unique identifier used for the plugin folder and references."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:330
+#: build/wdk-i18n-strings.js:328
 msgid "Enter a unique text domain used for translations and localization."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:331
+#: build/wdk-i18n-strings.js:329
 msgid "Enter keywords to allow searching in elementor editor."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:332
+#: build/wdk-i18n-strings.js:330
 msgid "Enter the URL of an external CSS library (CDN). You can search for a CSS CDN online or paste the link directly here."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:333
+#: build/wdk-i18n-strings.js:331
 msgid "Enter the URL of an external JS library (CDN). You can search for a JS CDN online or paste the link directly here."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:334
+#: build/wdk-i18n-strings.js:332
 msgid "Enter the name of the plugin author or organization."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:335
+#: build/wdk-i18n-strings.js:333
 msgid "Enter the name users will see for your plugin."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:336
+#: build/wdk-i18n-strings.js:334
 msgid "Enter workspace name"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:337
+#: build/wdk-i18n-strings.js:335
 msgid "Enter your Widget Name"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:338
+#: build/wdk-i18n-strings.js:336
 msgid "Enter your credentials to access your account."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:339
+#: build/wdk-i18n-strings.js:337
 msgid "Enter your email to receive a password reset link."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:340
+#: build/wdk-i18n-strings.js:338
 msgid "Enter your email"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:341
+#: build/wdk-i18n-strings.js:339
 msgid "Enter your login key to access your account."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:342
+#: build/wdk-i18n-strings.js:340
 msgid "Error Handling"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:343
+#: build/wdk-i18n-strings.js:341
 msgid "Error"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:344
+#: build/wdk-i18n-strings.js:342
 msgid "Everything’s set up. You can start customizing or explore your new site right away."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:345
+#: build/wdk-i18n-strings.js:343
 msgid "Exclude Inline Options"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:346
+#: build/wdk-i18n-strings.js:344
 msgid "Existing Licence Keys"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:347
+#: build/wdk-i18n-strings.js:345
 msgid "Existing Snippet"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:348
+#: build/wdk-i18n-strings.js:346
 msgid "Existing Template"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:349
+#: build/wdk-i18n-strings.js:347
 msgid "Explore 500+ Newly Added Template Kits, Pages & Sections"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:350
+#: build/wdk-i18n-strings.js:348
 msgid "Explore the differences between Nexter Blocks and WDesignKit to see what's included in each!"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:351
+#: build/wdk-i18n-strings.js:349
 msgid "Explore the differences between The Plus Addons and WDesignKit to see what's included in each!"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:352
+#: build/wdk-i18n-strings.js:350
 msgid "FAQ"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:353
+#: build/wdk-i18n-strings.js:351
 msgid "Facebook"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:354
+#: build/wdk-i18n-strings.js:352
 msgid "Fail to Generate AI content"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:355
+#: build/wdk-i18n-strings.js:353
 msgid "Fail to Import Template"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:356
+#: build/wdk-i18n-strings.js:354
 msgid "Fail to Save"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:357
+#: build/wdk-i18n-strings.js:355
 msgid "Fail to get Template JSON"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:358
+#: build/wdk-i18n-strings.js:356
 msgid "Fail to get import Template"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:359
+#: build/wdk-i18n-strings.js:357
 msgid "Fail to import Template JSON"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:360
+#: build/wdk-i18n-strings.js:358
 msgid "Fail to import Template"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:361
+#: build/wdk-i18n-strings.js:359
 msgid "Fail! Can not Saved"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:362
+#: build/wdk-i18n-strings.js:360
 msgid "Failed to fetch kit snippets"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:363
+#: build/wdk-i18n-strings.js:361
 msgid "Failed to fetch template data. Please try again."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:364
+#: build/wdk-i18n-strings.js:362
 msgid "Failed to load kit data. Please check your connection and try again."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:365
+#: build/wdk-i18n-strings.js:363
 msgid "Failed to load kit snippets. Please try again."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:366
+#: build/wdk-i18n-strings.js:364
 msgid "Failed to update favorite status. Please try again."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:367
+#: build/wdk-i18n-strings.js:365
 msgid "Failed to update widget files."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:368
+#: build/wdk-i18n-strings.js:366
 msgid "Favorite"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:369
+#: build/wdk-i18n-strings.js:367
 msgid "Feature Disabled. Enable from Settings Panel."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:370
+#: build/wdk-i18n-strings.js:368
 msgid "Featured Image"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:371
+#: build/wdk-i18n-strings.js:369
 msgid "Features Manager"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:372
+#: build/wdk-i18n-strings.js:370
 msgid "Features for storing the workspace in cloud for smooth collaboration"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:373
+#: build/wdk-i18n-strings.js:371
 msgid "Field that will be used as the repeater title in the fields list when the item is minimized."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:374
+#: build/wdk-i18n-strings.js:372
 msgid "Figma Design Templates"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:375
+#: build/wdk-i18n-strings.js:373
 msgid "Filters"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:376
+#: build/wdk-i18n-strings.js:374
 msgid "Finalized Settings"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:377
+#: build/wdk-i18n-strings.js:375
 msgid "Finalizing Settings"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:378
+#: build/wdk-i18n-strings.js:376
 msgid "Finish"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:379
+#: build/wdk-i18n-strings.js:377
 msgid "First action"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:380
+#: build/wdk-i18n-strings.js:378
 msgid "Font Style"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:381
+#: build/wdk-i18n-strings.js:379
 msgid "Font-Awesome"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:382
+#: build/wdk-i18n-strings.js:380
 msgid "Fonts"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:383
+#: build/wdk-i18n-strings.js:381
 msgid "For security reasons, only administrator users can download snippets."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:384
+#: build/wdk-i18n-strings.js:382
 msgid "Forgot Password"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:385
+#: build/wdk-i18n-strings.js:383
 msgid "Forgot Password?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:386
+#: build/wdk-i18n-strings.js:384
 msgid "Free / Pro"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:387
+#: build/wdk-i18n-strings.js:385
 msgid "Free"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:388
+#: build/wdk-i18n-strings.js:386
 msgid "Free/Pro"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:389
+#: build/wdk-i18n-strings.js:387
 msgid "Full Pages"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:390
+#: build/wdk-i18n-strings.js:388
 msgid "General Settings"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:391
+#: build/wdk-i18n-strings.js:389
 msgid "Get Elementor Pro"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:392
+#: build/wdk-i18n-strings.js:390
 msgid "Get Free Support"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:393
+#: build/wdk-i18n-strings.js:391
 msgid "Get Premium Support"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:394
+#: build/wdk-i18n-strings.js:392
 msgid "Get Pro Version to Download"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:395
+#: build/wdk-i18n-strings.js:393
 msgid "Get Pro"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:396
+#: build/wdk-i18n-strings.js:394
 msgid "Get Started"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:397
+#: build/wdk-i18n-strings.js:395
 msgid "Get WDesignKit Pro"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:398
+#: build/wdk-i18n-strings.js:396
 msgid "Get a Free Elementor Navigation Menu Widget with The Plus Addons for Elementor"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:399
+#: build/wdk-i18n-strings.js:397
 msgid "Global Color"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:400
+#: build/wdk-i18n-strings.js:398
 msgid "Global Settings"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:401
+#: build/wdk-i18n-strings.js:399
 msgid "Global Style"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:402
+#: build/wdk-i18n-strings.js:400
 msgid "Global colours and fonts could not be applied."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:403
+#: build/wdk-i18n-strings.js:401
 msgid "Global"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:404
+#: build/wdk-i18n-strings.js:402
 msgid "Go Back"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:405
+#: build/wdk-i18n-strings.js:403
 msgid "Go to Settings"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:406
+#: build/wdk-i18n-strings.js:404
 msgid "Google"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:407
+#: build/wdk-i18n-strings.js:405
 msgid "Gradient"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:408
+#: build/wdk-i18n-strings.js:406
 msgid "Gutenberg Blocks Builder"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:409
+#: build/wdk-i18n-strings.js:407
 msgid "Gutenberg Blocks"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:410
+#: build/wdk-i18n-strings.js:408
 msgid "Gutenberg Page Builder"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:411
+#: build/wdk-i18n-strings.js:409
 msgid "Gutenberg"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:412
+#: build/wdk-i18n-strings.js:410
 msgid "H1"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:413
+#: build/wdk-i18n-strings.js:411
 msgid "H2"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:414
+#: build/wdk-i18n-strings.js:412
 msgid "H3"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:415
+#: build/wdk-i18n-strings.js:413
 msgid "H4"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:416
+#: build/wdk-i18n-strings.js:414
 msgid "H5"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:417
+#: build/wdk-i18n-strings.js:415
 msgid "H6"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:418
+#: build/wdk-i18n-strings.js:416
 msgid "HTML code editor. Press Escape, then Tab, to leave the editor."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:419
+#: build/wdk-i18n-strings.js:417
 msgid "HTML tags are not allowed."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:420
+#: build/wdk-i18n-strings.js:418
 msgid "HTML"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:421
+#: build/wdk-i18n-strings.js:419
 msgid "Header Effects"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:422
+#: build/wdk-i18n-strings.js:420
 msgid "Header Scroll Distance"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:423
+#: build/wdk-i18n-strings.js:421
 msgid "Header Shrinking"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:424
+#: build/wdk-i18n-strings.js:422
 msgid "Header and Footer section"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:425
+#: build/wdk-i18n-strings.js:423
 msgid "Header/Footer deferred"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:426
+#: build/wdk-i18n-strings.js:424
 msgid "Help Link"
 msgstr ""
 
 #. translators: %s: plugin name, rebranded on a white-labelled install.
-#: build/wdk-i18n-strings.js:428
+#: build/wdk-i18n-strings.js:426
 #, js-format
 msgid "Help make %s faster and more stable. Share basic setup info so we can catch conflicts and ship fixes quicker. Never sold, never shared with third parties."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:429
+#: build/wdk-i18n-strings.js:427
 msgid "Helpdesk"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:430
+#: build/wdk-i18n-strings.js:428
 msgid "Hi there! 👋 I'm so excited to help bring your vision to life. What should we call your business?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:431
+#: build/wdk-i18n-strings.js:429
 msgid "Hide Header on Scroll Down"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:432
+#: build/wdk-i18n-strings.js:430
 msgid "Hide Licence Key Tab?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:433
+#: build/wdk-i18n-strings.js:431
 msgid "Hide Plugin RollBack Tab?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:434
+#: build/wdk-i18n-strings.js:432
 msgid "Hide all Help Links?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:435
+#: build/wdk-i18n-strings.js:433
 msgid "Hide all Plugin Updates related News?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:436
+#: build/wdk-i18n-strings.js:434
 msgid "Hmm, I couldn’t find any valid social profile links. Paste links like instagram.com/name or feel free to skip."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:437
+#: build/wdk-i18n-strings.js:435
 msgid "Hmm, that email doesn’t look right. Give it another try, or feel free to skip."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:438
+#: build/wdk-i18n-strings.js:436
 msgid "Hmm, that link doesn’t look right. Give it another try, or attach a file instead."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:439
+#: build/wdk-i18n-strings.js:437
 msgid "Hmm, that number doesn’t look right. Give it another try, or feel free to skip."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:440
+#: build/wdk-i18n-strings.js:438
 msgid "Horizontal"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:441
+#: build/wdk-i18n-strings.js:439
 msgid "How to Install ?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:442
+#: build/wdk-i18n-strings.js:440
 msgid "How to get Login Key?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:443
+#: build/wdk-i18n-strings.js:441
 msgid "How to get a key?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:444
+#: build/wdk-i18n-strings.js:442
 msgid "How to get key?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:445
+#: build/wdk-i18n-strings.js:443
 msgid "I know Purchase key and Login Key is different."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:446
+#: build/wdk-i18n-strings.js:444
 msgid "I need to recheck Login Key"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:447
+#: build/wdk-i18n-strings.js:445
 msgid "Icon"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:448
+#: build/wdk-i18n-strings.js:446
 msgid "If enabled, it won’t load original images and will use placeholder images instead, which you can replace later."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:449
+#: build/wdk-i18n-strings.js:447
 msgid "Image & Svg"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:450
+#: build/wdk-i18n-strings.js:448
 msgid "Image limit exceeded"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:451
+#: build/wdk-i18n-strings.js:449
 msgid "Image size must be less than 2 mb."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:452
+#: build/wdk-i18n-strings.js:450
 msgid "Image"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:453
+#: build/wdk-i18n-strings.js:451
 msgid "Import Dummy Content"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:454
+#: build/wdk-i18n-strings.js:452
 msgid "Import Failed"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:455
+#: build/wdk-i18n-strings.js:453
 msgid "Import Method"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:456
+#: build/wdk-i18n-strings.js:454
 msgid "Import Template"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:457
+#: build/wdk-i18n-strings.js:455
 msgid "Import Templates"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:458
+#: build/wdk-i18n-strings.js:456
 msgid "Import Widget"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:459
+#: build/wdk-i18n-strings.js:457
 msgid "Import as Wireframe"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:460
+#: build/wdk-i18n-strings.js:458
 msgid "Import with Global Color"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:461
+#: build/wdk-i18n-strings.js:459
 msgid "Import"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:463
+#: build/wdk-i18n-strings.js:461
 msgid "Imported Products"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:464
+#: build/wdk-i18n-strings.js:462
 msgid "Imported Site Content"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:466
+#: build/wdk-i18n-strings.js:464
 msgid "Importing JSON Template"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:467
+#: build/wdk-i18n-strings.js:465
 msgid "Importing Products"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:468
+#: build/wdk-i18n-strings.js:466
 msgid "Importing Site Content"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:469
+#: build/wdk-i18n-strings.js:467
 msgid "In Progress"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:470
+#: build/wdk-i18n-strings.js:468
 msgid "Inline"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:471
+#: build/wdk-i18n-strings.js:469
 msgid "Input Type"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:472
+#: build/wdk-i18n-strings.js:470
 msgid "Insert CSS Library"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:473
+#: build/wdk-i18n-strings.js:471
 msgid "Insert JS Library"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:474
+#: build/wdk-i18n-strings.js:472
 msgid "Insert valid Image"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:475
+#: build/wdk-i18n-strings.js:473
 msgid "Instagram"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:476
+#: build/wdk-i18n-strings.js:474
 msgid "Install & Activate"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:477
+#: build/wdk-i18n-strings.js:475
 msgid "Install Now"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:478
+#: build/wdk-i18n-strings.js:476
 msgid "Install Plus Addons for Elementor Plugin for Free Navigation Menu"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:479
+#: build/wdk-i18n-strings.js:477
 msgid "Install Required Plugin"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:480
+#: build/wdk-i18n-strings.js:478
 msgid "Installation Failed!"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:481
+#: build/wdk-i18n-strings.js:479
 msgid "Installation Failed"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:482
+#: build/wdk-i18n-strings.js:480
 msgid "Installation Successful!"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:483
+#: build/wdk-i18n-strings.js:481
 msgid "Installation failed for Bricks Theme"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:484
+#: build/wdk-i18n-strings.js:482
 msgid "Installation failed for Elementor Plugin"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:485
+#: build/wdk-i18n-strings.js:483
 msgid "Installation failed for Nexter Blocks Plugin"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:486
+#: build/wdk-i18n-strings.js:484
 msgid "Installed "
 msgstr ""
 
-#: build/wdk-i18n-strings.js:487
+#: build/wdk-i18n-strings.js:485
 msgid "Installed Bricks Theme"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:488
+#: build/wdk-i18n-strings.js:486
 msgid "Installed Elementor Plugin"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:489
+#: build/wdk-i18n-strings.js:487
 msgid "Installed Nexter Blocks Plugin"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:490
+#: build/wdk-i18n-strings.js:488
 msgid "Installed Plugins & Theme"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:491
+#: build/wdk-i18n-strings.js:489
 msgid "Installed Required Plugin"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:492
+#: build/wdk-i18n-strings.js:490
 msgid "Installing "
 msgstr ""
 
-#: build/wdk-i18n-strings.js:493
+#: build/wdk-i18n-strings.js:491
 msgid "Installing Bricks Theme"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:494
+#: build/wdk-i18n-strings.js:492
 msgid "Installing Elementor Plugin"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:495
+#: build/wdk-i18n-strings.js:493
 msgid "Installing Nexter Blocks Plugin"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:496
+#: build/wdk-i18n-strings.js:494
 msgid "Installing Plugins & Theme"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:497
+#: build/wdk-i18n-strings.js:495
 msgid "Installing Plugins and Theme"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:498
+#: build/wdk-i18n-strings.js:496
 msgid "Installing Required Plugin"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:499
+#: build/wdk-i18n-strings.js:497
 msgid "Invalid Email Format"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:500
+#: build/wdk-i18n-strings.js:498
 msgid "Invalid Login Details"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:501
+#: build/wdk-i18n-strings.js:499
 msgid "Invalid Login Key"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:502
+#: build/wdk-i18n-strings.js:500
 msgid "Invalid Plugin Name"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:503
+#: build/wdk-i18n-strings.js:501
 msgid "Invalid Plugin Slug"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:504
+#: build/wdk-i18n-strings.js:502
 msgid "Invalid URL Format"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:505
+#: build/wdk-i18n-strings.js:503
 msgid "Invalid characters detected"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:506
+#: build/wdk-i18n-strings.js:504
 msgid "Invalid characters in Plugin Name"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:507
+#: build/wdk-i18n-strings.js:505
 msgid "Invalid key entered"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:508
+#: build/wdk-i18n-strings.js:506
 msgid "Invalid request parameters. Please check your filters."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:509
+#: build/wdk-i18n-strings.js:507
 msgid "Is External"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:510
+#: build/wdk-i18n-strings.js:508
 msgid "It seems to be empty!"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:511
+#: build/wdk-i18n-strings.js:509
 msgid "It seems you haven’t selected any image yet !"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:512
+#: build/wdk-i18n-strings.js:510
 msgid "I’ve read this and want to continue."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:513
+#: build/wdk-i18n-strings.js:511
 msgid "JAVASCRIPT"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:514
+#: build/wdk-i18n-strings.js:512
 msgid "JS"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:515
+#: build/wdk-i18n-strings.js:513
 msgid "JavaScript code editor. Press Escape, then Tab, to leave the editor."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:516
+#: build/wdk-i18n-strings.js:514
 msgid "Join Facebook Community"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:517
+#: build/wdk-i18n-strings.js:515
 msgid "Just the basics for now. You can always add the rest from your site later."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:518
+#: build/wdk-i18n-strings.js:516
 msgid "Justify"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:519
+#: build/wdk-i18n-strings.js:517
 msgid "Keep & continue"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:520
+#: build/wdk-i18n-strings.js:518
 msgid "Keep your designs in the cloud and reuse them."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:521
+#: build/wdk-i18n-strings.js:519
 msgid "Kept the kit’s own colours & fonts"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:522
+#: build/wdk-i18n-strings.js:520
 msgid "Key error, check and fix"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:523
+#: build/wdk-i18n-strings.js:521
 msgid "Key:"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:524
+#: build/wdk-i18n-strings.js:522
 msgid "Keyboard: press Escape, then Tab, to move focus out of the code editor."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:525
+#: build/wdk-i18n-strings.js:523
 msgid "Keywords"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:526
+#: build/wdk-i18n-strings.js:524
 msgid "Kits"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:527
+#: build/wdk-i18n-strings.js:525
 msgid "LEFT"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:528
+#: build/wdk-i18n-strings.js:526
 msgid "Label Block"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:529
+#: build/wdk-i18n-strings.js:527
 msgid "Label"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:530
+#: build/wdk-i18n-strings.js:528
 msgid "Landscape"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:531
+#: build/wdk-i18n-strings.js:529
 msgid "Language"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:532
+#: build/wdk-i18n-strings.js:530
 msgid "Latest Version : "
 msgstr ""
 
-#: build/wdk-i18n-strings.js:533
+#: build/wdk-i18n-strings.js:531
 msgid "Latest Version"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:534
+#: build/wdk-i18n-strings.js:532
 msgid "Layout"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:535
+#: build/wdk-i18n-strings.js:533
 msgid "Left"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:536
+#: build/wdk-i18n-strings.js:534
 msgid "Left-Arrow"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:537
+#: build/wdk-i18n-strings.js:535
 msgid "Let me Try again"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:538
+#: build/wdk-i18n-strings.js:536
 msgid "Licence Key"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:539
+#: build/wdk-i18n-strings.js:537
 msgid "Licence URL"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:540
+#: build/wdk-i18n-strings.js:538
 msgid "Light"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:541
+#: build/wdk-i18n-strings.js:539
 msgid "Limit Reached"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:542
+#: build/wdk-i18n-strings.js:540
 msgid "Limit reached of active sites. Deactivate one or upgrade your plan to unlock access."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:543
+#: build/wdk-i18n-strings.js:541
 msgid "Line"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:544
+#: build/wdk-i18n-strings.js:542
 msgid "Linear"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:545
+#: build/wdk-i18n-strings.js:543
 msgid "LinkedIn"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:546
+#: build/wdk-i18n-strings.js:544
 msgid "List plugin updates, improvements, and bug fixes for each version."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:547
+#: build/wdk-i18n-strings.js:545
 msgid "Live Demo"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:548
+#: build/wdk-i18n-strings.js:546
 msgid "Live preview is disabled due to errors in the widget code. Please fix the errors first."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:549
+#: build/wdk-i18n-strings.js:547
 msgid "Live preview is unavailable for draft widgets. Publish the widget to enable live preview."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:550
+#: build/wdk-i18n-strings.js:548
 msgid "Live preview requires the relevant plugin. Please install it first."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:551
+#: build/wdk-i18n-strings.js:549
 msgid "Load More"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:552
+#: build/wdk-i18n-strings.js:550
 msgid "Loading..."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:553
+#: build/wdk-i18n-strings.js:551
 msgid "Local + Remote"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:554
+#: build/wdk-i18n-strings.js:552
 msgid "Local Delete"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:555
+#: build/wdk-i18n-strings.js:553
 msgid "Local"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:556
+#: build/wdk-i18n-strings.js:554
 msgid "Log in again"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:557
+#: build/wdk-i18n-strings.js:555
 msgid "Log in to save your progress and use AI credits."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:558
+#: build/wdk-i18n-strings.js:556
 msgid "Log in"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:559
+#: build/wdk-i18n-strings.js:557
 msgid "Logged In"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:560
+#: build/wdk-i18n-strings.js:558
 msgid "Logged in"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:561
+#: build/wdk-i18n-strings.js:559
 msgid "Login Error: Check your details and try again."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:562
+#: build/wdk-i18n-strings.js:560
 msgid "Login Failed"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:563
+#: build/wdk-i18n-strings.js:561
 msgid "Login With Key"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:564
+#: build/wdk-i18n-strings.js:562
 msgid "Login required to access this feature."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:565
+#: build/wdk-i18n-strings.js:563
 msgid "Login required"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:566
+#: build/wdk-i18n-strings.js:564
 msgid "Login to use WDesignKit Widgets"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:567
+#: build/wdk-i18n-strings.js:565
 msgid "Login to use this option."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:568
+#: build/wdk-i18n-strings.js:566
 msgid "Login with"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:569
+#: build/wdk-i18n-strings.js:567
 msgid "Login"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:570
+#: build/wdk-i18n-strings.js:568
 msgid "Logo Color Change"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:571
+#: build/wdk-i18n-strings.js:569
 msgid "Logo Shrinking"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:572
+#: build/wdk-i18n-strings.js:570
 msgid "Logo uploaded ✓"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:573
+#: build/wdk-i18n-strings.js:571
 msgid "Logo"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:574
+#: build/wdk-i18n-strings.js:572
 msgid "Logout Complete!"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:575
+#: build/wdk-i18n-strings.js:573
 msgid "Logout"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:576
+#: build/wdk-i18n-strings.js:574
 msgid "Looks like there are no images matching your search.You can try a different keyword or upload your own images."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:577
+#: build/wdk-i18n-strings.js:575
 msgid "Lummi Images"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:578
+#: build/wdk-i18n-strings.js:576
 msgid "Make changes to your profile here. Click save when you're done."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:579
+#: build/wdk-i18n-strings.js:577
 msgid "Manage Licence"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:580
+#: build/wdk-i18n-strings.js:578
 msgid "Manage Members"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:581
+#: build/wdk-i18n-strings.js:579
 msgid "Manage Profile"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:582
+#: build/wdk-i18n-strings.js:580
 msgid "Manage Workspace"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:583
+#: build/wdk-i18n-strings.js:581
 msgid "Manage and collaborate with ease."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:584
+#: build/wdk-i18n-strings.js:582
 msgid "Manage and control all features."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:585
+#: build/wdk-i18n-strings.js:583
 msgid "Max"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:586
+#: build/wdk-i18n-strings.js:584
 msgid "Media Types"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:587
+#: build/wdk-i18n-strings.js:585
 msgid "Media"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:588
+#: build/wdk-i18n-strings.js:586
 msgid "Min"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:589
+#: build/wdk-i18n-strings.js:587
 msgid "Minimum 30 credits required to import the full AI kit."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:590
+#: build/wdk-i18n-strings.js:588
 msgid "Missing information! Complete all fields."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:591
+#: build/wdk-i18n-strings.js:589
 msgid "Mobile"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:592
+#: build/wdk-i18n-strings.js:590
 msgid "Modern Hover Post"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:593
+#: build/wdk-i18n-strings.js:591
 msgid "Month"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:594
+#: build/wdk-i18n-strings.js:592
 msgid "Move to Workspace"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:595
+#: build/wdk-i18n-strings.js:593
 msgid "Move to workspace"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:596
+#: build/wdk-i18n-strings.js:594
 msgid "Multiple"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:597
+#: build/wdk-i18n-strings.js:595
 msgid "My Snippet"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:598
+#: build/wdk-i18n-strings.js:596
 msgid "My Templates"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:599
+#: build/wdk-i18n-strings.js:597
 msgid "My Upload"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:600
+#: build/wdk-i18n-strings.js:598
 msgid "My Widgets"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:601
+#: build/wdk-i18n-strings.js:599
 msgid "My Workspace"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:602
+#: build/wdk-i18n-strings.js:600
 msgid "Name cannot be empty"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:603
+#: build/wdk-i18n-strings.js:601
 msgid "Name must be less than 50 characters"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:604
+#: build/wdk-i18n-strings.js:602
 msgid "Name must start with a letter"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:605
+#: build/wdk-i18n-strings.js:603
 msgid "Name"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:607
+#: build/wdk-i18n-strings.js:605
 msgid "New Snippet"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:608
+#: build/wdk-i18n-strings.js:606
 msgid "New Template"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:609
+#: build/wdk-i18n-strings.js:607
 msgid "New Workspace ?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:610
+#: build/wdk-i18n-strings.js:608
 msgid "New"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:611
+#: build/wdk-i18n-strings.js:609
 msgid "Newly added Widget Builder Design with revamp version"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:612
+#: build/wdk-i18n-strings.js:610
 msgid "Next"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:613
+#: build/wdk-i18n-strings.js:611
 msgid "Nexter Blocks Plugin"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:614
+#: build/wdk-i18n-strings.js:612
 msgid "Nexter Blocks Pro Plugin Required"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:615
+#: build/wdk-i18n-strings.js:613
 msgid "Nexter Blocks offers both Free and Pro plans. To ensure quality design and better results, our premium plan provides full access to advanced features that make your web design process easier. We promise it's worth it! For any questions, connect with us via our website live chat—we'll get back to you soon."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:616
+#: build/wdk-i18n-strings.js:614
 msgid "Nexter Gutenberg"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:617
+#: build/wdk-i18n-strings.js:615
 msgid "Nexter Theme"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:618
+#: build/wdk-i18n-strings.js:616
 msgid "Nexter"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:619
+#: build/wdk-i18n-strings.js:617
 msgid "No Favorites Yet"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:620
+#: build/wdk-i18n-strings.js:618
 msgid "No Follow"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:621
+#: build/wdk-i18n-strings.js:619
 msgid "No Images Selected"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:622
+#: build/wdk-i18n-strings.js:620
 msgid "No Key Entered"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:623
+#: build/wdk-i18n-strings.js:621
 msgid "No Plugin List"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:624
+#: build/wdk-i18n-strings.js:622
 msgid "No Result Found"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:625
+#: build/wdk-i18n-strings.js:623
 msgid "No Result Found."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:626
+#: build/wdk-i18n-strings.js:624
 msgid "No Search Found"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:627
+#: build/wdk-i18n-strings.js:625
 msgid "No licence keys found"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:628
+#: build/wdk-i18n-strings.js:626
 msgid "No related tags found."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:629
+#: build/wdk-i18n-strings.js:627
 msgid "No templates were found in this kit for the current builder."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:630
+#: build/wdk-i18n-strings.js:628
 msgid "No update information available."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:631
+#: build/wdk-i18n-strings.js:629
 msgid "No"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:632
+#: build/wdk-i18n-strings.js:630
 msgid "No, I forgot my password"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:633
+#: build/wdk-i18n-strings.js:631
 msgid "None"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:634
+#: build/wdk-i18n-strings.js:632
 msgid "Normal"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:635
+#: build/wdk-i18n-strings.js:633
 msgid "Not Result Found"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:636
+#: build/wdk-i18n-strings.js:634
 msgid "Not Valid"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:637
+#: build/wdk-i18n-strings.js:635
 msgid "Not now"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:638
+#: build/wdk-i18n-strings.js:636
 msgid "Note : Replacing the snippet will erase the current design. This action cannot be undone, and the old design will be permanently lost."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:639
+#: build/wdk-i18n-strings.js:637
 msgid "Note : This new widget will have unique class, So It will work independently from previous widget."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:640
+#: build/wdk-i18n-strings.js:638
 msgid "Note :"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:641
+#: build/wdk-i18n-strings.js:639
 msgid "Note :- If you're looking for a Free option, simply select the Filter Free option in Template. You can still import templates made using the Free Navigation Menu Widget from The Plus Addons for Elementor."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:642
+#: build/wdk-i18n-strings.js:640
 msgid "Note"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:643
+#: build/wdk-i18n-strings.js:641
 msgid "Note: Replacing this template will erase your current design. This action is irreversible, and the old design will be permanently lost."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:644
+#: build/wdk-i18n-strings.js:642
 msgid "Note: This button will delete all of WDesignKit's settings from Database. You will then need to enter all your settings again. You can also do this before deactivating/deinstalling WDesignKit if you wish."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:645
+#: build/wdk-i18n-strings.js:643
 msgid "Note: This new widget will have unique class, So It will work independently from previous widget."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:646
+#: build/wdk-i18n-strings.js:644
 msgid "Note: This setup installs the required plugins and theme. It may replace your current settings, so we recommend "
 msgstr ""
 
-#: build/wdk-i18n-strings.js:647
+#: build/wdk-i18n-strings.js:645
 msgid "Note: This will apply universal design elements, including typography, colors, spacing, and component styling, across all projects. Ensure compatibility with existing styles to maintain design consistency."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:648
+#: build/wdk-i18n-strings.js:646
 msgid "Notice Type"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:649
+#: build/wdk-i18n-strings.js:647
 msgid "Now pick the images for your site - choose from the library, or upload your own."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:650
+#: build/wdk-i18n-strings.js:648
 msgid "Number of rows."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:651
+#: build/wdk-i18n-strings.js:649
 msgid "Number"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:652
+#: build/wdk-i18n-strings.js:650
 msgid "OR CONTINUE WITH"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:653
+#: build/wdk-i18n-strings.js:651
 msgid "OR"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:654
+#: build/wdk-i18n-strings.js:652
 msgid "Old"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:655
+#: build/wdk-i18n-strings.js:653
 msgid "One last thing. What's the first action you want visitors to take, maybe \"Book a free demo\" or \"Get a quote\"?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:656
+#: build/wdk-i18n-strings.js:654
 msgid "Only .jpg and .png are allowed"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:657
+#: build/wdk-i18n-strings.js:655
 msgid "Only Studio and Agency Bundle users can access this feature."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:658
+#: build/wdk-i18n-strings.js:656
 msgid "Only letters, numbers, and spaces are allowed"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:659
+#: build/wdk-i18n-strings.js:657
 msgid "Only lowercase letters, numbers, and hyphens are allowed, and it must start with a letter."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:660
+#: build/wdk-i18n-strings.js:658
 msgid "Only numbers and alphabet are allowed for this field, Widget name must be smaller than 50 characters and first letter can't be digit."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:661
+#: build/wdk-i18n-strings.js:659
 msgid "Only numbers and alphabet are allowed for this field, Widget name must be smaller then 50 charaters and first letter can't be digit."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:662
+#: build/wdk-i18n-strings.js:660
 msgid "Only numbers and alphabet are allowed for this field,Widget name must be smaller then 50 charaters and first letter can't be digit."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:663
+#: build/wdk-i18n-strings.js:661
 msgid "Oops! Bricks Theme is not activated. Please install it now to unlock full functionality."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:664
+#: build/wdk-i18n-strings.js:662
 msgid "Oops! Elementor Page Builder is not activated. Please install it now to unlock full functionality."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:665
+#: build/wdk-i18n-strings.js:663
 msgid "Oops! Nexter Gutenberg blocks is not activated. Please install it now to unlock full functionality."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:666
+#: build/wdk-i18n-strings.js:664
 msgid "Oops! No Images Selected"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:667
+#: build/wdk-i18n-strings.js:665
 msgid "Open in new window"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:668
+#: build/wdk-i18n-strings.js:666
 msgid "Operation fail"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:669
+#: build/wdk-i18n-strings.js:667
 msgid "Operation failed"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:670
+#: build/wdk-i18n-strings.js:668
 msgid "Operator"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:671
+#: build/wdk-i18n-strings.js:669
 msgid "Options"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:672
+#: build/wdk-i18n-strings.js:670
 msgid "Our  website is undergoing a transformation to serve you better."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:673
+#: build/wdk-i18n-strings.js:671
 msgid "Our Pagekits can only be imported from the plugin dashboard,"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:674
+#: build/wdk-i18n-strings.js:672
 msgid "Our system will import your selected templates images soon."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:675
+#: build/wdk-i18n-strings.js:673
 msgid "PHP + HTML"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:676
+#: build/wdk-i18n-strings.js:674
 msgid "PHP Error"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:677
+#: build/wdk-i18n-strings.js:675
 msgid "PHP Version"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:678
+#: build/wdk-i18n-strings.js:676
 msgid "PHP code editor. Press Escape, then Tab, to leave the editor."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:679
+#: build/wdk-i18n-strings.js:677
 msgid "PHP could not be validated (the request failed). Saved as Draft."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:681
+#: build/wdk-i18n-strings.js:679
 msgid "PHP syntax error detected"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:682
+#: build/wdk-i18n-strings.js:680
 msgid "PNG, JPEG, WebP, AVIF"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:683
+#: build/wdk-i18n-strings.js:681
 msgid "PRO"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:684
+#: build/wdk-i18n-strings.js:682
 msgid "Packed with Everything You Need for Exceptional Websites"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:685
+#: build/wdk-i18n-strings.js:683
 msgid "Page Builder"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:686
+#: build/wdk-i18n-strings.js:684
 msgid "Page Builders"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:687
+#: build/wdk-i18n-strings.js:685
 msgid "Page Content is empty"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:688
+#: build/wdk-i18n-strings.js:686
 msgid "Page Kits"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:689
+#: build/wdk-i18n-strings.js:687
 msgid "Page Template"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:690
+#: build/wdk-i18n-strings.js:688
 msgid "Page Templates"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:691
+#: build/wdk-i18n-strings.js:689
 msgid "Page should have some content"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:692
+#: build/wdk-i18n-strings.js:690
 msgid "Pages"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:693
+#: build/wdk-i18n-strings.js:691
 msgid "Palettes"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:694
+#: build/wdk-i18n-strings.js:692
 msgid "Parent Class"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:695
+#: build/wdk-i18n-strings.js:693
 msgid "Password"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:696
+#: build/wdk-i18n-strings.js:694
 msgid "Paste one or more profile links"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:697
+#: build/wdk-i18n-strings.js:695
 msgid "Perform activity inside the loop"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:698
+#: build/wdk-i18n-strings.js:696
 msgid "Performance Optimized"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:699
+#: build/wdk-i18n-strings.js:697
 msgid "Performance"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:700
+#: build/wdk-i18n-strings.js:698
 msgid "Permanently Delete"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:701
+#: build/wdk-i18n-strings.js:699
 msgid "Pexels Images"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:702
+#: build/wdk-i18n-strings.js:700
 msgid "Phone Number"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:703
+#: build/wdk-i18n-strings.js:701
 msgid "Phone"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:704
+#: build/wdk-i18n-strings.js:702
 msgid "Pick a starting point, you can fine‑tune content and media in the next steps."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:705
+#: build/wdk-i18n-strings.js:703
 msgid "Pick from the list, or type a language"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:706
+#: build/wdk-i18n-strings.js:704
 msgid "Placeholder images"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:707
+#: build/wdk-i18n-strings.js:705
 msgid "Placeholder"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:708
+#: build/wdk-i18n-strings.js:706
 msgid "Please activate your WDesignKit Pro license to start using advanced Pro widgets."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:709
+#: build/wdk-i18n-strings.js:707
 msgid "Please active WDesignKit PRO license to use this widget."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:710
+#: build/wdk-i18n-strings.js:708
 msgid "Please confirm you’ve read the Terms and Conditions by checking the box to continue"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:711
+#: build/wdk-i18n-strings.js:709
 msgid "Please enter a full URL (e.g., https://www.instagram.com/posimyth, https://x.com/posimyth, https://www.facebook.com/posimyth)"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:712
+#: build/wdk-i18n-strings.js:710
 msgid "Please enter a snippet name"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:713
+#: build/wdk-i18n-strings.js:711
 msgid "Please enter a valid author URL."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:714
+#: build/wdk-i18n-strings.js:712
 msgid "Please enter a valid email address to continue"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:715
+#: build/wdk-i18n-strings.js:713
 msgid "Please enter a valid key to continue."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:716
+#: build/wdk-i18n-strings.js:714
 msgid "Please enter description"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:717
+#: build/wdk-i18n-strings.js:715
 msgid "Please enter your Business name to continue."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:718
+#: build/wdk-i18n-strings.js:716
 msgid "Please fill all fields"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:719
+#: build/wdk-i18n-strings.js:717
 msgid "Please fill this field"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:721
+#: build/wdk-i18n-strings.js:719
 msgid "Please select the snippet you want to replace"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:722
+#: build/wdk-i18n-strings.js:720
 msgid "Please select the template you want to replace"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:723
+#: build/wdk-i18n-strings.js:721
 msgid "Plugin Description"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:724
+#: build/wdk-i18n-strings.js:722
 msgid "Plugin Downloaded Successfully"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:725
+#: build/wdk-i18n-strings.js:723
 msgid "Plugin Export Failed"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:726
+#: build/wdk-i18n-strings.js:724
 msgid "Plugin Name is required"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:727
+#: build/wdk-i18n-strings.js:725
 msgid "Plugin Name is too long"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:728
+#: build/wdk-i18n-strings.js:726
 msgid "Plugin Name"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:729
+#: build/wdk-i18n-strings.js:727
 msgid "Plugin Prefix"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:730
+#: build/wdk-i18n-strings.js:728
 msgid "Plugin Required"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:731
+#: build/wdk-i18n-strings.js:729
 msgid "Plugin Setting"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:732
+#: build/wdk-i18n-strings.js:730
 msgid "Plugin Settings"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:733
+#: build/wdk-i18n-strings.js:731
 msgid "Plugin Slug is too long"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:734
+#: build/wdk-i18n-strings.js:732
 msgid "Plugin Slug"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:735
+#: build/wdk-i18n-strings.js:733
 msgid "Plugin Version: "
 msgstr ""
 
-#: build/wdk-i18n-strings.js:736
+#: build/wdk-i18n-strings.js:734
 msgid "Plugin is installed"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:737
+#: build/wdk-i18n-strings.js:735
 msgid "Plugin is not installed"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:738
+#: build/wdk-i18n-strings.js:736
 msgid "Plugin name can not be empty"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:739
+#: build/wdk-i18n-strings.js:737
 msgid "Plugin"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:740
+#: build/wdk-i18n-strings.js:738
 msgid "Plugins & Theme Used"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:741
+#: build/wdk-i18n-strings.js:739
 msgid "Plugins Needed for This Template"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:742
+#: build/wdk-i18n-strings.js:740
 msgid "Plugins"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:743
+#: build/wdk-i18n-strings.js:741
 msgid "Plus Icon/Logo"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:744
+#: build/wdk-i18n-strings.js:742
 msgid "Portrait"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:745
+#: build/wdk-i18n-strings.js:743
 msgid "Powered by POSIMYTH Innovations"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:746
+#: build/wdk-i18n-strings.js:744
 msgid "Pre-Designed Widget Styled"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:747
+#: build/wdk-i18n-strings.js:745
 msgid "Presets"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:748
+#: build/wdk-i18n-strings.js:746
 msgid "Prevent Empty"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:749
+#: build/wdk-i18n-strings.js:747
 msgid "Preview Site"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:750
+#: build/wdk-i18n-strings.js:748
 msgid "Preview isn’t available for this website-kit."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:751
+#: build/wdk-i18n-strings.js:749
 msgid "Preview"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:752
+#: build/wdk-i18n-strings.js:750
 msgid "Primary Color"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:753
+#: build/wdk-i18n-strings.js:751
 msgid "Primary Font"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:754
+#: build/wdk-i18n-strings.js:752
 msgid "Primary call to action: "
 msgstr ""
 
-#: build/wdk-i18n-strings.js:755
+#: build/wdk-i18n-strings.js:753
 msgid "Privacy Policy."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:756
+#: build/wdk-i18n-strings.js:754
 msgid "Private"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:757
+#: build/wdk-i18n-strings.js:755
 msgid "Pro Access Needed"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:758
+#: build/wdk-i18n-strings.js:756
 msgid "Pro"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:759
+#: build/wdk-i18n-strings.js:757
 msgid "Profile Picture"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:760
+#: build/wdk-i18n-strings.js:758
 msgid "Provide a workspace name to get started."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:761
+#: build/wdk-i18n-strings.js:759
 msgid "Provide the URL to your plugin's license information."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:762
+#: build/wdk-i18n-strings.js:760
 msgid "Provide the website URL of the plugin author or organization."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:763
+#: build/wdk-i18n-strings.js:761
 msgid "Public"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:764
+#: build/wdk-i18n-strings.js:762
 msgid "Publish"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:765
+#: build/wdk-i18n-strings.js:763
 msgid "Push Widget"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:766
+#: build/wdk-i18n-strings.js:764
 msgid "Push widget on Cloud and Sync it"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:767
+#: build/wdk-i18n-strings.js:765
 msgid "Push"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:768
+#: build/wdk-i18n-strings.js:766
 msgid "Quick Support"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:769
+#: build/wdk-i18n-strings.js:767
 msgid "RIGHT"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:770
+#: build/wdk-i18n-strings.js:768
 msgid "Rate Us ★★★★★"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:771
+#: build/wdk-i18n-strings.js:769
 msgid "Rate WDesignKit"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:772
+#: build/wdk-i18n-strings.js:770
 msgid "RawHTML"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:773
+#: build/wdk-i18n-strings.js:771
 msgid "Read Document"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:774
+#: build/wdk-i18n-strings.js:772
 msgid "Read Documentation"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:775
+#: build/wdk-i18n-strings.js:773
 msgid "Read More"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:776
+#: build/wdk-i18n-strings.js:774
 msgid "Recently Added"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:777
+#: build/wdk-i18n-strings.js:775
 msgid "Recently added"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:778
+#: build/wdk-i18n-strings.js:776
 msgid "Recommended"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:779
+#: build/wdk-i18n-strings.js:777
 msgid "Referral Code"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:780
+#: build/wdk-i18n-strings.js:778
 msgid "Related Tags"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:781
+#: build/wdk-i18n-strings.js:779
 msgid "Relation of Condition"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:782
+#: build/wdk-i18n-strings.js:780
 msgid "Relax while we prepare everything you need - plugins, theme, and content. This might take few minutes."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:783
+#: build/wdk-i18n-strings.js:781
 msgid "Relevant Plugin/Theme is not Activated"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:784
+#: build/wdk-i18n-strings.js:782
 msgid "Relevant Plugin/Theme is not Activated."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:785
+#: build/wdk-i18n-strings.js:783
 msgid "Remember Me"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:786
+#: build/wdk-i18n-strings.js:784
 msgid "Remote"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:787
+#: build/wdk-i18n-strings.js:785
 msgid "Remove Database"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:788
+#: build/wdk-i18n-strings.js:786
 msgid "Remove"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:789
+#: build/wdk-i18n-strings.js:787
 msgid "Repeater type"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:790
+#: build/wdk-i18n-strings.js:788
 msgid "Repeater"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:791
+#: build/wdk-i18n-strings.js:789
 msgid "Replace Snippet"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:792
+#: build/wdk-i18n-strings.js:790
 msgid "Replace Template"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:793
+#: build/wdk-i18n-strings.js:791
 msgid "Replace with"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:794
+#: build/wdk-i18n-strings.js:792
 msgid "Replace"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:795
+#: build/wdk-i18n-strings.js:793
 msgid "Require"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:796
+#: build/wdk-i18n-strings.js:794
 msgid "Required PHP Version"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:797
+#: build/wdk-i18n-strings.js:795
 msgid "Required Plugin"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:798
+#: build/wdk-i18n-strings.js:796
 msgid "Required Plugins"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:799
+#: build/wdk-i18n-strings.js:797
 msgid "Required WordPress Version"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:800
+#: build/wdk-i18n-strings.js:798
 msgid "Reset Color"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:801
+#: build/wdk-i18n-strings.js:799
 msgid "Reset Font"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:802
+#: build/wdk-i18n-strings.js:800
 msgid "Reset Now"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:803
+#: build/wdk-i18n-strings.js:801
 msgid "Reset Password"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:804
+#: build/wdk-i18n-strings.js:802
 msgid "Reset"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:805
+#: build/wdk-i18n-strings.js:803
 msgid "Responsive"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:806
+#: build/wdk-i18n-strings.js:804
 msgid "Restore a previous version easily."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:807
+#: build/wdk-i18n-strings.js:805
 msgid "Restores the original global colors and fonts from the kit."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:808
+#: build/wdk-i18n-strings.js:806
 msgid "Retry !"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:809
+#: build/wdk-i18n-strings.js:807
 msgid "Retry Missing Option"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:810
+#: build/wdk-i18n-strings.js:808
 msgid "Retry Missing Options"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:811
+#: build/wdk-i18n-strings.js:809
 msgid "Retry"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:812
+#: build/wdk-i18n-strings.js:810
 msgid "Return Value"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:813
+#: build/wdk-i18n-strings.js:811
 msgid "Right"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:814
+#: build/wdk-i18n-strings.js:812
 msgid "Right-Arrow"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:815
+#: build/wdk-i18n-strings.js:813
 msgid "Role Manager"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:816
+#: build/wdk-i18n-strings.js:814
 msgid "Roll Back"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:817
+#: build/wdk-i18n-strings.js:815
 msgid "Row"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:818
+#: build/wdk-i18n-strings.js:816
 msgid "Rows"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:819
+#: build/wdk-i18n-strings.js:817
 msgid "Sanitize"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:820
+#: build/wdk-i18n-strings.js:818
 msgid "Save & Next"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:821
+#: build/wdk-i18n-strings.js:819
 msgid "Save Failed"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:822
+#: build/wdk-i18n-strings.js:820
 msgid "Save Settings"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:823
+#: build/wdk-i18n-strings.js:821
 msgid "Save Snippet"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:824
+#: build/wdk-i18n-strings.js:822
 msgid "Save Template"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:826
+#: build/wdk-i18n-strings.js:824
 msgid "Save to Workspace"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:827
+#: build/wdk-i18n-strings.js:825
 msgid "Save"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:828
+#: build/wdk-i18n-strings.js:826
 msgid "Saved"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:829
+#: build/wdk-i18n-strings.js:827
 msgid "Search "
 msgstr ""
 
-#: build/wdk-i18n-strings.js:830
+#: build/wdk-i18n-strings.js:828
 msgid "Search CDNs..."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:831
+#: build/wdk-i18n-strings.js:829
 msgid "Search Presets"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:832
+#: build/wdk-i18n-strings.js:830
 msgid "Search Templates"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:833
+#: build/wdk-i18n-strings.js:831
 msgid "Search fonts"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:834
+#: build/wdk-i18n-strings.js:832
 msgid "Search icons"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:835
+#: build/wdk-i18n-strings.js:833
 msgid "Search"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:836
+#: build/wdk-i18n-strings.js:834
 msgid "Search..."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:837
+#: build/wdk-i18n-strings.js:835
 msgid "Secondary Color"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:838
+#: build/wdk-i18n-strings.js:836
 msgid "Secondary Font"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:839
+#: build/wdk-i18n-strings.js:837
 msgid "Section"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:840
+#: build/wdk-i18n-strings.js:838
 msgid "Sections"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:841
+#: build/wdk-i18n-strings.js:839
 msgid "See what details are shared"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:842
+#: build/wdk-i18n-strings.js:840
 msgid "Select All"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:843
+#: build/wdk-i18n-strings.js:841
 msgid "Select Builder"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:844
+#: build/wdk-i18n-strings.js:842
 msgid "Select Category"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:845
+#: build/wdk-i18n-strings.js:843
 msgid "Select Colors Palette"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:846
+#: build/wdk-i18n-strings.js:844
 msgid "Select Default Unit"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:847
+#: build/wdk-i18n-strings.js:845
 msgid "Select Font Pair: "
 msgstr ""
 
-#: build/wdk-i18n-strings.js:848
+#: build/wdk-i18n-strings.js:846
 msgid "Select Global Fonts & Colours"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:849
+#: build/wdk-i18n-strings.js:847
 msgid "Select Images"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:850
+#: build/wdk-i18n-strings.js:848
 msgid "Select Logo"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:851
+#: build/wdk-i18n-strings.js:849
 msgid "Select Team Photo Style"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:853
+#: build/wdk-i18n-strings.js:851
 msgid "Select Version"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:854
+#: build/wdk-i18n-strings.js:852
 msgid "Select Workspace"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:855
+#: build/wdk-i18n-strings.js:853
 msgid "Select a language"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:856
+#: build/wdk-i18n-strings.js:854
 msgid "Select images to use in your website design. You can pick from our library or upload your own."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:857
+#: build/wdk-i18n-strings.js:855
 msgid "Select key name"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:858
+#: build/wdk-i18n-strings.js:856
 msgid "Select or Upload Media"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:859
+#: build/wdk-i18n-strings.js:857
 msgid "Select the Align CSS property you want to use."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:860
+#: build/wdk-i18n-strings.js:858
 msgid "Select the features you want, and we’ll set them up for you automatically."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:861
+#: build/wdk-i18n-strings.js:859
 msgid "Select the type of Alert message."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:862
+#: build/wdk-i18n-strings.js:860
 msgid "Select the type of Noitce message."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:863
+#: build/wdk-i18n-strings.js:861
 msgid "Selected Images"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:864
+#: build/wdk-i18n-strings.js:862
 msgid "Selected — click to remove"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:865
+#: build/wdk-i18n-strings.js:863
 msgid "Selected"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:866
+#: build/wdk-i18n-strings.js:864
 msgid "Selectors Value"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:867
+#: build/wdk-i18n-strings.js:865
 msgid "Selectors"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:868
+#: build/wdk-i18n-strings.js:866
 msgid "Send"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:869
+#: build/wdk-i18n-strings.js:867
 msgid "Separator"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:870
+#: build/wdk-i18n-strings.js:868
 msgid "Server Details"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:871
+#: build/wdk-i18n-strings.js:869
 msgid "Server did not respond properly. Please try again."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:872
+#: build/wdk-i18n-strings.js:870
 msgid "Set Up Pages & Layout"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:873
+#: build/wdk-i18n-strings.js:871
 msgid "Set the initial version number for your plugin (e.g. 1.0.0)."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:874
+#: build/wdk-i18n-strings.js:872
 msgid "Set the position of the control separator. Available values are default, before and after. default will position the separator depending on the control type. before / after will position the separator before/after the control."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:875
+#: build/wdk-i18n-strings.js:873
 msgid "Setting Up Pages & Layout"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:876
+#: build/wdk-i18n-strings.js:874
 msgid "Setting Up Your Template"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:877
+#: build/wdk-i18n-strings.js:875
 msgid "Setting Up Your Widget"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:879
+#: build/wdk-i18n-strings.js:877
 msgid "Share Non-Sensitive Details"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:880
+#: build/wdk-i18n-strings.js:878
 msgid "Shared with Me"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:881
+#: build/wdk-i18n-strings.js:879
 msgid "Short Description"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:882
+#: build/wdk-i18n-strings.js:880
 msgid "Should I import using placeholder images for now instead of the kit's real photos? You can always swap them in later."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:883
+#: build/wdk-i18n-strings.js:881
 msgid "Show Label"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:884
+#: build/wdk-i18n-strings.js:882
 msgid "Show Unit"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:885
+#: build/wdk-i18n-strings.js:883
 msgid "Showing"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:886
+#: build/wdk-i18n-strings.js:884
 msgid "Sign Up & Continue"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:887
+#: build/wdk-i18n-strings.js:885
 msgid "Sign Up to Continue"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:888
+#: build/wdk-i18n-strings.js:886
 msgid "Sign Up!"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:889
+#: build/wdk-i18n-strings.js:887
 msgid "Sign Up"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:890
+#: build/wdk-i18n-strings.js:888
 msgid "Site Info"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:891
+#: build/wdk-i18n-strings.js:889
 msgid "Site Language"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:892
+#: build/wdk-i18n-strings.js:890
 msgid "Size Unit & Range"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:893
+#: build/wdk-i18n-strings.js:891
 msgid "Size Unit"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:894
+#: build/wdk-i18n-strings.js:892
 msgid "Skip"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:895
+#: build/wdk-i18n-strings.js:893
 msgid "Skipped"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:896
+#: build/wdk-i18n-strings.js:894
 msgid "Slug must be 100 characters or fewer"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:897
+#: build/wdk-i18n-strings.js:895
 msgid "Smart AI Content"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:898
+#: build/wdk-i18n-strings.js:896
 msgid "Snippet Bundle"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:899
+#: build/wdk-i18n-strings.js:897
 msgid "Snippet Description"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:900
+#: build/wdk-i18n-strings.js:898
 msgid "Snippet Download Failed"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:901
+#: build/wdk-i18n-strings.js:899
 msgid "Snippet Name"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:902
+#: build/wdk-i18n-strings.js:900
 msgid "Snippet Type"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:903
+#: build/wdk-i18n-strings.js:901
 msgid "Snippet saved successfully to cloud!"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:904
+#: build/wdk-i18n-strings.js:902
 msgid "Snippet"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:905
+#: build/wdk-i18n-strings.js:903
 msgid "Snippets couldn’t be downloaded. Try again."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:906
+#: build/wdk-i18n-strings.js:904
 msgid "Snippets"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:907
+#: build/wdk-i18n-strings.js:905
 msgid "Social Media"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:908
+#: build/wdk-i18n-strings.js:906
 msgid "Social"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:909
+#: build/wdk-i18n-strings.js:907
 msgid "Something went wrong while downloading this snippet. Please try again."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:910
+#: build/wdk-i18n-strings.js:908
 msgid "Something went wrong while generating the plugin package."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:911
+#: build/wdk-i18n-strings.js:909
 msgid "Something went wrong while saving the template."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:915
+#: build/wdk-i18n-strings.js:913
 msgid "Space Around"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:916
+#: build/wdk-i18n-strings.js:914
 msgid "Space Between"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:917
+#: build/wdk-i18n-strings.js:915
 msgid "Space Evenly"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:918
+#: build/wdk-i18n-strings.js:916
 msgid "Specify the minimum PHP version required for this plugin."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:919
+#: build/wdk-i18n-strings.js:917
 msgid "Specify the minimum WordPress version supported by this plugin."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:920
+#: build/wdk-i18n-strings.js:918
 msgid "Spread"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:921
+#: build/wdk-i18n-strings.js:919
 msgid "Standard Import"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:922
+#: build/wdk-i18n-strings.js:920
 msgid "Standard Style"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:923
+#: build/wdk-i18n-strings.js:921
 msgid "Start"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:924
+#: build/wdk-i18n-strings.js:922
 msgid "Status"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:925
+#: build/wdk-i18n-strings.js:923
 msgid "Step"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:926
+#: build/wdk-i18n-strings.js:924
 msgid "Sticky Header Effects for Elementor"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:927
+#: build/wdk-i18n-strings.js:925
 msgid "Still in Doubt?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:928
+#: build/wdk-i18n-strings.js:926
 msgid "Stock Images"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:929
+#: build/wdk-i18n-strings.js:927
 msgid "Storage Credits"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:930
+#: build/wdk-i18n-strings.js:928
 msgid "Stretch"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:931
+#: build/wdk-i18n-strings.js:929
 msgid "Style"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:932
+#: build/wdk-i18n-strings.js:930
 msgid "Sub Builders"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:934
+#: build/wdk-i18n-strings.js:932
 msgid "Successfully Uploaded"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:935
+#: build/wdk-i18n-strings.js:933
 msgid "Suggest New Features"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:936
+#: build/wdk-i18n-strings.js:934
 msgid "Suggested Keywords"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:937
+#: build/wdk-i18n-strings.js:935
 msgid "Suggestion"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:938
+#: build/wdk-i18n-strings.js:936
 msgid "Supported media types. Available values are image, video, and svg."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:939
+#: build/wdk-i18n-strings.js:937
 msgid "Svg"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:940
+#: build/wdk-i18n-strings.js:938
 msgid "Switch is off"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:941
+#: build/wdk-i18n-strings.js:939
 msgid "Switch is on"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:942
+#: build/wdk-i18n-strings.js:940
 msgid "Switch to Mobile, Laptop, Tablet mode"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:943
+#: build/wdk-i18n-strings.js:941
 msgid "Switcher Label"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:944
+#: build/wdk-i18n-strings.js:942
 msgid "Sync Widget"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:945
+#: build/wdk-i18n-strings.js:943
 msgid "Syntax error detected in PHP code"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:946
+#: build/wdk-i18n-strings.js:944
 msgid "TOP"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:947
+#: build/wdk-i18n-strings.js:945
 msgid "Tablet"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:948
+#: build/wdk-i18n-strings.js:946
 msgid "Tagline"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:949
+#: build/wdk-i18n-strings.js:947
 msgid "Tags"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:950
+#: build/wdk-i18n-strings.js:948
 msgid "Template Imported Successfully"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:951
+#: build/wdk-i18n-strings.js:949
 msgid "Template Imported successfully"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:952
+#: build/wdk-i18n-strings.js:950
 msgid "Template Name"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:953
+#: build/wdk-i18n-strings.js:951
 msgid "Template Not Found"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:954
+#: build/wdk-i18n-strings.js:952
 msgid "Template Not Saved"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:955
+#: build/wdk-i18n-strings.js:953
 msgid "Template Title"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:956
+#: build/wdk-i18n-strings.js:954
 msgid "Template Type"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:957
+#: build/wdk-i18n-strings.js:955
 msgid "Template content is empty. Please try again."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:958
+#: build/wdk-i18n-strings.js:956
 msgid "Template import failed. Please try again."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:959
+#: build/wdk-i18n-strings.js:957
 msgid "Template was not created. Please try again."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:960
+#: build/wdk-i18n-strings.js:958
 msgid "Template"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:961
+#: build/wdk-i18n-strings.js:959
 msgid "Templates Images Uploading"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:962
+#: build/wdk-i18n-strings.js:960
 msgid "Templates"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:963
+#: build/wdk-i18n-strings.js:961
 msgid "Terms & Conditions"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:964
+#: build/wdk-i18n-strings.js:962
 msgid "Terms of Service"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:965
+#: build/wdk-i18n-strings.js:963
 msgid "Text Domain"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:966
+#: build/wdk-i18n-strings.js:964
 msgid "Text"
 msgstr ""
 
 #. translators: 1: business or site name, 2: template kit name, 3: content language.
-#: build/wdk-i18n-strings.js:968
+#: build/wdk-i18n-strings.js:966
 #, js-format
 msgid "That's everything I need for %1$s. I'll prepare %2$s in %3$s."
 msgstr ""
 
 #. translators: 1: business or site name, 2: content language.
-#: build/wdk-i18n-strings.js:970
+#: build/wdk-i18n-strings.js:968
 #, js-format
 msgid "That's everything I need for %1$s. I'll prepare your kit in %2$s."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:971
+#: build/wdk-i18n-strings.js:969
 msgid "The Elementor Free version does not come with a free Navigation Menu widget. Therefore, by installing The Plus Addons, you can create your Header Menu easily."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:972
+#: build/wdk-i18n-strings.js:970
 msgid "The Plus Addons for Elementor Pro Plugin Required"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:973
+#: build/wdk-i18n-strings.js:971
 msgid "The Plus Addons for Elementor Pro"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:974
+#: build/wdk-i18n-strings.js:972
 msgid "The Plus Addons for Elementor offers both Free and Pro plans. To ensure quality design and better results, our premium plan provides full access to advanced features that make your web design process easier. We promise it's worth it! For any questions, connect with us via our website live chat—we'll get back to you soon."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:975
+#: build/wdk-i18n-strings.js:973
 msgid "The Plus Addons for Elementor"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:976
+#: build/wdk-i18n-strings.js:974
 msgid "The ZIP file is ready and has been successfully downloaded. It is now available for use."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:977
+#: build/wdk-i18n-strings.js:975
 msgid "The description that appears below the field."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:978
+#: build/wdk-i18n-strings.js:976
 msgid "The field default value."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:979
+#: build/wdk-i18n-strings.js:977
 msgid "The field for adding Custom Sanitizer."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:980
+#: build/wdk-i18n-strings.js:978
 msgid "The field placeholder that appears when the field has no values."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:981
+#: build/wdk-i18n-strings.js:979
 msgid "The following details will help us serve you better, and will not be shared with any third-party or used to spam you in anyway."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:982
+#: build/wdk-i18n-strings.js:980
 msgid "The global color and typography you haven't selected will be added as new in your site. Do you want to proceed ?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:983
+#: build/wdk-i18n-strings.js:981
 msgid "The import stopped making progress. Use Retry to continue."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:984
+#: build/wdk-i18n-strings.js:982
 msgid "The input field type. Available values are all HTML5 supported types."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:985
+#: build/wdk-i18n-strings.js:983
 msgid "The intervals value that will be incremented or decremented when using the controls' spinners. Default is empty, the value will be incremented by 1."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:986
+#: build/wdk-i18n-strings.js:984
 msgid "The label for the “unchecked” state and “checked” state."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:987
+#: build/wdk-i18n-strings.js:985
 msgid "The label that appears above of the field."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:988
+#: build/wdk-i18n-strings.js:986
 msgid "The login Details you entered is not correct. Please verify and try again"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:989
+#: build/wdk-i18n-strings.js:987
 msgid "The login key you entered is not valid. Please verify and try again"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:990
+#: build/wdk-i18n-strings.js:988
 msgid "The minimum and maximum number (only affects the spinners, the user can still type a lower value)."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:991
+#: build/wdk-i18n-strings.js:989
 msgid "The minimum number ( only affects the spinners, the user can still type a lower value )."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:992
+#: build/wdk-i18n-strings.js:990
 msgid "The name must be unique and should only contain letters, numbers and underscore (_)."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:993
+#: build/wdk-i18n-strings.js:991
 msgid "The page you're looking for doesn't exist or has been moved from here."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:994
+#: build/wdk-i18n-strings.js:992
 msgid "The page you're looking for doesn't exist or has been moved."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:995
+#: build/wdk-i18n-strings.js:993
 msgid "The request was answered with a page instead of data - another plugin redirected it."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:996
+#: build/wdk-i18n-strings.js:994
 msgid "The request was blocked or failed. If you use a security or firewall plugin, please allowlist admin-ajax.php and reload the page."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:997
+#: build/wdk-i18n-strings.js:995
 msgid "The selected workspace has been removed permanently."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:998
+#: build/wdk-i18n-strings.js:996
 msgid "The site sent back an unexpected response, so the import paused. Use Retry to continue."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:999
+#: build/wdk-i18n-strings.js:997
 msgid "The specific background types to use. Available types are classic, gradient and video. Default is an empty array, including all the types."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1000
+#: build/wdk-i18n-strings.js:998
 msgid "The value returned when checked."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1001
+#: build/wdk-i18n-strings.js:999
 msgid "The widget has been pushed and is available for use."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1002
+#: build/wdk-i18n-strings.js:1000
 msgid "The widget is now available in your list."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1003
+#: build/wdk-i18n-strings.js:1001
 msgid "Theme Setting"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1004
+#: build/wdk-i18n-strings.js:1002
 msgid "Theme Settings"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1005
+#: build/wdk-i18n-strings.js:1003
 msgid "Theme"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1006
+#: build/wdk-i18n-strings.js:1004
 msgid "Themify"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1007
+#: build/wdk-i18n-strings.js:1005
 msgid "These are the kit’s colours and fonts. Change any of them, or leave them as the designer set them."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1008
+#: build/wdk-i18n-strings.js:1006
 msgid "This Snippet got disabled until you have more credits to make it active."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1009
+#: build/wdk-i18n-strings.js:1007
 msgid "This Template got disabled until you have more credits to make it active."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1010
+#: build/wdk-i18n-strings.js:1008
 msgid "This Widget got disabled until you have more credits to make it active."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1011
+#: build/wdk-i18n-strings.js:1009
 msgid "This Widget is Deactivated "
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1012
+#: build/wdk-i18n-strings.js:1010
 msgid "This Workspace is Deactivated"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1013
+#: build/wdk-i18n-strings.js:1011
 msgid "This feature is available for Starter, Professional, Studio, and Agency Bundle in Yearly & Lifetime plans."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1014
+#: build/wdk-i18n-strings.js:1012
 msgid "This is only a visual preview. The real website will be created with your details in the next step."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1015
+#: build/wdk-i18n-strings.js:1013
 msgid "This sticky header template is built using Elementor Pro's Navigation Menu widget, which is only available with the Pro version. To use this template and unlock its full potential, you'll need to have Elementor Pro installed and activated."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1016
+#: build/wdk-i18n-strings.js:1014
 msgid "This template is deactivated or unavailable and could not be imported."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1017
+#: build/wdk-i18n-strings.js:1015
 msgid "This template works best with the following plugins. Please install them to continue."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1018
+#: build/wdk-i18n-strings.js:1016
 msgid "This widget uses PHP editor, which is not supported by Nexter Widget Builder. Please enable Elementor or Bricks builder to convert this widget."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1019
+#: build/wdk-i18n-strings.js:1017
 msgid "This will remove your Widget from your current website. If you need to use it in the future, you can simply download it again from the server."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1020
+#: build/wdk-i18n-strings.js:1018
 msgid "This will remove your widget from cloud and local system both. Make sure you download it as a ZIP as then you will not be able to get access of it."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1021
+#: build/wdk-i18n-strings.js:1019
 msgid "Time"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1022
+#: build/wdk-i18n-strings.js:1020
 msgid "Title can not be empty!"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1023
+#: build/wdk-i18n-strings.js:1021
 msgid "Title field"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1024
+#: build/wdk-i18n-strings.js:1022
 msgid "To Edit fully visit WdesignKit admin and make it live."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1025
+#: build/wdk-i18n-strings.js:1023
 msgid "To download this snippet bundle, you will need to install below listed plugin"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1026
+#: build/wdk-i18n-strings.js:1024
 msgid "To download this snippet, you will need to install below listed plugin"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1027
+#: build/wdk-i18n-strings.js:1025
 msgid "To download this widget, you will need to install below listed requirements."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1028
+#: build/wdk-i18n-strings.js:1026
 msgid "To use live preview, install the required plugin and publish the widget."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1029
+#: build/wdk-i18n-strings.js:1027
 msgid "Transferring all your HTML + PHP, CSS and JS to New one"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1030
+#: build/wdk-i18n-strings.js:1028
 msgid "Transferring all your HTML, CSS and JS to New one"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1031
+#: build/wdk-i18n-strings.js:1029
 msgid "Transparent Header Background"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1032
+#: build/wdk-i18n-strings.js:1030
 msgid "Trusted by 150K+ Users"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1033
+#: build/wdk-i18n-strings.js:1031
 msgid "Try the AI widget builder"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1034
+#: build/wdk-i18n-strings.js:1032
 msgid "Turn on for dynamic value"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1035
+#: build/wdk-i18n-strings.js:1033
 msgid "Turn on for url_options value."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1036
+#: build/wdk-i18n-strings.js:1034
 msgid "Turn your widget into a ready-to-use WordPress plugin in just a few clicks."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1037
+#: build/wdk-i18n-strings.js:1035
 msgid "Twitter"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1038
+#: build/wdk-i18n-strings.js:1036
 msgid "Type your answer…"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1039
+#: build/wdk-i18n-strings.js:1037
 msgid "Type"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1040
+#: build/wdk-i18n-strings.js:1038
 msgid "Types"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1041
+#: build/wdk-i18n-strings.js:1039
 msgid "Unable to connect to the Internet !"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1042
+#: build/wdk-i18n-strings.js:1040
 msgid "Unable to load WDesignKit"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1043
+#: build/wdk-i18n-strings.js:1041
 msgid "Unable to load your credit balance."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1044
+#: build/wdk-i18n-strings.js:1042
 msgid "Unfavorite"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1045
+#: build/wdk-i18n-strings.js:1043
 msgid "Unlock This Sticky Header Template with Elementor Pro!"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1046
+#: build/wdk-i18n-strings.js:1044
 msgid "Unlock all Premium Block Designs with Nexter Blocks Pro"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1047
+#: build/wdk-i18n-strings.js:1045
 msgid "Unlock all Premium Widget Designs with The Plus Addons for Elementor Pro"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1048
+#: build/wdk-i18n-strings.js:1046
 msgid "Unsupported widget builder."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1049
+#: build/wdk-i18n-strings.js:1047
 msgid "Untitled Snippet"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1050
+#: build/wdk-i18n-strings.js:1048
 msgid "Up-Arrow"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1051
+#: build/wdk-i18n-strings.js:1049
 msgid "Update Available"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1052
+#: build/wdk-i18n-strings.js:1050
 msgid "Update Failed"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1053
+#: build/wdk-i18n-strings.js:1051
 msgid "Update Settings"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1054
+#: build/wdk-i18n-strings.js:1052
 msgid "Update changes to page"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1055
+#: build/wdk-i18n-strings.js:1053
 msgid "Update to"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1056
+#: build/wdk-i18n-strings.js:1054
 msgid "Update your widget details and click Save when done."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1057
+#: build/wdk-i18n-strings.js:1055
 msgid "Update"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1059
+#: build/wdk-i18n-strings.js:1057
 msgid "Updating..."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1060
+#: build/wdk-i18n-strings.js:1058
 msgid "Upgrade Pro"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1061
+#: build/wdk-i18n-strings.js:1059
 msgid "Upgrade to WDesignKit Pro for Premium Blocks Access"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1062
+#: build/wdk-i18n-strings.js:1060
 msgid "Upgrade to WDesignKit Pro for Premium Widgets Access"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1063
+#: build/wdk-i18n-strings.js:1061
 msgid "Upload Icon File (Only .PNG, .JPG, and .SVG are supported)"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1064
+#: build/wdk-i18n-strings.js:1062
 msgid "Upload Image on Server"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1065
+#: build/wdk-i18n-strings.js:1063
 msgid "Upload Logo (Recommended size: 512 × 512 px, PNG with transparent background for best results in WordPress)"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1066
+#: build/wdk-i18n-strings.js:1064
 msgid "Upload Widget's featured image to show in widget listing. Only .jpg and .png images allowed."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1067
+#: build/wdk-i18n-strings.js:1065
 msgid "Upload Your Images"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1068
+#: build/wdk-i18n-strings.js:1066
 msgid "Upload Your images"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1069
+#: build/wdk-i18n-strings.js:1067
 msgid "Uploading Processing..."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1070
+#: build/wdk-i18n-strings.js:1068
 msgid "Use a unique prefix to avoid conflicts with other plugins."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1071
+#: build/wdk-i18n-strings.js:1069
 msgid "Use client inputs to draft on‑brand website copy and sections using AI."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1072
+#: build/wdk-i18n-strings.js:1070
 msgid "Use only letters & numbers. Max 50 characters First letter can't be a digit."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1073
+#: build/wdk-i18n-strings.js:1071
 msgid "Use these images"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1074
+#: build/wdk-i18n-strings.js:1072
 msgid "Use this image"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1075
+#: build/wdk-i18n-strings.js:1073
 msgid "Use this media"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1076
+#: build/wdk-i18n-strings.js:1074
 msgid "Used to change the appearance of the control. There are two options: media or inline. The inline skin's design is based on the Choose Control."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1077
+#: build/wdk-i18n-strings.js:1075
 msgid "Used with the inline skin only, to hide an option (Icon Library/SVG) from the inline icon control's buttons."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1078
+#: build/wdk-i18n-strings.js:1076
 msgid "User"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1079
+#: build/wdk-i18n-strings.js:1077
 msgid "Users"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1080
+#: build/wdk-i18n-strings.js:1078
 msgid "Value"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1081
+#: build/wdk-i18n-strings.js:1079
 msgid "Variable"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1082
+#: build/wdk-i18n-strings.js:1080
 msgid "Variables"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1083
+#: build/wdk-i18n-strings.js:1081
 msgid "Version"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1084
+#: build/wdk-i18n-strings.js:1082
 msgid "Vertical"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1085
+#: build/wdk-i18n-strings.js:1083
 msgid "Video"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1086
+#: build/wdk-i18n-strings.js:1084
 msgid "View Change Log"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1087
+#: build/wdk-i18n-strings.js:1085
 msgid "View Demo"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1088
+#: build/wdk-i18n-strings.js:1086
 msgid "View"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1089
+#: build/wdk-i18n-strings.js:1087
 msgid "WDK Sanitize"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1090
+#: build/wdk-i18n-strings.js:1088
 msgid "WDesignKit Logo"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1091
+#: build/wdk-i18n-strings.js:1089
 msgid "WDesignKit and Nexter Blocks are two distinct products. nexter Blocks is entirely focused on Gutenberg, offering essential and advanced blocks specifically designed for gutenberg users. WDesignKit, on the other hand, focuses on unique custom blocks created with its easy-to-use Drag and Drop block Builder, Cloud Workspace, and many other added benefits."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1092
+#: build/wdk-i18n-strings.js:1090
 msgid "WDesignKit and The Plus Addons for Elementor are two distinct products. The Plus Addons is entirely focused on Elementor, offering essential and advanced widgets specifically designed for Elementor users."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1093
+#: build/wdk-i18n-strings.js:1091
 msgid "WDesignKit is Ready to Power your WordPress Website"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1094
+#: build/wdk-i18n-strings.js:1092
 msgid "WDesignKit, on the other hand, focuses on unique custom widgets created with its easy-to-use Drag and Drop Widget Builder, Cloud Workspace, and many other added benefits."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1095
+#: build/wdk-i18n-strings.js:1093
 msgid "Want AI Support or not."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1096
+#: build/wdk-i18n-strings.js:1094
 msgid "Want me to generate a few AI blog posts for your new site too?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1097
+#: build/wdk-i18n-strings.js:1095
 msgid "Want to know more?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1098
+#: build/wdk-i18n-strings.js:1096
 msgid "Warning"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1099
+#: build/wdk-i18n-strings.js:1097
 msgid "Watch Video Tutorials"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1100
+#: build/wdk-i18n-strings.js:1098
 msgid "Watch Video"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1101
+#: build/wdk-i18n-strings.js:1099
 msgid "We collect :"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1102
+#: build/wdk-i18n-strings.js:1100
 msgid "We couldn’t save your snippet. Please try again."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1103
+#: build/wdk-i18n-strings.js:1101
 msgid "We have downloaded your selected snippet. Now you can use it in your code snippets."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1104
+#: build/wdk-i18n-strings.js:1102
 msgid "We save this info so it auto-fills the next time you import a kit."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1105
+#: build/wdk-i18n-strings.js:1103
 msgid "We're getting everything ready. Please wait while we install the required plugins and import your template."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1106
+#: build/wdk-i18n-strings.js:1104
 msgid "We're getting everything ready. Please wait while we install the required plugins and import your widget."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1107
+#: build/wdk-i18n-strings.js:1105
 msgid "We've upgraded the widget from"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1108
+#: build/wdk-i18n-strings.js:1106
 msgid "Website URL"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1109
+#: build/wdk-i18n-strings.js:1107
 msgid "Website Upgrade in Progress."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1110
+#: build/wdk-i18n-strings.js:1108
 msgid "Week"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1111
+#: build/wdk-i18n-strings.js:1109
 msgid "Welcome Back! Log in to continue"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1112
+#: build/wdk-i18n-strings.js:1110
 msgid "Welcome to WDesignKit"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1113
+#: build/wdk-i18n-strings.js:1111
 msgid "We’re Setting Up Your Website"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1114
+#: build/wdk-i18n-strings.js:1112
 msgid "We’re getting everything ready. Please wait while we install the required plugins and import your template."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1115
+#: build/wdk-i18n-strings.js:1113
 msgid "What next?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1116
+#: build/wdk-i18n-strings.js:1114
 msgid "What's the best email for customers to reach you at?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1117
+#: build/wdk-i18n-strings.js:1115
 msgid "What’s New?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1118
+#: build/wdk-i18n-strings.js:1116
 msgid "Where can people find you? Share your address so visitors always know right where to go."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1119
+#: build/wdk-i18n-strings.js:1117
 msgid "Whether to add nofollow attribute."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1120
+#: build/wdk-i18n-strings.js:1118
 msgid "Whether to allow alpha channel."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1121
+#: build/wdk-i18n-strings.js:1119
 msgid "Whether to allow multiple value selection."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1122
+#: build/wdk-i18n-strings.js:1120
 msgid "Whether to apply the Sanitization."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1123
+#: build/wdk-i18n-strings.js:1121
 msgid "Whether to apply the conditions."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1124
+#: build/wdk-i18n-strings.js:1122
 msgid "Whether to display the NHA type."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1125
+#: build/wdk-i18n-strings.js:1123
 msgid "Whether to display the label in a separate line."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1126
+#: build/wdk-i18n-strings.js:1124
 msgid "Whether to display the label."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1127
+#: build/wdk-i18n-strings.js:1125
 msgid "Whether to enable the 12 Hours Time."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1128
+#: build/wdk-i18n-strings.js:1126
 msgid "Whether to open the url in the same tab or in a new one."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1129
+#: build/wdk-i18n-strings.js:1127
 msgid "Whether to prevent deleting the first notice."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1130
+#: build/wdk-i18n-strings.js:1128
 msgid "Whether to prevent deleting the first repeater field. To keep at least one repeater field."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1131
+#: build/wdk-i18n-strings.js:1129
 msgid "Whether to select the parent class."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1132
+#: build/wdk-i18n-strings.js:1130
 msgid "White Label"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1133
+#: build/wdk-i18n-strings.js:1131
 msgid "Why Do I Need The Plus Addons for Elementor?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1134
+#: build/wdk-i18n-strings.js:1132
 msgid "Why Do I Need WDesignKit Pro if I Have Nexter Blocks Pro?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1135
+#: build/wdk-i18n-strings.js:1133
 msgid "Why Do I Need WDesignKit Pro if I Have The Plus Addons for Elementor Pro?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1136
+#: build/wdk-i18n-strings.js:1134
 msgid "Why Do I Need to Upgrade to Nexter Blocks Pro?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1137
+#: build/wdk-i18n-strings.js:1135
 msgid "Why Do I Need to Upgrade to The Plus Addons for Elementor Pro?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1138
+#: build/wdk-i18n-strings.js:1136
 msgid "Why do I need Elementor Pro for this Template?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1139
+#: build/wdk-i18n-strings.js:1137
 msgid "Widget Builder"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1140
+#: build/wdk-i18n-strings.js:1138
 msgid "Widget Builders"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1141
+#: build/wdk-i18n-strings.js:1139
 msgid "Widget Conversion Failed!"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1142
+#: build/wdk-i18n-strings.js:1140
 msgid "Widget Created Successfully"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1143
+#: build/wdk-i18n-strings.js:1141
 msgid "Widget Creation Fail !"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1144
+#: build/wdk-i18n-strings.js:1142
 msgid "Widget Deactivated"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1145
+#: build/wdk-i18n-strings.js:1143
 msgid "Widget Downloaded Successfully"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1146
+#: build/wdk-i18n-strings.js:1144
 msgid "Widget Downloading"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1149
+#: build/wdk-i18n-strings.js:1147
 msgid "Widget Icon"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1150
+#: build/wdk-i18n-strings.js:1148
 msgid "Widget Imported"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1151
+#: build/wdk-i18n-strings.js:1149
 msgid "Widget Library"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1152
+#: build/wdk-i18n-strings.js:1150
 msgid "Widget Name"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1153
+#: build/wdk-i18n-strings.js:1151
 msgid "Widget Not Found"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1154
+#: build/wdk-i18n-strings.js:1152
 msgid "Widget Pushed"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1155
+#: build/wdk-i18n-strings.js:1153
 msgid "Widget Successfully Retrieved."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1156
+#: build/wdk-i18n-strings.js:1154
 msgid "Widget controllers remain unchanged after scanning"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1157
+#: build/wdk-i18n-strings.js:1155
 msgid "Widget files could not be created."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1158
+#: build/wdk-i18n-strings.js:1156
 msgid "Widget import fail! data not get "
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1159
+#: build/wdk-i18n-strings.js:1157
 msgid "Widget import fail"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1160
+#: build/wdk-i18n-strings.js:1158
 msgid "Widget is not created."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1161
+#: build/wdk-i18n-strings.js:1159
 msgid "Widget not converted successfully."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1162
+#: build/wdk-i18n-strings.js:1160
 msgid "Widget not found try again later"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1163
+#: build/wdk-i18n-strings.js:1161
 msgid "Widget"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1164
+#: build/wdk-i18n-strings.js:1162
 msgid "Widgets"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1165
+#: build/wdk-i18n-strings.js:1163
 msgid "Wipe Settings before Uninstall"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1166
+#: build/wdk-i18n-strings.js:1164
 msgid "WordPress Version"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1167
+#: build/wdk-i18n-strings.js:1165
 msgid "WordPress Version: "
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1168
+#: build/wdk-i18n-strings.js:1166
 msgid "Workspace Deactivated"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1169
+#: build/wdk-i18n-strings.js:1167
 msgid "Workspace Deleted"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1170
+#: build/wdk-i18n-strings.js:1168
 msgid "Workspace Name Required"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1171
+#: build/wdk-i18n-strings.js:1169
 msgid "Workspace Name"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1172
+#: build/wdk-i18n-strings.js:1170
 msgid "Workspace"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1173
+#: build/wdk-i18n-strings.js:1171
 msgid "Would you like to add a phone number too, in case someone wants to call?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1174
+#: build/wdk-i18n-strings.js:1172
 msgid "Write Using AI"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1175
+#: build/wdk-i18n-strings.js:1173
 msgid "Write Your Note here...."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1176
+#: build/wdk-i18n-strings.js:1174
 msgid "Write a brief summary describing the plugin's functionality."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1177
+#: build/wdk-i18n-strings.js:1175
 msgid "Wrong or Expired Login Key"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1178
+#: build/wdk-i18n-strings.js:1176
 msgid "X"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1179
+#: build/wdk-i18n-strings.js:1177
 msgid "Y"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1180
+#: build/wdk-i18n-strings.js:1178
 msgid "Yay! Snippet Successfully Downloaded"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1181
+#: build/wdk-i18n-strings.js:1179
 msgid "Yay! Snippets Downloaded Successfully"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1182
+#: build/wdk-i18n-strings.js:1180
 msgid "Yay! Widget is Successfully Converted"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1183
+#: build/wdk-i18n-strings.js:1181
 msgid "Yay! Widget is Successfully Updated"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1184
+#: build/wdk-i18n-strings.js:1182
 msgid "Yes"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1185
+#: build/wdk-i18n-strings.js:1183
 msgid "Yes, Delete it"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1186
+#: build/wdk-i18n-strings.js:1184
 msgid "Yes, I’m new"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1187
+#: build/wdk-i18n-strings.js:1185
 msgid "Yes, Update It"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1188
+#: build/wdk-i18n-strings.js:1186
 msgid "You Can Not put this controller here"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1189
+#: build/wdk-i18n-strings.js:1187
 msgid "You have Used Free Credit"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1190
+#: build/wdk-i18n-strings.js:1188
 msgid "You need to purchase now to add more workspace"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1191
+#: build/wdk-i18n-strings.js:1189
 msgid "You need to signup for "
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1192
+#: build/wdk-i18n-strings.js:1190
 msgid "You need to write or perform any of your activity inside the loop"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1193
+#: build/wdk-i18n-strings.js:1191
 msgid "YouTube"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1194
+#: build/wdk-i18n-strings.js:1192
 msgid "Your AI smart content import quota. Limits reset daily based on your plan. Check the pricing page for details."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1195
+#: build/wdk-i18n-strings.js:1193
 msgid "Your AI smart content import quota. Limits reset monthly based on your plan. Check the pricing page for details."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1196
+#: build/wdk-i18n-strings.js:1194
 msgid "Your WDesignKit login has expired on this site, so the import paused. Log in again to continue."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1198
+#: build/wdk-i18n-strings.js:1196
 msgid "Your downloaded snippets are now ready to use in your code snippets."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1199
+#: build/wdk-i18n-strings.js:1197
 msgid "Your selected template is ready. Start customizing and building your page right away."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1200
+#: build/wdk-i18n-strings.js:1198
 msgid "Your selected widget is ready. Start customizing and building your page right away."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1201
+#: build/wdk-i18n-strings.js:1199
 msgid "Your site limit for this month has been reached."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1202
+#: build/wdk-i18n-strings.js:1200
 msgid "Your site limit for today has been reached."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1203
+#: build/wdk-i18n-strings.js:1201
 msgid "Your widget Downloaded Successfully"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1205
+#: build/wdk-i18n-strings.js:1203
 msgid "Your widget has been imported successfully."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1206
+#: build/wdk-i18n-strings.js:1204
 msgid "Your"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1207
+#: build/wdk-i18n-strings.js:1205
 msgid "You’ve been signed out. Remember your credentials for your next login."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1208
+#: build/wdk-i18n-strings.js:1206
 msgid "Zip file invalid or Missing. Upload Again!"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1209
+#: build/wdk-i18n-strings.js:1207
 msgid "align-items"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1210
+#: build/wdk-i18n-strings.js:1208
 msgid "and"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1211
+#: build/wdk-i18n-strings.js:1209
 msgid "by "
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1212
+#: build/wdk-i18n-strings.js:1210
 msgid "by WDesignKit"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1213
+#: build/wdk-i18n-strings.js:1211
 msgid "carousel_img"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1214
+#: build/wdk-i18n-strings.js:1212
 msgid "click here"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1215
+#: build/wdk-i18n-strings.js:1213
 msgid "conic"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1216
+#: build/wdk-i18n-strings.js:1214
 msgid "default Count of Repeater item."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1217
+#: build/wdk-i18n-strings.js:1215
 msgid "facebook"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1218
+#: build/wdk-i18n-strings.js:1216
 msgid "facebook-logo"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1219
+#: build/wdk-i18n-strings.js:1217
 msgid "flex-direction"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1220
+#: build/wdk-i18n-strings.js:1218
 msgid "font-1"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1221
+#: build/wdk-i18n-strings.js:1219
 msgid "font-2"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1222
+#: build/wdk-i18n-strings.js:1220
 msgid "font-3"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1223
+#: build/wdk-i18n-strings.js:1221
 msgid "g"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1224
+#: build/wdk-i18n-strings.js:1222
 msgid "google-logo"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1225
+#: build/wdk-i18n-strings.js:1223
 msgid "grediant"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1226
+#: build/wdk-i18n-strings.js:1224
 msgid "info"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1227
+#: build/wdk-i18n-strings.js:1225
 msgid "instagram"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1228
+#: build/wdk-i18n-strings.js:1226
 msgid "justify-content"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1229
+#: build/wdk-i18n-strings.js:1227
 msgid "linkedin"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1230
+#: build/wdk-i18n-strings.js:1228
 msgid "making a backup first."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1231
+#: build/wdk-i18n-strings.js:1229
 msgid "of"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1232
+#: build/wdk-i18n-strings.js:1230
 msgid "only \".png\", \".jpg\", \".jpeg\" images are allowed."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1233
+#: build/wdk-i18n-strings.js:1231
 msgid "pro snippets require pro plugin:"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1234
+#: build/wdk-i18n-strings.js:1232
 msgid "radial"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1235
+#: build/wdk-i18n-strings.js:1233
 msgid "selected Template is Not Found"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1236
+#: build/wdk-i18n-strings.js:1234
 msgid "snippets downloaded successfully."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1237
+#: build/wdk-i18n-strings.js:1235
 msgid "snippets failed to download:"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1238
+#: build/wdk-i18n-strings.js:1236
 msgid "text-align"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1239
+#: build/wdk-i18n-strings.js:1237
 msgid "to enhance performance and improve your experience."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1240
+#: build/wdk-i18n-strings.js:1238
 msgid "to open the dashboard."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1241
+#: build/wdk-i18n-strings.js:1239
 msgid "to"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1242
+#: build/wdk-i18n-strings.js:1240
 msgid "twitter"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1243
+#: build/wdk-i18n-strings.js:1241
 msgid "view snippet"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1244
+#: build/wdk-i18n-strings.js:1242
 msgid "view snippets"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1245
+#: build/wdk-i18n-strings.js:1243
 msgid "view template"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1246
+#: build/wdk-i18n-strings.js:1244
 msgid "view widget"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1247
+#: build/wdk-i18n-strings.js:1245
 msgid "widget has been successfully converted to"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1248
+#: build/wdk-i18n-strings.js:1246
 msgid "widget has been updated. You can now customise the new version as you like!"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1249
+#: build/wdk-i18n-strings.js:1247
 msgid "your site"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1250
+#: build/wdk-i18n-strings.js:1248
 msgid "youtube"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1251
+#: build/wdk-i18n-strings.js:1249
 msgid "•"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1252
+#: build/wdk-i18n-strings.js:1250
 msgid "🎉 Success! Your Website is Ready"
 msgstr ""

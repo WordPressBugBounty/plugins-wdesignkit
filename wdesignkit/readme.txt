@@ -1,19 +1,21 @@
-=== WDesignKit – AI Website Builder for WordPress with MCP, Elementor AI & AI Widget Builder ===
+=== WDesignKit – AI Website Builder for WordPress with MCP & AI Widget Builder ===
 Contributors: posimyththemes, pareshchavda, sagarpatel124
 Donate link: https://wdesignkit.com/
-Tags: ai website builder, wordpress mcp, elementor ai, elementor templates, widget builder
+Tags: elementor templates, wordpress mcp, widget builder, elementor widgets, ai website builder
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.8.1
+Stable tag: 2.8.2
 License: GPLv3
 License URI: https://opensource.org/licenses/GPL-3.0
 
-AI website builder for WordPress. Connect Claude, ChatGPT or Cursor via MCP to build Elementor, Gutenberg and Bricks templates, widgets and snippets.
+3000+ Elementor & Gutenberg templates, 220+ widgets and an AI widget builder for Elementor, Gutenberg & Bricks. Build from Claude or Cursor via MCP.
 
 == Description ==
 
-[WDesignKit](https://wdesignkit.com/?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks) is an AI website builder for WordPress. Connect your AI assistant to your site through the WordPress MCP (Model Context Protocol), then describe what you need in plain language: a full website from an AI template kit, a custom Elementor, Gutenberg or Bricks widget, or a WordPress code snippet. WDesignKit builds it inside your site, using your page builder.
+[WDesignKit](https://wdesignkit.com/?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks) gives you 3000+ Elementor templates, Gutenberg templates and template kits, 220+ ready-made Elementor widgets, Gutenberg blocks and Bricks elements, and a free widget builder for Elementor, Gutenberg and Bricks, all from one template library inside WordPress.
+
+Want AI to do the work? Connect your AI assistant through the WordPress MCP (Model Context Protocol) and describe what you need in plain language: a full website from an AI template kit, a custom Elementor, Gutenberg or Bricks widget, or a WordPress code snippet. WDesignKit builds it inside your site, using your page builder.
 
 Works with the AI tools you already use, including Claude Code, ChatGPT, Gemini, Cursor, Windsurf and Visual Studio Code.
 
@@ -27,16 +29,14 @@ https://www.youtube.com/watch?v=b4B3w5nOoK4
 
 [Website](https://wdesignkit.com/?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks) | [Docs](https://wdesignkit.com/docs?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks) | [Pricing](https://wdesignkit.com/pricing?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks) | [Video Tutorials](https://www.youtube.com/c/POSIMYTHInnovations/?sub_confirmation=1)
 
-### WordPress MCP Server For Your AI Assistant
+### Elementor Templates, Gutenberg Templates & Template Kits
 
-* <strong>[MCP Workflow](https://wdesignkit.com/mcp-workflows?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks)</strong> turns WDesignKit into a WordPress MCP server your AI assistant can work with. Instead of clicking through dashboards, you ask in chat and the assistant runs the task on your site.
+Browse the full template library (landing pages, full website kits, headers, footers and sections) and import any Elementor template or Gutenberg template in one click. Every AI workflow below draws on the same library:
 
-* <strong>[Widget Builder abilities](https://wdesignkit.com/docs/wdesignkit-mcp-abilities?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks)</strong>: Create, edit, duplicate and convert widgets from chat.
-* <strong>[Template Cloud abilities](https://wdesignkit.com/docs/wdesignkit-mcp-abilities?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks)</strong>: Find, import and save templates and kits.
-* <strong>[Code Snippet abilities](https://wdesignkit.com/docs/wdesignkit-mcp-abilities?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks)</strong>: Generate and manage WordPress code snippets.
-* <strong>[Workspace and Preset abilities](https://wdesignkit.com/docs/wdesignkit-mcp-abilities?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks)</strong>: Organise team assets in the cloud.
-
-[Setup takes a few minutes](https://wdesignkit.com/docs/mcp-works-in-wdesignkit-wordpress-mcp?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks): install the plugin, connect WDesignKit, enable permissions, and add the MCP configuration to your AI assistant, such as Claude (Claude MCP for WordPress) or Cursor.
+* <strong>[1600+ Elementor Templates, Kits & Sections](https://wdesignkit.com/templates?temp_type_req=all&builder_req=1001&utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks)</strong> and <strong>[1500+ Gutenberg Templates & Patterns](https://wdesignkit.com/templates?temp_type_req=all&builder_req=1002&utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks)</strong>.
+* <strong>220+ ready-made widgets</strong>: [110+ Elementor widgets](https://wdesignkit.com/widgets?builder=1&utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks), [30+ Gutenberg blocks](https://wdesignkit.com/widgets?builder=2&utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks) and [80+ Bricks elements](https://wdesignkit.com/widgets?builder=3&utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks).
+* <strong>[Widget Builder](https://wdesignkit.com/widget-builder/elementor-widget-builder?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks)</strong>: Turn your own HTML, CSS and JS into [Elementor](https://wdesignkit.com/widget-builder/elementor-widget-builder?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks), [Gutenberg](https://wdesignkit.com/widget-builder/gutenberg-blocks-builder?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks), [Nexter](https://wdesignkit.com/widget-builder/nexter-blocks-builder?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks) or [Bricks](https://wdesignkit.com/widget-builder/bricks-elements-builder?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks) widgets, and convert between builders with the [1-Click Widget Converter](https://wdesignkit.com/widgets/page-builder-widgets-converter?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks).
+* <strong>[Cloud Workspace](https://wdesignkit.com/cloud-workspace?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks)</strong> and <strong>[60+ Figma Website Kits](https://wdesignkit.com/figma-kits?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks)</strong>: Store and share templates, widgets and designs with your team.
 
 ### AI Website Builder With AI Templates
 
@@ -46,7 +46,7 @@ https://www.youtube.com/watch?v=b4B3w5nOoK4
 
 * <strong>[AI Widget Builder](https://wdesignkit.com/ai-widget-builder?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks)</strong>: Describe a widget, such as a SaaS hero, logo cloud, testimonial carousel, stats counter or FAQ accordion, and your AI tool builds it as a production-ready widget.
 
-* <strong>[Elementor AI](https://wdesignkit.com/widget-builder/elementor-widget-builder?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks)</strong>: Generate full Elementor widgets with editable controls, or convert existing ones.
+* <strong>[Elementor Widgets with AI](https://wdesignkit.com/widget-builder/elementor-widget-builder?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks)</strong>: Generate full Elementor widgets with editable controls, or convert existing ones.
 * <strong>[Gutenberg](https://wdesignkit.com/widget-builder/gutenberg-blocks-builder?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks)</strong>: Build core blocks and [Nexter blocks](https://wdesignkit.com/widget-builder/nexter-blocks-builder?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks) from a single prompt.
 * <strong>[Bricks](https://wdesignkit.com/widget-builder/bricks-elements-builder?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks)</strong>: Create custom Bricks elements without leaving your AI assistant.
 
@@ -54,14 +54,11 @@ https://www.youtube.com/watch?v=b4B3w5nOoK4
 
 * <strong>[AI Code Snippets](https://wdesignkit.com/ai-code-snippet?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks)</strong>: Generate custom WordPress code snippets through a conversation with your AI tool. No manual coding or copy-pasting into functions.php.
 
-### Templates & Widgets Your AI Can Build On
+### WordPress MCP Workflow For Your AI Assistant
 
-Every AI workflow draws on the WDesignKit library, which you can also browse and use by hand:
+* <strong>[MCP Workflow](https://wdesignkit.com/mcp-workflows?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks)</strong> connects your AI assistant to WDesignKit through the WordPress MCP (Model Context Protocol). Instead of clicking through dashboards, you ask in chat and the assistant runs the task on your site.
 
-* <strong>[1600+ Elementor Templates, Kits & Sections](https://wdesignkit.com/templates?temp_type_req=all&builder_req=1001&utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks)</strong> and <strong>[1500+ Gutenberg Templates & Patterns](https://wdesignkit.com/templates?temp_type_req=all&builder_req=1002&utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks)</strong>.
-* <strong>220+ ready-made widgets</strong>: [110+ Elementor widgets](https://wdesignkit.com/widgets?builder=1&utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks), [30+ Gutenberg blocks](https://wdesignkit.com/widgets?builder=2&utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks) and [80+ Bricks elements](https://wdesignkit.com/widgets?builder=3&utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks).
-* <strong>[Widget Builder](https://wdesignkit.com/widget-builder/elementor-widget-builder?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks)</strong>: Turn your own HTML, CSS and JS into [Elementor](https://wdesignkit.com/widget-builder/elementor-widget-builder?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks), [Gutenberg](https://wdesignkit.com/widget-builder/gutenberg-blocks-builder?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks), [Nexter](https://wdesignkit.com/widget-builder/nexter-blocks-builder?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks) or [Bricks](https://wdesignkit.com/widget-builder/bricks-elements-builder?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks) widgets, and convert between builders with the [1-Click Widget Converter](https://wdesignkit.com/widgets/page-builder-widgets-converter?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks).
-* <strong>[Cloud Workspace](https://wdesignkit.com/cloud-workspace?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks)</strong> and <strong>[60+ Figma Website Kits](https://wdesignkit.com/figma-kits?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks)</strong>: Store and share templates, widgets and designs with your team.
+Setup takes a few minutes: install the plugin, connect WDesignKit, enable permissions, and add the MCP configuration to your AI assistant, such as Claude (Claude MCP for WordPress) or Cursor.
 
 ###🔍 OUR PRODUCTS
 
@@ -75,18 +72,7 @@ Every AI workflow draws on the WDesignKit library, which you can also browse and
 
 1. In your WordPress admin, go to Plugins > Add New and search for "WDesignKit".
 2. Click Install Now, then Activate.
-3. Open WDesignKit from the admin menu and follow the [MCP Workflow setup](https://wdesignkit.com/docs/mcp-works-in-wdesignkit-wordpress-mcp?utm_source=wordpress&utm_medium=readmepage&utm_campaign=widgetslinks) to connect your AI assistant.
-
-== Screenshots ==
-
-1. AI Powered WordPress Templates
-2. Elementor & Gutenberg Templates Library
-3. AI Widget Builder
-4. Ready Made Widget Library
-5. WordPress Workflow with AI
-6. AI Code Snippets
-7. Cloud Workspace
-8. One Click Widget Converter
+3. Open WDesignKit from the admin menu and follow the MCP Workflow setup to connect your AI assistant.
 
 == Frequently Asked Questions ==
 
@@ -124,7 +110,7 @@ WDesignKit does not have any direct dependency on any Elementor Addon, but some 
 
 = Does WDesignKit share any data about my site? =
 
-Only if you turn it on. Usage analytics are off by default; a few days after installing, WDesignKit asks once whether you want to share non-sensitive usage details, and nothing is sent unless you opt in. You can turn it on or off any time from WDesignKit > Settings. No personal data, no license key and no page content is ever sent. See [How Does Data Sharing Work in WDesignKit?](https://learn.wdesignkit.com/docs/data-sharing/) for the exact list of what is shared.
+Only if you turn it on. Usage analytics are off by default; a few days after installing, WDesignKit asks once whether you want to share non-sensitive usage details, and nothing is sent unless you opt in. You can turn it on or off any time from WDesignKit > Settings. No personal data, no license key and no page content is ever sent.
 
 = How can I report security bugs? =
 
@@ -148,15 +134,31 @@ WDesignKit scans submitted PHP and blocks common dangerous constructs (shell exe
 
 Access is restricted to administrators with the `manage_options` capability; on multisite, to network administrators only; and the feature is disabled by default on any site that sets `DISALLOW_FILE_EDIT`. A site owner can turn it off entirely with the `wdkit_can_edit_php` filter, or re-enable it under `DISALLOW_FILE_EDIT` with the `wdkit_allow_php_when_file_edit_disabled` filter.
 
+== Screenshots ==
+
+1. AI Website Builder with AI Template Kits
+2. Elementor Templates & Gutenberg Templates Library
+3. AI Widget Builder for Elementor, Gutenberg & Bricks
+4. Ready-Made Elementor Widgets, Gutenberg Blocks & Bricks Elements
+5. WordPress MCP Workflow with Claude, ChatGPT & Cursor
+6. AI Code Snippets for WordPress
+7. Cloud Workspace for Templates & Widgets
+8. One-Click Widget Converter
+
 == External services ==
 
 1. wdesignkit.com API : This API is used to fetch plugin-related data for onboarding and updates. It sends the plugin version and identifier during activation, updates, or specific plugin-related requests. For more details, you can review the [Privacy Policy](https://wdesignkit.com/privacy-policy) and [Terms of Service](https://wdesignkit.com/terms).
 2. api.wordpress.org : This API retrieves plugin metadata and compatibility information from WordPress.org. It sends the plugin identifier during updates or when checking compatibility. More information can be found in the [Privacy Policy](https://wordpress.org/about/privacy/) and [Terms of Service](https://wordpress.org/tos/).
-3. api.posimyth.com : Usage analytics. Off by default; submitting the deactivation feedback form also sends it, plus your admin email if you tick the contact box. [Terms](https://store.posimyth.com/terms-conditions/) · [Privacy](https://store.posimyth.com/privacy-policy/) · [what's shared](https://learn.wdesignkit.com/docs/data-sharing/)
+3. api.posimyth.com : Usage analytics. Off by default; submitting the deactivation feedback form also sends it, plus your admin email if you tick the contact box. [Terms](https://store.posimyth.com/terms-conditions/) · [Privacy](https://store.posimyth.com/privacy-policy/)
 4. AI Templates : This feature sends your prompt to WDesignKit's AI service to generate ready-to-use template content. No content is sent unless you actively use this feature. For more details, review the [Privacy Policy](https://wdesignkit.com/privacy-policy) and [Terms of Service](https://wdesignkit.com/terms).
 5. Model Context Protocol (MCP) : The AI Widget Builder, AI Code Snippets, and MCP Workflow features connect WDesignKit to a third-party AI tool of your choice (such as Claude) over the Model Context Protocol. Your prompts, and where applicable your existing widget/template code, are sent to that AI tool to generate the result. This only happens when you actively connect and use an AI tool via MCP; review the privacy policy and terms of the AI tool you connect, in addition to WDesignKit's [Privacy Policy](https://wdesignkit.com/privacy-policy) and [Terms of Service](https://wdesignkit.com/terms).
 
 == Changelog ==
+
+2.8.2 - 12 Nov 2026
+Improved: Redesigned License page.
+Improved: Back button restored in the Widget Builder header.
+Fixed: Minor Bug Fixes & Improvements.
 
 2.8.1 - 05 Nov 2026
 Fixed: Theme Builder templates and Code Snippets now work properly inside the Nexter dashboard.
