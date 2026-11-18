@@ -7,7 +7,7 @@
  * is named *.min.js). Also loads the JS translations at runtime via
  * wp_set_script_translations().
  *
- * 1231 strings.
+ * 1232 strings.
  */
 
 ( function () {
@@ -153,6 +153,7 @@
 	__( "Check our other products", "wdesignkit" );
 	__( "Choose What Your Site Needs", "wdesignkit" );
 	__( "Choose Your Website Images", "wdesignkit" );
+	__( "Choose a workspace to add this widget to.", "wdesignkit" );
 	__( "Choose between Normal or RawHTML output type.", "wdesignkit" );
 	__( "Choose colours & fonts", "wdesignkit" );
 	__( "Choose what usage details you share with us.", "wdesignkit" );
@@ -185,11 +186,11 @@
 	__( "Converting your widget", "wdesignkit" );
 	__( "Converting", "wdesignkit" );
 	__( "Copy to Workspace", "wdesignkit" );
-	__( "Copy to workspace", "wdesignkit" );
 	__( "Core Gutenberg", "wdesignkit" );
 	__( "Couldn’t reach WDesignKit to check your credits. Please try again.", "wdesignkit" );
 	__( "Create ", "wdesignkit" );
 	__( "Create Account", "wdesignkit" );
+	__( "Create Copy", "wdesignkit" );
 	__( "Create New Category", "wdesignkit" );
 	__( "Create Widget", "wdesignkit" );
 	__( "Create Workspace", "wdesignkit" );
@@ -590,7 +591,6 @@
 	__( "Modern Hover Post", "wdesignkit" );
 	__( "Month", "wdesignkit" );
 	__( "Move to Workspace", "wdesignkit" );
-	__( "Move to workspace", "wdesignkit" );
 	__( "Multiple", "wdesignkit" );
 	__( "My Snippet", "wdesignkit" );
 	__( "My Templates", "wdesignkit" );
@@ -1184,6 +1184,7 @@
 	__( "Yes, I’m new", "wdesignkit" );
 	__( "Yes, Update It", "wdesignkit" );
 	__( "You Can Not put this controller here", "wdesignkit" );
+	__( "You don't have any active workspace yet.", "wdesignkit" );
 	__( "You have Used Free Credit", "wdesignkit" );
 	__( "You need to purchase now to add more workspace", "wdesignkit" );
 	__( "You need to signup for ", "wdesignkit" );

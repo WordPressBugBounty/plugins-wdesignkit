@@ -391,6 +391,7 @@ if ( ! class_exists( 'Wdkit_Wdesignkit' ) ) {
 			require_once WDKIT_INCLUDES . 'abilities/class-wdk-ability-lifecycle.php';
 
 			require_once WDKIT_INCLUDES . 'widget-load/widget-load-files.php';
+			require_once WDKIT_INCLUDES . 'widget-load/class-wdkit-script-dedupe.php';
 			require_once WDKIT_INCLUDES . 'widget-load/dynamic-listing/dynamic-listing.php';
 		}
 
