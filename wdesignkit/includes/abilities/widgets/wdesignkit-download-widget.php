@@ -148,21 +148,16 @@ function wdesignkit_mcp_download_widget(array $input): array {
         $current_wp_user = wp_get_current_user();
         if ($current_wp_user && $current_wp_user->user_email) {
             $user_key  = strstr($current_wp_user->user_email, '@', true);
-            $auth_data = $normalise_dl_auth(get_transient('wdkit_auth_' . $user_key));
+            $auth_data = $normalise_dl_auth(wdkit_auth_get( $user_key));
             $u_id      = (string) ($auth_data['user_id'] ?? $auth_data['id'] ?? '');
         }
-        // Fallback: scan all wdkit_auth_* transients and match by token.
+        // Fallback: scan every stored login and match by token.
         if ($u_id === '' && $token !== '') {
-            global $wpdb;
-            $rows = $wpdb->get_results(
-                $wpdb->prepare(
-                    "SELECT option_value FROM {$wpdb->options} WHERE option_name LIKE %s LIMIT 10",
-                    $wpdb->esc_like('_transient_wdkit_auth_') . '%'
-                ),
-                ARRAY_A
-            );
-            foreach (($rows ?: []) as $row) {
-                $data = $normalise_dl_auth(@maybe_unserialize($row['option_value']));
+            foreach (wdkit_auth_all() as $auth_record) {
+                if ($auth_record['expires'] && $auth_record['expires'] < time()) {
+                    continue;
+                }
+                $data = $normalise_dl_auth($auth_record['data']);
                 if (!empty($data['token']) && $data['token'] === $token) {
                     $u_id = (string) ($data['user_id'] ?? $data['id'] ?? '');
                     if ($u_id !== '') {
@@ -190,11 +185,11 @@ function wdesignkit_mcp_download_widget(array $input): array {
                     $u_id = $found_uid;
                     $session = function_exists('wdesignkit_mcp_find_auth_session') ? wdesignkit_mcp_find_auth_session() : [];
                     if (!empty($session['key'])) {
-                        $t_data = get_transient('wdkit_auth_' . $session['key']);
+                        $t_data = wdkit_auth_get( $session['key']);
                         $t_data = is_array($t_data) ? $t_data : (is_string($t_data) ? json_decode($t_data, true) : []);
                         if (is_array($t_data)) {
                             $t_data['user_id'] = $u_id;
-                            set_transient('wdkit_auth_' . $session['key'], $t_data, 7776000);
+                            wdkit_auth_set( $session['key'], $t_data, 7776000);
                         }
                     }
                 }

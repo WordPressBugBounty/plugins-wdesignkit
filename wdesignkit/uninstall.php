@@ -170,6 +170,41 @@ if ( class_exists( 'Posimyth_Tracker_WDK' ) ) {
 	Posimyth_Tracker_WDK::purge_state( true, 'wdk_suite' );
 }
 
+/*
+ * Cloud logins — removed UNCONDITIONALLY. Each row holds a bearer token for the person's WDesignKit
+ * account. As transients they expired on their own (or never reached the database on object-cache
+ * sites); as options (includes/wdkit-auth-store.php) they would sit in wp_options forever after
+ * uninstall unless "remove data" was ticked. A credential is not user content to keep.
+ */
+global $wpdb;
+
+/* Logins are stored per site, and unlike the old transients they never expire on their own, so
+ * on a network every site is cleared, not just the one running the uninstall. */
+$wdkit_purge_auth = static function () use ( $wpdb ) {
+	$rows = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wpdb->prepare(
+			"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
+			$wpdb->esc_like( 'wdkit_auth_session_' ) . '%',
+			$wpdb->esc_like( '_transient_wdkit_auth_' ) . '%',
+			$wpdb->esc_like( '_transient_timeout_wdkit_auth_' ) . '%'
+		)
+	);
+
+	foreach ( (array) $rows as $row ) {
+		delete_option( $row );
+	}
+};
+
+if ( is_multisite() && function_exists( 'get_sites' ) ) {
+	foreach ( get_sites( array( 'fields' => 'ids', 'number' => 0 ) ) as $wdkit_site_id ) {
+		switch_to_blog( $wdkit_site_id );
+		$wdkit_purge_auth();
+		restore_current_blog();
+	}
+} else {
+	$wdkit_purge_auth();
+}
+
 // Product-specific analytics state purge_state() does not know about.
 delete_option( 'wdkit_template_imports' );
 delete_option( 'wdkit_cloud_usage' );
@@ -217,4 +252,37 @@ delete_option( 'wdkit_widget_meta_cache' );
 // they are cleared by name rather than by pattern.
 foreach ( array( 'elementor', 'gutenberg', 'gutenberg_core', 'bricks' ) as $wdkit_builder_slug ) {
 	delete_transient( 'wdkit_registered_widgets_' . $wdkit_builder_slug );
+}
+
+/* Kit-import runtime state (2.8.4): the site lock, per-lane heartbeat transients and the
+ * run/lane tags on imported posts. Bookkeeping only - removed unconditionally; the posts stay. */
+$wdkit_purge_import_state = static function () use ( $wpdb ) {
+	delete_option( 'wdkit_import_active_lock' );
+	delete_option( 'wdkit_import_next_claim_at' );
+	delete_option( 'wdkit_import_admin_poll' );
+	delete_transient( 'wdkit_import_admin_poll' );
+	$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wpdb->prepare(
+			"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
+			$wpdb->esc_like( '_transient_wdkit_lane_' ) . '%',
+			$wpdb->esc_like( '_transient_timeout_wdkit_lane_' ) . '%'
+		)
+	);
+	$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wpdb->prepare(
+			"DELETE FROM {$wpdb->postmeta} WHERE meta_key IN ( %s, %s )",
+			'_wdkit_import_run',
+			'_wdkit_import_lane'
+		)
+	);
+};
+
+if ( is_multisite() && function_exists( 'get_sites' ) ) {
+	foreach ( get_sites( array( 'fields' => 'ids', 'number' => 0 ) ) as $wdkit_site_id ) {
+		switch_to_blog( $wdkit_site_id );
+		$wdkit_purge_import_state();
+		restore_current_blog();
+	}
+} else {
+	$wdkit_purge_import_state();
 }

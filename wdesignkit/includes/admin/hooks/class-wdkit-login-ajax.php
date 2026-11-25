@@ -115,7 +115,7 @@ if ( ! class_exists( 'Wdkit_Login_Ajax' ) ) {
 			 * clear beforehand - deleting it here unconditionally, before ever reading it, made
 			 * the elseif below unreachable and turned every login into a fresh remote call. See
 			 * ClickUp 14ynqxywnaf. */
-			$get_login = get_transient( 'wdkit_auth_' . $user_key );
+			$get_login = wdkit_auth_get( $user_key );
 
 			if ( ! empty( $user_email ) && ! empty( $user_password ) && false === $get_login ) {
 				$response = WDesignKit_Data_Query::get_data(
@@ -134,7 +134,7 @@ if ( ! class_exists( 'Wdkit_Login_Ajax' ) ) {
 
 				if ( ! empty( $response ) && ! empty( $response['success'] ) ) {
 					if ( ! empty( $response['message'] ) && ! empty( $response['token'] ) ) {
-						if ( false === get_transient( 'wdkit_auth_' . $user_key ) ) {
+						if ( false === wdkit_auth_get( $user_key ) ) {
 							$this->wdkit_set_time_out( $user_key, $user_email, $response['token'], $login_type );
 						}
 					}
@@ -325,7 +325,7 @@ if ( ! class_exists( 'Wdkit_Login_Ajax' ) ) {
 			/* Same reasoning as wdkit_login(): get_transient() already returns false once this
 			 * expires, so an unconditional delete before ever reading it just made the elseif
 			 * below unreachable. See ClickUp 14ynqxywnaf. */
-			$get_login = get_transient( 'wdkit_auth_' . $user_key );
+			$get_login = wdkit_auth_get( $user_key );
 
 			if ( ! empty( $user_email ) && ! empty( $user_password ) && false === $get_login ) {
 				$signup_array = array(
@@ -346,7 +346,7 @@ if ( ! class_exists( 'Wdkit_Login_Ajax' ) ) {
 
 				if ( ! empty( $response ) && ! empty( $response['success'] ) ) {
 					if ( ! empty( $response['message'] ) && ! empty( $response['token'] ) ) {
-						if ( false === get_transient( 'wdkit_auth_' . $user_key ) ) {
+						if ( false === wdkit_auth_get( $user_key ) ) {
 							$this->wdkit_set_time_out( $user_key, $user_email, $response['token'], '' );
 						}
 					}
@@ -442,8 +442,7 @@ if ( ! class_exists( 'Wdkit_Login_Ajax' ) ) {
 		protected function wdkit_set_time_out( $user_key, $user_email, $token, $login_type = '' ) {
 
 			if ( 'normal' === $login_type ) {
-				set_transient(
-					'wdkit_auth_' . $user_key,
+				wdkit_auth_set( $user_key,
 					array(
 						'user_email' => sanitize_email( $user_email ),
 						'token'      => $token,
@@ -451,8 +450,7 @@ if ( ! class_exists( 'Wdkit_Login_Ajax' ) ) {
 					7776000
 				);
 			} else {
-				set_transient(
-					'wdkit_auth_' . $user_key,
+				wdkit_auth_set( $user_key,
 					array(
 						'user_email' => sanitize_email( $user_email ),
 						'token'      => $token,

@@ -223,6 +223,24 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 		 * @return array{success:bool,session:array}
 		 */
 		public function run() {
+			/* class-api.php is only auto-loaded for admin/AJAX requests; remote jobs run from
+			 * WP-Cron or the wake REST route, where the installer/media/bundle stages need it. */
+			if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
+				require_once WDKIT_INCLUDES . 'admin/class-api.php';
+			}
+
+			/* Remote (queue) job: every outbound call or plugin install keeps its lease alive,
+			 * so a long stage is not dropped by release_stale(). touch_heartbeat() throttles
+			 * itself and ignores other sessions. */
+			if ( class_exists( 'Wdkit_Import_Remote' ) && null !== Wdkit_Import_Remote::active_job() ) {
+				$sid  = $this->session_id;
+				$beat = static function () use ( $sid ) {
+					Wdkit_Import_Remote::touch_heartbeat( $sid );
+				};
+				add_action( 'http_api_debug', $beat );
+				add_action( 'upgrader_process_complete', $beat );
+			}
+
 			$session = Wdkit_Import_Session::get( $this->session_id );
 
 			if ( null === $session ) {
@@ -330,7 +348,9 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 					 * that merely does not crash twice. Recording the result and leaving the
 					 * stage open is safe because every item inside has its own guard, so a
 					 * re-entry re-does only what is still missing. */
-					if ( ! empty( $result['failed'] ) || $this->outstanding_failures( $stage ) > 0 ) {
+					/* Work still `pending` after the 500-slice guard is not done either (0md):
+					 * leave the stage open rather than mark it complete with items missing. */
+					if ( ! empty( $result['failed'] ) || ! empty( $result['pending'] ) || $this->outstanding_failures( $stage ) > 0 ) {
 						$failed_items = ! empty( $result['failed'] ) && is_array( $result['failed'] ) ? $result['failed'] : array();
 
 						Wdkit_Import_Session::mark_step_failed(
@@ -474,6 +494,10 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 					$this->session_id,
 					array( 'status' => 'partial' )
 				);
+				/* Partial is terminal for this run: free the site lock so the site is not
+				 * blocked for LOCK_TTL. Retry re-takes it (0mu). */
+				Wdkit_Import_Session::unwatch();
+				Wdkit_Import_Session::release_lock( $this->session_id );
 
 				return array(
 					'success' => true,
@@ -512,6 +536,12 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 				return ( null !== $session && isset( $session['results'][ $step ] ) )
 					? $session['results'][ $step ]
 					: null;
+			}
+
+			/* A step that already failed MAX_STEP_ATTEMPTS times is not re-run on every
+			 * slice (0mv): it stays in `failed`, so the run ends `partial` with a Retry. */
+			if ( Wdkit_Import_Session::is_step_exhausted( $this->session_id, $step ) ) {
+				return null;
 			}
 
 			/* Timed, because the stage total on its own cannot be acted on. The setup stage is
@@ -643,7 +673,7 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 
 			$this->context['ai_document'] = $current;
 
-			Wdkit_Import_Session::update( $this->session_id, array( 'context' => $this->context ) );
+			Wdkit_Import_Session::update_context( $this->session_id, array( 'ai_document' => $current ) );
 
 			/* Now that the document is in the context, fan it out to per-template files for any
 			 * template it can already resolve canonically (the remote-caller shape). The browser
@@ -829,7 +859,7 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 			$this->context['kit_site_settings'] = $settings;
 
 			if ( '' !== $this->session_id ) {
-				Wdkit_Import_Session::update( $this->session_id, array( 'context' => $this->context ) );
+				Wdkit_Import_Session::update_context( $this->session_id, array( 'kit_site_settings' => $settings ) );
 			}
 		}
 
@@ -945,6 +975,8 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 			 * stage that really failed should hold the run at `partial`. */
 			if ( ! empty( $session['failed'] ) ) {
 				Wdkit_Import_Session::update( $this->session_id, array( 'status' => 'partial' ) );
+				Wdkit_Import_Session::unwatch();
+				Wdkit_Import_Session::release_lock( $this->session_id );
 
 				return;
 			}
@@ -1289,6 +1321,117 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 					'failed'            => array(),
 				);
 
+			/* WDK-07: a site that cannot install plugins (DISALLOW_FILE_MODS, a host lock, or a
+			 * user without install rights) used to turn this row green and then fail every page,
+			 * because the kit's builder/addons were never there. Stop here with the list the
+			 * user has to install by hand. Failures on a site that CAN install (a Pro plugin
+			 * without a licence, a flaky download) keep today's best-effort behaviour. */
+			$blocked     = array();
+			$to_activate = array();
+			$no_mods     = ! wp_is_file_mod_allowed( 'wdkit_import_dependencies' );
+			$pool        = $installed['skipped'];
+			if ( $no_mods ) {
+				$pool = array_merge( $pool, $installed['failed'] );
+			}
+
+			/* Labels of the theme dependency, so a missing theme is told apart from a plugin. */
+			$theme_labels = array();
+			foreach ( (array) $dependencies as $dependency ) {
+				if ( is_array( $dependency ) && isset( $dependency['type'] ) && 'theme' === $dependency['type'] ) {
+					$theme_labels[] = ! empty( $dependency['original_slug'] ) ? (string) $dependency['original_slug'] : ( isset( $dependency['p_id'] ) ? (string) $dependency['p_id'] : '' );
+				}
+			}
+
+			$missing_theme = array();
+			foreach ( $pool as $item ) {
+				$slug = is_array( $item ) && isset( $item['slug'] ) ? (string) $item['slug'] : (string) $item;
+
+				/* A missing theme leaves the pages importable (they render in the active
+				 * theme), so only plugins - the builder and addons the content needs - block.
+				 * The theme is reported as a warning instead of being dropped silently. */
+				if ( in_array( $slug, $theme_labels, true )
+					|| ( is_array( $item ) && isset( $item['reason'] ) && 'missing_install_themes_capability' === $item['reason'] ) ) {
+					$missing_theme[] = $slug;
+					continue;
+				}
+
+				/* On disk but could not be activated: the user only has to activate it. */
+				if ( is_array( $item ) && isset( $item['reason'] ) && 'not_activated' === $item['reason'] ) {
+					$to_activate[] = $slug;
+					continue;
+				}
+				$blocked[] = $slug;
+			}
+			$blocked       = array_values( array_unique( array_filter( $blocked ) ) );
+			$to_activate   = array_values( array_unique( array_filter( $to_activate ) ) );
+			$missing_theme = array_values( array_unique( array_filter( $missing_theme ) ) );
+
+			if ( ! empty( $blocked ) || ! empty( $to_activate ) ) {
+				$parts = array();
+				if ( ! empty( $blocked ) ) {
+					$parts[] = $no_mods
+						/* translators: %s: comma-separated plugin slugs. */
+						? sprintf( __( 'This site does not allow installing plugins. Please install and activate these manually, then run the import again: %s', 'wdesignkit' ), implode( ', ', $blocked ) )
+						/* translators: %s: comma-separated plugin slugs. */
+						: sprintf( __( 'Your user account is not allowed to install plugins. Ask a site administrator to install and activate these, then run the import again: %s', 'wdesignkit' ), implode( ', ', $blocked ) );
+				}
+				if ( ! empty( $to_activate ) ) {
+					/* translators: %s: comma-separated plugin slugs. */
+					$parts[] = sprintf( __( 'These plugins are installed but could not be activated. Please activate them from Plugins > Installed Plugins, then run the import again: %s', 'wdesignkit' ), implode( ', ', $to_activate ) );
+				}
+
+				throw new Wdkit_Import_Exception(
+					implode( ' ', $parts ),
+					'dependencies_install_blocked',
+					self::STAGE_DEPENDENCIES,
+					array(
+						'blocked'  => $blocked,
+						'activate' => $to_activate,
+					)
+				);
+			}
+
+			/* WDK-07: not blocking, but said out loud - the pages render in the active theme. */
+			$warnings = array();
+			if ( ! empty( $missing_theme ) ) {
+				$warnings[] = sprintf(
+					/* translators: %s: theme slug(s). */
+					__( 'The kit\'s theme could not be installed or activated on this site, so the pages use your current theme. Install and activate it manually for the intended design: %s', 'wdesignkit' ),
+					implode( ', ', $missing_theme )
+				);
+			}
+			$installed['warnings'] = $warnings;
+
+			/* The Plus Addons pauses itself on an Elementor older than its minimum but keeps its
+			 * widget-enable filter registered; calling it then fatals inside every page step and
+			 * each retry inserts the pages again. Stop here with a fix the user can act on. */
+			$tpae_min = defined( 'L_THEPLUS_MINIMUM_ELEMENTOR_VERSION' ) ? L_THEPLUS_MINIMUM_ELEMENTOR_VERSION : '';
+			if ( '' !== $tpae_min && $this->kit_needs_tpae( $dependencies ) ) {
+				/* The file header, not ELEMENTOR_VERSION: an Elementor updated earlier in this
+				 * same request (by the install above) still has the old constant loaded. */
+				$el_version = '';
+				if ( file_exists( WP_PLUGIN_DIR . '/elementor/elementor.php' ) ) {
+					$el_data    = get_file_data( WP_PLUGIN_DIR . '/elementor/elementor.php', array( 'Version' => 'Version' ) );
+					$el_version = isset( $el_data['Version'] ) ? $el_data['Version'] : '';
+				}
+				if ( '' === $el_version && defined( 'ELEMENTOR_VERSION' ) ) {
+					$el_version = ELEMENTOR_VERSION;
+				}
+				if ( '' !== $el_version && version_compare( $el_version, $tpae_min, '<' ) ) {
+					throw new Wdkit_Import_Exception(
+						sprintf(
+							/* translators: 1: installed Elementor version, 2: minimum version. */
+							__( 'Elementor %1$s is too old for this kit: The Plus Addons for Elementor needs Elementor %2$s or newer. Update Elementor from Plugins > Installed Plugins, then run the import again.', 'wdesignkit' ),
+							$el_version,
+							$tpae_min
+						),
+						'elementor_too_old',
+						self::STAGE_DEPENDENCIES,
+						array( 'elementor' => $el_version, 'required' => $tpae_min )
+					);
+				}
+			}
+
 			/* Enable the kit's widgets HERE, in stage 1, not in stage_setup where the old
 			 * `widgets` step lives — by then every page is already saved, and Elementor's
 			 * Document::save() has silently dropped every tp-* node whose widget the site did
@@ -1361,6 +1504,28 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 			} catch ( Throwable $e ) {
 				return array( 'enabled' => 0, 'error' => $e->getMessage() );
 			}
+		}
+
+		/**
+		 * Whether this kit uses The Plus Addons for Elementor (an Elementor kit that lists it
+		 * among its plugins). A Gutenberg kit, or one that never uses TPAE, is not affected by
+		 * TPAE pausing itself, so it must not be stopped for it.
+		 *
+		 * @param array $dependencies From kit_dependencies().
+		 * @return bool
+		 */
+		private function kit_needs_tpae( $dependencies ) {
+			if ( isset( $this->context['builder'] ) && 'gutenberg' === $this->context['builder'] ) {
+				return false;
+			}
+			foreach ( (array) $dependencies as $dependency ) {
+				$slug = is_array( $dependency ) ? strtolower( (string) ( isset( $dependency['slug'] ) ? $dependency['slug'] : '' ) . ' ' . (string) ( isset( $dependency['plugin_slug'] ) ? $dependency['plugin_slug'] : '' ) ) : '';
+				if ( false !== strpos( $slug, 'the-plus-addons-for-elementor' ) || false !== strpos( $slug, 'theplus' ) ) {
+					return true;
+				}
+			}
+
+			return false;
 		}
 
 		/**
@@ -1711,8 +1876,10 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 			 * the AI batch below, which can take most of this stage on its own. */
 			$this->report_page_progress( $templates, $post_ids, array(), array() );
 
-			// Make sure all required widgets are enabled and registered before templates are imported and saved.
-			$this->prime_and_enable_widgets();
+			/* Make sure all required widgets are enabled and registered before templates are
+			 * imported and saved. Once per run (0mw): it used to run - bundle fetch and all -
+			 * on every content slice. Same step key the setup stage uses. */
+			$this->once( 'kit_widgets', array( $this, 'prime_and_enable_widgets' ) );
 
 			/* Every template's AI copy in one batched cloud round trip, instead of one
 			 * `ai/template_import` call per template inside the foreach below. This is what
@@ -1734,7 +1901,14 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 			 * callers already handle by falling back to the normal out_of_time()-gated
 			 * per-template path below — and picks up whatever the claiming lane saved
 			 * (has_payload()) on its next poll, instead of duplicating the fetch. */
-			if ( Wdkit_Import_Session::claim( $this->session_id, 'ai_batch_prime' ) ) {
+			/* TTL above the batch call's own 200s HTTP timeout: at the default 45s a sibling lane
+			 * took the claim over mid-call and placed a second, paid, identical request. A batch
+			 * that already failed this run is not retried on every slice (see prime_ai_batch()). */
+			if ( ! get_transient( 'wdkit_aib_fail_' . md5( (string) $this->session_id ) )
+				&& Wdkit_Import_Session::claim( $this->session_id, 'ai_batch_prime', 240 ) ) {
+				if ( class_exists( 'Wdkit_Import_Remote' ) ) {
+					Wdkit_Import_Remote::touch_heartbeat( $this->session_id ); // Fresh lease before the long blocking call.
+				}
 				try {
 					Wdkit_Page_Importer::prime_ai_batch( $this->context, $builder_name, $templates, $this->session_id );
 				} finally {
@@ -1858,12 +2032,24 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 				try {
 					$page = $importer->import( $template );
 
+					$importer->confirm_still_owner( $template, $page );
+
 					$pages[]   = $page;
 					$created[] = $page;
 
 					Wdkit_Import_Session::mark_step_complete( $this->session_id, $step, $page );
 				} catch ( Wdkit_Import_Exception $e ) {
 					$record = Wdkit_Import_Errors::to_record( $e, $step );
+
+					/* WDK-06: another lane took this template over (this lane already removed
+					 * its own page) or is still writing it. Not a failure: leave the step to
+					 * that lane and keep asking. */
+					if ( in_array( $e->get_error_code(), array( 'superseded', 'in_flight' ), true ) ) {
+						++$pending;
+						Wdkit_Import_Session::release( $this->session_id, $step );
+
+						continue;
+					}
 
 					if ( $e->is_skippable() ) {
 						/* This one template does not exist on the site and never will - not a
@@ -2724,6 +2910,15 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 			 */
 			do_action( 'wdkit_import_runner_finalized', $this->session_id, $this->context );
 
+			/* N4: pages a killed or superseded lane left behind. Not gated on
+			 * allow_destructive_cleanup: the run/lane tags prove this run created them. */
+			$lane_orphans = $this->once(
+				'lane_orphans',
+				function () {
+					return array( 'removed' => $this->sweep_dead_lane_pages() );
+				}
+			);
+
 			/* Cleanup is last and is gated on allow_destructive_cleanup, which defaults to
 			 * false. With the flag off both calls report why they did nothing; with it on, the
 			 * orphan sweep still refuses any id the session cannot prove this run created. */
@@ -2746,6 +2941,7 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 				'navigation' => $navigation,
 				'demo_links' => $links,
 				'cleanup'    => $cleanup,
+				'lane_pages' => $lane_orphans,
 				'css'        => $css,
 				'global_css' => $globals,
 				'media'      => $media,
@@ -2988,6 +3184,74 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 			}
 
 			return array_values( $list );
+		}
+
+		/**
+		 * Remove pages this run's lanes inserted but never recorded (N4).
+		 *
+		 * A worker killed right after its insert (exit, OOM, time limit) leaves a page tagged
+		 * `_wdkit_import_run` = session|template that no completed step points at. Such a page
+		 * is removed when its lane is gone, or when the template's step completed with
+		 * another page anyway.
+		 *
+		 * @return int[] Removed post ids.
+		 */
+		private function sweep_dead_lane_pages() {
+			global $wpdb;
+
+			$session = Wdkit_Import_Session::get( $this->session_id );
+			if ( null === $session || '' === (string) $this->session_id ) {
+				return array();
+			}
+
+			$recorded = array();
+			foreach ( ( isset( $session['results'] ) && is_array( $session['results'] ) ) ? $session['results'] : array() as $result ) {
+				if ( is_array( $result ) && ! empty( $result['post_id'] ) ) {
+					$recorded[ (int) $result['post_id'] ] = true;
+				}
+			}
+
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off sweep at the end of a run.
+			$rows = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT r.post_id, r.meta_value AS run, l.meta_value AS lane FROM {$wpdb->postmeta} r
+					LEFT JOIN {$wpdb->postmeta} l ON l.post_id = r.post_id AND l.meta_key = '_wdkit_import_lane'
+					WHERE r.meta_key = '_wdkit_import_run' AND r.meta_value LIKE %s",
+					$wpdb->esc_like( $this->session_id . '|' ) . '%'
+				)
+			);
+
+			$removed = array();
+			foreach ( (array) $rows as $row ) {
+				$post_id = (int) $row->post_id;
+				if ( $post_id <= 0 || isset( $recorded[ $post_id ] ) ) {
+					continue;
+				}
+
+				$template_id = substr( (string) $row->run, strlen( $this->session_id ) + 1 );
+				$step_done   = false;
+				foreach ( array( 'page_', 'post_', 'product_' ) as $prefix ) {
+					if ( '' !== $template_id && Wdkit_Import_Session::is_step_complete( $this->session_id, $prefix . $template_id ) ) {
+						$step_done = true;
+						break;
+					}
+				}
+
+				/* A lane still alive may yet record this page; a completed step with another
+				 * post id makes this one a duplicate whatever its lane's state. */
+				/* Missing, or the 0 beat lane_dead()/kill_unfinished_lanes() leave behind. */
+				$lane_beat = '' === (string) $row->lane ? false : get_transient( 'wdkit_lane_' . $row->lane );
+				$lane_dead = false === $lane_beat || 0 === (int) $lane_beat;
+				if ( ! $step_done && ! $lane_dead ) {
+					continue;
+				}
+
+				if ( wp_delete_post( $post_id, true ) ) {
+					$removed[] = $post_id;
+				}
+			}
+
+			return $removed;
 		}
 
 		/**

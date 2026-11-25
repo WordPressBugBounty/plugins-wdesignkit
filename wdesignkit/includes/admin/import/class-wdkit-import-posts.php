@@ -288,6 +288,10 @@ if ( ! class_exists( 'Wdkit_Import_Posts' ) ) {
 					try {
 						$page = $importer->import( $template, $overrides );
 
+						if ( '' !== $session_id ) {
+							$importer->confirm_still_owner( $template, $page );
+						}
+
 						update_post_meta( $page['post_id'], self::SOURCE_META, $marker );
 
 						$page['source_id'] = $source_id;
@@ -299,6 +303,12 @@ if ( ! class_exists( 'Wdkit_Import_Posts' ) ) {
 						}
 					} catch ( Wdkit_Import_Exception $e ) {
 						$failure = Wdkit_Import_Errors::to_record( $e, $step );
+
+						/* WDK-06: another lane owns or is writing this post; not a failure. */
+						if ( in_array( $e->get_error_code(), array( 'superseded', 'in_flight' ), true ) ) {
+							++$incomplete;
+							continue;
+						}
 
 						if ( $e->is_skippable() ) {
 							/* Same case the page loop in class-wdkit-import-runner.php skips

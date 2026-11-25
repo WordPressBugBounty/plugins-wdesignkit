@@ -107,7 +107,7 @@ if ( ! class_exists( 'Wdkit_Import_Remote' ) ) {
 		 *
 		 * @var int
 		 */
-		const HELD_TIMEOUT = 180;
+		const HELD_TIMEOUT = 300; // Above the AI batch call's 200s HTTP timeout.
 
 		/**
 		 * How many poll() ticks report() retries a completed/failed report that failed to
@@ -161,6 +161,28 @@ if ( ! class_exists( 'Wdkit_Import_Remote' ) ) {
 		 */
 		const WAKE_INTERVAL = 5;
 
+		/** Transient marking that a wake recently skipped the claim gate. */
+		const WAKE_GATE_SKIP_KEY = 'wdkit_import_wake_gate_skip';
+
+		/** How often a wake may skip the queue's poll_after gate, in seconds (0mz). */
+		const WAKE_GATE_SKIP = 60;
+
+		/**
+		 * Take this minute's gate skip for a wake. Best effort: two wakes racing inside the
+		 * same 5s WAKE_THROTTLE window is already prevented by that throttle.
+		 *
+		 * @return bool True when this wake may claim despite poll_after.
+		 */
+		private static function take_wake_gate_skip() {
+			if ( false !== get_transient( self::WAKE_GATE_SKIP_KEY ) ) {
+				return false;
+			}
+
+			set_transient( self::WAKE_GATE_SKIP_KEY, 1, self::WAKE_GATE_SKIP );
+
+			return true;
+		}
+
 		/**
 		 * Register the schedule and the poll. Called once, from the import loader.
 		 *
@@ -194,6 +216,38 @@ if ( ! class_exists( 'Wdkit_Import_Remote' ) ) {
 		const ADMIN_POLL_THROTTLE = 'wdkit_import_admin_poll';
 
 		/**
+		 * When the next idle claim may go out: array( 'last' => int, 'next' => int ).
+		 *
+		 * The queue answers an empty claim with poll_after (seconds). Honouring it takes a
+		 * registered site from two claims a minute to about one every five, which is most of
+		 * the API's traffic. A wake (wake_nonce) ignores it, so a started import is not slowed.
+		 */
+		const CLAIM_GATE_OPTION = 'wdkit_import_next_claim_at';
+
+		/** poll_after used when the server sends none (older queue). */
+		const DEFAULT_POLL_AFTER = 300;
+
+		/** Bounds on the server's poll_after, so a bad value cannot stop or flood polling. */
+		const MIN_POLL_AFTER = 30;
+		const MAX_POLL_AFTER = 900;
+
+		/** Random spread added to each wait, so sites do not claim in lockstep. */
+		const POLL_JITTER = 30;
+
+		/**
+		 * Longest an admin-request poll waits after the last claim. Someone has wp-admin open,
+		 * and on a firewalled site this is the only path that claims at all.
+		 */
+		const ADMIN_POLL_MAX_WAIT = 60;
+
+		/**
+		 * True while poll_after_response() runs the poll.
+		 *
+		 * @var bool
+		 */
+		private static $admin_tick = false;
+
+		/**
 		 * Poll from an ordinary wp-admin request, after its response has gone out.
 		 *
 		 * The cron tick needs WordPress to reach its own wp-cron.php, and a site behind a
@@ -219,14 +273,49 @@ if ( ! class_exists( 'Wdkit_Import_Remote' ) ) {
 				return;
 			}
 
-			if ( false !== get_transient( self::ADMIN_POLL_THROTTLE ) ) {
+			if ( ! self::take_admin_poll_slot() ) {
 				return;
 			}
 
-			set_transient( self::ADMIN_POLL_THROTTLE, 1, self::ADMIN_POLL_INTERVAL );
-
 			/* After WordPress's own output flush (priority 1), so the page is already sent. */
 			add_action( 'shutdown', array( __CLASS__, 'poll_after_response' ), 2 );
+		}
+
+		/**
+		 * Atomically take this interval's admin poll slot (0my).
+		 *
+		 * A transient check-then-set let two concurrent admin requests both poll. The slot is
+		 * an option row: INSERT IGNORE creates it once; an expired one is taken by a
+		 * compare-and-swap on the exact value read, so only one request wins.
+		 *
+		 * @return bool True when this request may poll.
+		 */
+		private static function take_admin_poll_slot() {
+			global $wpdb;
+
+			$key = self::ADMIN_POLL_THROTTLE;
+			$now = (string) time();
+
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- atomic create.
+			$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')", $key, $now ) );
+			if ( 1 === (int) $wpdb->rows_affected ) {
+				wp_cache_delete( $key, 'options' );
+				wp_cache_delete( 'notoptions', 'options' );
+				return true;
+			}
+
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- must bypass cache.
+			$raw = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $key ) );
+
+			if ( null === $raw || ( time() - (int) $raw ) < self::ADMIN_POLL_INTERVAL ) {
+				return false;
+			}
+
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- compare-and-swap.
+			$swapped = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value = %s", $now, $key, $raw ) );
+			wp_cache_delete( $key, 'options' );
+
+			return $swapped > 0;
 		}
 
 		/**
@@ -241,7 +330,13 @@ if ( ! class_exists( 'Wdkit_Import_Remote' ) ) {
 
 			ignore_user_abort( true );
 
-			do_action( self::CRON_HOOK );
+			self::$admin_tick = true;
+
+			try {
+				do_action( self::CRON_HOOK );
+			} finally {
+				self::$admin_tick = false;
+			}
 
 			self::run_due_import_events();
 		}
@@ -538,6 +633,7 @@ if ( ! class_exists( 'Wdkit_Import_Remote' ) ) {
 		public static function forget_registration() {
 			delete_option( self::TOKEN_OPTION );
 			delete_option( self::USER_OPTION );
+			delete_option( self::CLAIM_GATE_OPTION );
 			self::unschedule();
 		}
 
@@ -733,6 +829,12 @@ if ( ! class_exists( 'Wdkit_Import_Remote' ) ) {
 				return null;
 			}
 
+			/* A local (wizard) import holds the site lock: claiming a queue job now would run
+			 * two imports into one site at once (0my). The job stays queued for a later tick. */
+			if ( class_exists( 'Wdkit_Import_Session' ) && '' !== Wdkit_Import_Session::other_active_import( '' ) ) {
+				return null;
+			}
+
 			$claim = array(
 				'site_url'   => self::site_url(),
 				'poll_token' => $poll_token,
@@ -744,6 +846,14 @@ if ( ! class_exists( 'Wdkit_Import_Remote' ) ) {
 
 			if ( '' !== $wake_nonce ) {
 				$claim['wake_nonce'] = $wake_nonce;
+			}
+
+			/* The wake route is public and only checks the nonce's shape, so a wake may skip the
+			 * queue's poll_after gate at most once per WAKE_GATE_SKIP seconds (0mz). Otherwise a
+			 * stranger posting random hex every few seconds turns into a claim call every few
+			 * seconds. A real wake is the first one after Build, so it still goes straight through. */
+			if ( ! self::claim_due() && ( '' === $wake_nonce || ! self::take_wake_gate_skip() ) ) {
+				return null;                        // queue asked us to wait
 			}
 
 			$response = WDesignKit_Data_Query::get_data( 'import/job/claim', $claim );
@@ -758,6 +868,7 @@ if ( ! class_exists( 'Wdkit_Import_Remote' ) ) {
 				 * page load register again. */
 				if ( ! is_wp_error( $response ) && false !== strpos( $message, 'not registered' ) ) {
 					delete_option( self::TOKEN_OPTION );
+					delete_option( self::CLAIM_GATE_OPTION );
 					self::unschedule();
 
 					/* Re-register on the very next admin request rather than after an old
@@ -772,8 +883,13 @@ if ( ! class_exists( 'Wdkit_Import_Remote' ) ) {
 			}
 
 			if ( empty( $response['job'] ) || ! is_array( $response['job'] ) ) {
+				self::defer_claim( isset( $response['poll_after'] ) ? $response['poll_after'] : null );
+
 				return null;                        // nothing queued, the usual case
 			}
+
+			/* More may be queued behind this one: claim again on the next tick. */
+			delete_option( self::CLAIM_GATE_OPTION );
 
 			$job = self::store( $response['job'] );
 
@@ -809,6 +925,57 @@ if ( ! class_exists( 'Wdkit_Import_Remote' ) ) {
 		}
 
 		/**
+		 * Whether an idle (non-wake) claim may go out now.
+		 *
+		 * The cron tick waits the full poll_after. An admin-request poll waits at most
+		 * ADMIN_POLL_MAX_WAIT since the last claim.
+		 *
+		 * @return bool
+		 */
+		private static function claim_due() {
+			$gate = get_option( self::CLAIM_GATE_OPTION, array() );
+
+			if ( ! is_array( $gate ) || empty( $gate['next'] ) ) {
+				return true;
+			}
+
+			$now  = time();
+			$next = (int) $gate['next'];
+
+			if ( self::$admin_tick && ! empty( $gate['last'] ) ) {
+				$next = min( $next, (int) $gate['last'] + self::ADMIN_POLL_MAX_WAIT );
+			}
+
+			/* A clock moved backwards would otherwise hold the gate shut for that long. */
+			if ( $next - $now > self::MAX_POLL_AFTER + self::POLL_JITTER ) {
+				return true;
+			}
+
+			return $now >= $next;
+		}
+
+		/**
+		 * Record when the next idle claim may go out, after an empty answer.
+		 *
+		 * @param mixed $poll_after Seconds the queue asked us to wait, or null.
+		 * @return void
+		 */
+		private static function defer_claim( $poll_after ) {
+			$wait = is_numeric( $poll_after ) ? (int) $poll_after : self::DEFAULT_POLL_AFTER;
+			$wait = max( self::MIN_POLL_AFTER, min( self::MAX_POLL_AFTER, $wait ) );
+			$now  = time();
+
+			update_option(
+				self::CLAIM_GATE_OPTION,
+				array(
+					'last' => $now,
+					'next' => $now + $wait + wp_rand( 0, self::POLL_JITTER ),
+				),
+				false
+			);
+		}
+
+		/**
 		 * Tell the queue how a held job is going, or how it ended.
 		 *
 		 * @param array $args status (running|completed|failed), plus any of stage, progress,
@@ -819,6 +986,12 @@ if ( ! class_exists( 'Wdkit_Import_Remote' ) ) {
 			$job = self::active_job();
 
 			if ( null === $job ) {
+				/* Logged, not silent: a final report with no held job means the lease was
+				 * dropped under the import (release_stale), and the queue never hears the end. */
+				if ( isset( $args['status'] ) && 'running' !== $args['status'] ) {
+					Wdkit_Import_Log::add( 'remote', array( 'what' => 'report', 'ok' => false, 'status' => (string) $args['status'], 'message' => 'No held job; report dropped.' ) );
+				}
+
 				return false;
 			}
 
@@ -923,6 +1096,55 @@ if ( ! class_exists( 'Wdkit_Import_Remote' ) ) {
 		}
 
 		/**
+		 * Keep a held job's heartbeat fresh while long import work runs.
+		 *
+		 * report() only refreshes it between stages, so a single stage longer than
+		 * HELD_TIMEOUT (big media, slow dependency installs) let release_stale() drop the
+		 * job mid-import. Called from the importer's own claim beats; throttled to 10s.
+		 *
+		 * @param string $session_id Importer session doing the work.
+		 * @return void
+		 */
+		public static function touch_heartbeat( $session_id ) {
+			wp_cache_delete( self::JOB_OPTION, 'options' );
+			$job = self::active_job();
+
+			if ( null === $job || ! empty( $job['pending_report'] ) ) {
+				return;
+			}
+
+			if ( ! empty( $job['session_id'] ) && (string) $job['session_id'] !== (string) $session_id ) {
+				return;
+			}
+
+			if ( ! empty( $job['heartbeat'] ) && ( time() - (int) $job['heartbeat'] ) < 10 ) {
+				return;
+			}
+
+			/* Re-read straight from the DB just before writing: report() may have cleared the
+			 * job or queued a pending_report meanwhile, and writing our older copy back would
+			 * resurrect a finished job or lose that report. */
+			global $wpdb;
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- must bypass cache, see above.
+			$raw = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", self::JOB_OPTION ) );
+			$now = is_string( $raw ) ? maybe_unserialize( $raw ) : null;
+
+			if ( ! is_array( $now ) || $now != $job ) { // phpcs:ignore Universal.Operators.StrictComparisons -- array value comparison.
+				return;
+			}
+
+			$job['heartbeat'] = time();
+			update_option( self::JOB_OPTION, $job, false );
+
+			/* Same beat keeps the executor's run lock fresh, so a long silent stage is not
+			 * stolen by a second cron process after 900s. Updates only an existing row. */
+			$lock_key = 'wdkit_import_job_lock_' . (int) $job['job_id'];
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- never creates the lock.
+			$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s", (string) time(), $lock_key ) );
+			wp_cache_delete( $lock_key, 'options' );
+		}
+
+		/**
 		 * The job this site is holding, or null.
 		 *
 		 * @return array|null
@@ -989,6 +1211,16 @@ if ( ! class_exists( 'Wdkit_Import_Remote' ) ) {
 			$timeout = empty( $job['session_id'] ) ? 60 : self::HELD_TIMEOUT;
 
 			if ( $last > 0 && ( time() - $last ) < $timeout ) {
+				return;
+			}
+
+			/* 0me: the executor's run lock is still fresh, so a long silent step (no HTTP or
+			 * install hook to beat on) is still running. Same 900s the executor itself waits
+			 * before stealing the lock; a run that died leaves it to age out. */
+			global $wpdb;
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- lock row is written outside the options API.
+			$lock_at = (int) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", 'wdkit_import_job_lock_' . (int) $job['job_id'] ) );
+			if ( $lock_at > 0 && ( time() - $lock_at ) <= 900 ) {
 				return;
 			}
 

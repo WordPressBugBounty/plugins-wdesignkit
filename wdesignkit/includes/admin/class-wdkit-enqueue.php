@@ -47,12 +47,34 @@ if ( ! class_exists( 'Wdkit_Enqueue' ) ) {
 		}
 
 		/**
+		 * Return a fresh `wdkit_nonce` for the logged-in user (WDK-N5).
+		 *
+		 * Needs no nonce of its own: the point is to recover from an expired one. WordPress's
+		 * logged-in auth cookie (SameSite) protects the request, the capability matches the
+		 * `get_wdesignkit` handler, and a nonce is useless to anyone who is not this user.
+		 *
+		 * @return void
+		 */
+		public static function wdkit_refresh_nonce() {
+			if ( ! is_user_logged_in() || ! current_user_can( 'manage_options' ) ) {
+				wp_send_json_error( array( 'content' => __( 'Insufficient permissions.', 'wdesignkit' ) ), 403 );
+			}
+
+			wp_send_json_success( array( 'nonce' => wp_create_nonce( 'wdkit_nonce' ) ) );
+		}
+
+		/**
 		 * Initialize the class and set its properties.
 		 *
 		 * @since   1.0.0
 		 */
 		public function __construct() {
 			add_action( 'admin_menu', array( $this, 'wdkit_admin_menu' ) );
+
+			/* WDK-N5: hand an open wizard a fresh kit_nonce after the page's one expired.
+			 * Static callback, so the extra instances class-api.php creates do not register it
+			 * twice. Logged-in only (no wp_ajax_nopriv_). */
+			add_action( 'wp_ajax_wdkit_refresh_nonce', array( __CLASS__, 'wdkit_refresh_nonce' ) );
 
 			add_action( 'admin_enqueue_scripts', array( $this, 'wdkit_enqueue_styles_library' ), 10 );
 

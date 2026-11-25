@@ -327,8 +327,27 @@ function wdkit_kit_import_can_authenticate( string $token ): bool {
 }
 
 /**
+ * Whether this site is a real WP Launcher sandbox (it was provisioned with its own poll token
+ * under Wdkit_Import_Remote::SANDBOX_TOKEN_OPTION and never signs in).
+ *
+ * Not the same as wdkit_kit_import_can_authenticate( '' ): every registered site also holds
+ * `wdkit_import_poll_token`, so that answer is true on ordinary sites too (WDK-N1).
+ *
+ * @return bool
+ */
+function wdkit_kit_import_is_sandbox(): bool {
+	if ( ! class_exists( 'Wdkit_Import_Remote' ) ) {
+		return false;
+	}
+
+	$token = get_option( Wdkit_Import_Remote::SANDBOX_TOKEN_OPTION, '' );
+
+	return is_string( $token ) && '' !== trim( $token );
+}
+
+/**
  * Resolve an active WDesignKit cloud token without depending on the abilities system.
- * Checks current WP user transient first, then scans all wdkit_auth_* transients.
+ * Checks current WP user's stored login first, then every stored login (wdkit_auth_all()).
  *
  * @return string Token string, or empty string if not logged in.
  */
@@ -349,34 +368,115 @@ function wdkit_kit_import_resolve_token(): string {
 	$current_user = wp_get_current_user();
 	if ( $current_user && $current_user->user_email ) {
 		$key  = strstr( $current_user->user_email, '@', true );
-		$data = get_transient( 'wdkit_auth_' . $key );
+		$data = wdkit_auth_get( $key );
 		if ( ! empty( $data['token'] ) ) {
 			return (string) $data['token'];
 		}
 	}
 
-	global $wpdb;
-	$rows = $wpdb->get_results(
-		$wpdb->prepare(
-			"SELECT option_name, option_value FROM {$wpdb->options} WHERE option_name LIKE %s",
-			$wpdb->esc_like( '_transient_wdkit_auth_' ) . '%'
-		),
-		ARRAY_A
-	);
-
-	foreach ( ( $rows ?: [] ) as $row ) {
-		$key     = str_replace( '_transient_', '', $row['option_name'] );
-		$timeout = get_option( '_transient_timeout_' . $key );
-		if ( $timeout && (int) $timeout < time() ) {
+	foreach ( wdkit_auth_all() as $record ) {
+		if ( $record['expires'] && $record['expires'] < time() ) {
 			continue;
 		}
-		$data = @maybe_unserialize( $row['option_value'] );
+		$data = $record['data'];
 		if ( is_array( $data ) && ! empty( $data['token'] ) ) {
 			return (string) $data['token'];
 		}
 	}
 
 	return '';
+}
+
+/**
+ * Ask the cloud whether a stored login token is still accepted.
+ *
+ * The site keeps its copy of the login for up to a year, but the cloud can stop accepting the
+ * token long before that (a logout or password change elsewhere blacklists it). The site then
+ * still looks signed in, the person walks through the whole wizard, and the import fails at
+ * "Importing Site Content" with "Login Error" after plugins are already installed (WDK-05).
+ * One cheap authenticated call before the import starts catches that up front.
+ *
+ * @param string $token Cloud token.
+ * @return string 'valid', 'rejected' (the cloud refused the token), or 'unknown' (no answer:
+ *                network error, timeout, unexpected reply - the import is not blocked on that).
+ */
+function wdkit_cloud_login_state( string $token ): string {
+	if ( '' === $token ) {
+		return 'rejected';
+	}
+
+	$response = wp_remote_post(
+		WDKIT_SERVER_API_URL . 'api/wp/login/api',
+		array(
+			'timeout' => 15,
+			/* Without this the API answers a refused token with an HTML 401 page, which the
+			 * check below cannot tell apart from a WAF page. */
+			'headers' => array( 'Accept' => 'application/json' ),
+			'body'    => array(
+				'token'    => $token,
+				'site_url' => home_url(),
+			),
+		)
+	);
+
+	if ( is_wp_error( $response ) ) {
+		return 'unknown';
+	}
+
+	$code = (int) wp_remote_retrieve_response_code( $response );
+
+	/* A 401 is a refusal only when it is the WDesignKit API's own JSON answer. A plain page
+	 * can come from a WAF or a basic-auth layer in front of the API, and treating that as a
+	 * rejection would forget a login that is still valid. */
+	if ( 401 === $code ) {
+		return is_array( json_decode( (string) wp_remote_retrieve_body( $response ), true ) ) ? 'rejected' : 'unknown';
+	}
+
+	if ( 200 !== $code ) {
+		return 'unknown';
+	}
+
+	$body = json_decode( (string) wp_remote_retrieve_body( $response ), true );
+
+	if ( ! is_array( $body ) ) {
+		return 'unknown';
+	}
+
+	if ( ! empty( $body['success'] ) ) {
+		return 'valid';
+	}
+
+	$status = isset( $body['status'] ) ? (string) $body['status'] : '';
+
+	/* The JWT middleware's three refusals. A generic 'failed' is deliberately not one of them:
+	 * it is not specific to the token, and treating it as a refusal would block and log out a
+	 * valid user. */
+	if ( in_array( $status, array( 'Token is Expired', 'Token is Invalid', 'Authorization Token not found' ), true ) ) {
+		return 'rejected';
+	}
+
+	return 'unknown';
+}
+
+/**
+ * Forget every stored login that carries this token, so the site stops presenting a login the
+ * cloud no longer accepts.
+ *
+ * @param string $token Cloud token.
+ * @return void
+ */
+function wdkit_forget_cloud_token( string $token ): void {
+	if ( '' === $token ) {
+		return;
+	}
+
+	foreach ( wdkit_auth_all() as $key => $record ) {
+		$data = is_object( $record['data'] ) ? (array) $record['data'] : $record['data'];
+
+		if ( is_array( $data ) && isset( $data['token'] ) && hash_equals( (string) $data['token'], $token ) ) {
+			wdkit_auth_delete( (string) $key );
+		}
+	}
 }
 
 /**

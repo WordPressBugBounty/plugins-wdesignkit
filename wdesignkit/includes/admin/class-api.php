@@ -531,6 +531,9 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 				case 'wkit_logout':
 					$data = $this->wdkit_logout();
 					break;
+				case 'wkit_local_relogin':
+					$data = $this->wdkit_local_relogin();
+					break;
 				case 'wkit_white_label':
 					$this->wkit_white_label();
 					break;
@@ -874,8 +877,11 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 			$email    = isset( $_POST['email'] ) ? strtolower( sanitize_email( wp_unslash( $_POST['email'] ) ) ) : false;
 
 			/**Condtion user for user logout & expire token*/
-			if ( 'Token is Expired' === $status || 'Authorization Token not found' === $status ) {
-				delete_transient( 'wdkit_auth_' . wdesignkit_cloud_session_key( $email ) );
+			/* 'Token is Invalid' is what the cloud answers for a blacklisted token (a logout or
+			 * password change elsewhere); it was missed, so the site kept a dead login. */
+			if ( 'Token is Expired' === $status || 'Token is Invalid' === $status || 'Authorization Token not found' === $status ) {
+				$response['login_reset'] = 'yes';
+				wdkit_auth_delete( wdesignkit_cloud_session_key( $email ) );
 				// Clear stored license data when token expires so banner shows again
 				delete_option( 'wdkit_licence_data' );
 			}
@@ -1454,6 +1460,7 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 				array(
 					'stage'            => isset( $_POST['stage'] ) ? sanitize_text_field( wp_unslash( $_POST['stage'] ) ) : '',
 					'session_id'       => isset( $_POST['session_id'] ) ? sanitize_text_field( wp_unslash( $_POST['session_id'] ) ) : '',
+					'client_token'     => isset( $_POST['client_token'] ) ? sanitize_key( wp_unslash( $_POST['client_token'] ) ) : '',
 					'retry'            => ! empty( $_POST['retry'] ) && 'yes' === sanitize_text_field( wp_unslash( $_POST['retry'] ) ),
 					'kit_id'           => isset( $_POST['kit_id'] ) ? sanitize_text_field( wp_unslash( $_POST['kit_id'] ) ) : '',
 					'builder'          => isset( $_POST['builder'] ) ? sanitize_text_field( wp_unslash( $_POST['builder'] ) ) : 'elementor',
@@ -7286,7 +7293,7 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 			}
 
 			// ── 5. Every widget the kit uses, enabled in one call ───────────────────────────
-			if ( ! empty( $widgets_to_enable ) && has_filter( 'tpae_enable_selected_widgets' ) ) {
+			if ( ! empty( $widgets_to_enable ) && has_filter( 'tpae_enable_selected_widgets' ) && self::wdkit_tpae_filter_usable() ) {
 				apply_filters(
 					'tpae_enable_selected_widgets',
 					array(
@@ -7456,6 +7463,14 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 				$cached['from_cache']        = true;
 				$cached['cache_key']         = $cache_key;
 
+				/* 0mw: an import that runs past 30 minutes must not lose its copy mid-run.
+				 * A small marker expires after 20 minutes; when it is gone, the copy is
+				 * re-parked for another 30, so it is rewritten at most once per 20 minutes. */
+				if ( ! empty( $request['widgets_only'] ) && false === get_transient( $cache_key . '_f' ) ) {
+					set_transient( $cache_key, $cached, 30 * MINUTE_IN_SECONDS );
+					set_transient( $cache_key . '_f', 1, 20 * MINUTE_IN_SECONDS );
+				}
+
 				return $cached;
 			}
 
@@ -7490,6 +7505,7 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 			// those must read this copy rather than re-assembling the kit in the cloud.
 			if ( is_array( $response ) && ! empty( $response['success'] ) && ! empty( $request['widgets_only'] ) ) {
 				set_transient( $cache_key, $response, 30 * MINUTE_IN_SECONDS );
+				set_transient( $cache_key . '_f', 1, 20 * MINUTE_IN_SECONDS );
 
 				$response['cache_key'] = $cache_key;
 			}
@@ -7613,6 +7629,17 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 		);
 
 		/**
+		 * Whether The Plus Addons' widget-enable filter can run. TPAE keeps the filter
+		 * registered on an Elementor older than its minimum but never loads
+		 * l_theplus_library(), which the filter calls, so applying it there is a fatal.
+		 *
+		 * @return bool
+		 */
+		private static function wdkit_tpae_filter_usable() {
+			return ! defined( 'L_THEPLUS_VERSION' ) || function_exists( 'l_theplus_library' );
+		}
+
+		/**
 		 * The name to hand the addon's enabler for a given Elementor widget type.
 		 *
 		 * @param string $type Elementor widget type.
@@ -7676,6 +7703,7 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 			// singleton, so get_instance() below is guaranteed to hand back the existing object
 			// rather than build one — asking a question must not register another plugin's hooks.
 			if ( has_filter( 'tpae_enable_selected_widgets' )
+				&& self::wdkit_tpae_filter_usable()
 				&& class_exists( 'Tpae_Hooks' )
 				&& method_exists( 'Tpae_Hooks', 'get_instance' ) ) {
 				$hooks = Tpae_Hooks::get_instance();
@@ -8562,7 +8590,7 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 				update_option( 'theplus_options', $theplus_options );
 			}
 
-			if ( has_filter( 'tpae_enable_selected_widgets' ) ) {
+			if ( has_filter( 'tpae_enable_selected_widgets' ) && self::wdkit_tpae_filter_usable() ) {
 				$w_list = array(
 					'widgets'    => $widget_list,
 					'extensions' => $extensions_list,
@@ -11180,6 +11208,22 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 		 *
 		 * @since 1.0.0
 		 */
+		/**
+		 * N3: forget this site's stored WDesignKit session for one account, without the cloud
+		 * logout, so "Log in again" during an import does not sign the user out everywhere.
+		 *
+		 * @since 2.8.4
+		 */
+		protected function wdkit_local_relogin() {
+			$email = isset( $_POST['email'] ) ? strtolower( sanitize_email( wp_unslash( $_POST['email'] ) ) ) : '';
+
+			if ( ! empty( $email ) ) {
+				wdkit_auth_delete( wdesignkit_cloud_session_key( $email ) );
+			}
+
+			wp_send_json( array( 'success' => true ) );
+		}
+
 		protected function wdkit_logout() {
 			$email       = isset( $_POST['email'] ) ? strtolower( sanitize_email( wp_unslash( $_POST['email'] ) ) ) : false;
 			$logout_type = isset( $_POST['logout_type'] ) ? strtolower( sanitize_text_field( wp_unslash( $_POST['logout_type'] ) ) ) : '';
@@ -11195,7 +11239,7 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 				delete_option( 'wdkit_licence_data' );
 
 				if ( 'session' !== $logout_type ) {
-					delete_transient( 'wdkit_auth_' . wdesignkit_cloud_session_key( $email ) );
+					wdkit_auth_delete( wdesignkit_cloud_session_key( $email ) );
 
 					/* Logged out means the site no longer acts for this account - see
 					 * Wdkit_Import_Remote::forget_registration(). */
@@ -11223,7 +11267,7 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 
 			if ( ! empty( $email ) ) {
 				$user_key  = wdesignkit_cloud_session_key( $email );
-				$get_login = get_transient( 'wdkit_auth_' . $user_key );
+				$get_login = wdkit_auth_get( $user_key );
 
 				if ( ! empty( $get_login ) && ! empty( $get_login['token'] ) ) {
 					return $get_login['token'];

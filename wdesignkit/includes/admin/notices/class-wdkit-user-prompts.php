@@ -146,7 +146,7 @@ if ( ! class_exists( 'Wdkit_User_Prompts' ) ) {
 
 			$token = '';
 			if ( ! empty( $email ) && function_exists( 'wdesignkit_cloud_session_key' ) ) {
-				$login = get_transient( 'wdkit_auth_' . wdesignkit_cloud_session_key( $email ) );
+				$login = wdkit_auth_get( wdesignkit_cloud_session_key( $email ) );
 				$token = ! empty( $login['token'] ) ? $login['token'] : '';
 			}
 

@@ -1072,10 +1072,10 @@ if ( ! function_exists( 'wdesignkit_mcp_remember_session' ) ) {
 	/**
 	 * Record which cloud account the stored session belongs to.
 	 *
-	 * The session transient is keyed off a hash of the cloud account's email, which is
+	 * The stored login (see includes/wdkit-auth-store.php) is keyed off the cloud account's email, which is
 	 * usually a different address from the WordPress user running the request. Without
-	 * this pointer the only way back to the session is scanning wp_options for
-	 * _transient_wdkit_auth_* rows and hoping the right one comes back — on a site that
+	 * this pointer the only way back to the session is scanning every stored login
+	 * (wdkit_auth_all()) and hoping the right one comes back — on a site that
 	 * has been logged in with several accounts, that scan can return a stale/expired row
 	 * (or miss the fresh one entirely once a LIMIT is hit) and every cloud ability then
 	 * reports "not logged in" immediately after a successful login.
@@ -1168,7 +1168,7 @@ if ( ! function_exists( 'wdesignkit_mcp_find_auth_session' ) ) {
 	 *   1. The account this WP user last logged into (per-user meta) — authoritative.
 	 *   2. The site-wide fallback pointer, for contexts with no current WP user.
 	 *   3. The transient keyed off the current WP user's own email address.
-	 *   4. A scan of every _transient_wdkit_auth_* row, preferring the live session with
+	 *   4. A scan of every stored login (wdkit_auth_all()), preferring the live session with
 	 *      the furthest expiry. Unlike the previous LIMIT 5 / LIMIT 10 scans this cannot
 	 *      silently skip the freshest session on a site with several stored accounts. A
 	 *      session with no recorded timeout is treated as invalid, not preferred — every
@@ -1195,13 +1195,12 @@ if ( ! function_exists( 'wdesignkit_mcp_find_auth_session' ) ) {
 				return null;
 			}
 
-			$timeout = get_option( '_transient_timeout_wdkit_auth_' . $user_key );
-			$timeout = $timeout ? (int) $timeout : null;
+			$timeout = wdkit_auth_timeout( $user_key );
 
 			// Explicit expiry guard: an external object cache can hand back stale data
 			// after the timeout has passed, so compare the raw timestamp first.
 			if ( $timeout && $timeout < time() ) {
-				delete_transient( 'wdkit_auth_' . $user_key );
+				wdkit_auth_delete( $user_key );
 
 				return array(
 					'found'   => false,
@@ -1212,7 +1211,7 @@ if ( ! function_exists( 'wdesignkit_mcp_find_auth_session' ) ) {
 				);
 			}
 
-			$data = wdesignkit_mcp_normalise_auth( get_transient( 'wdkit_auth_' . $user_key ) );
+			$data = wdesignkit_mcp_normalise_auth( wdkit_auth_get( $user_key ) );
 
 			if ( empty( $data['token'] ) ) {
 				return null;
@@ -1263,29 +1262,17 @@ if ( ! function_exists( 'wdesignkit_mcp_find_auth_session' ) ) {
 		}
 
 		// 4. Every stored session, newest expiry first.
-		global $wpdb;
-
-		$rows = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT option_name, option_value FROM {$wpdb->options} WHERE option_name LIKE %s",
-				$wpdb->esc_like( '_transient_wdkit_auth_' ) . '%'
-			),
-			ARRAY_A
-		);
-
 		$best = null;
 
-		foreach ( ( $rows ? $rows : array() ) as $row ) {
-			$key     = str_replace( '_transient_', '', $row['option_name'] );
-			$timeout = get_option( '_transient_timeout_' . $key );
-			$timeout = $timeout ? (int) $timeout : null;
+		foreach ( wdkit_auth_all() as $key => $record ) {
+			$timeout = $record['expires'] ? (int) $record['expires'] : null;
 
 			if ( $timeout && $timeout < time() ) {
 				$expired_seen = true;
 				continue;
 			}
 
-			$data = wdesignkit_mcp_normalise_auth( @maybe_unserialize( $row['option_value'] ) );
+			$data = wdesignkit_mcp_normalise_auth( $record['data'] );
 
 			if ( empty( $data['token'] ) ) {
 				continue;
@@ -1301,7 +1288,7 @@ if ( ! function_exists( 'wdesignkit_mcp_find_auth_session' ) ) {
 			$candidate = array(
 				'found'   => true,
 				'expired' => false,
-				'key'     => str_replace( 'wdkit_auth_', '', $key ),
+				'key'     => (string) $key,
 				'data'    => $data,
 				'timeout' => $timeout,
 			);

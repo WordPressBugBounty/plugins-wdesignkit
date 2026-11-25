@@ -246,6 +246,52 @@ if ( ! class_exists( 'Wdkit_Import_Dependencies' ) ) {
 		}
 
 		/**
+		 * Activate a dependency that is installed but inactive.
+		 *
+		 * @param array $dependency Resolved dependency record.
+		 * @return bool|string True when it is now active; 'not_activated' when it is on disk
+		 *                     but could not be activated; false when it is not installed.
+		 */
+		private static function activate_if_present( $dependency ) {
+			$type = ! empty( $dependency['type'] ) ? $dependency['type'] : 'plugin';
+
+			if ( 'theme' === $type ) {
+				$slug = ! empty( $dependency['original_slug'] ) ? (string) $dependency['original_slug'] : '';
+				if ( '' === $slug || ! wp_get_theme( $slug )->exists() ) {
+					return false;
+				}
+				if ( ! current_user_can( 'switch_themes' ) ) {
+					return 'not_activated';
+				}
+
+				switch_theme( $slug );
+
+				return self::is_satisfied( $dependency ) ? true : 'not_activated';
+			}
+
+			$slug = ! empty( $dependency['plugin_slug'] ) ? (string) $dependency['plugin_slug'] : '';
+			if ( '' === $slug ) {
+				return false;
+			}
+
+			if ( ! function_exists( 'get_plugins' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/plugin.php';
+			}
+
+			$plugins = get_plugins();
+			if ( ! isset( $plugins[ $slug ] ) ) {
+				return false;
+			}
+			if ( ! current_user_can( 'activate_plugins' ) ) {
+				return 'not_activated';
+			}
+
+			$activated = activate_plugin( $slug );
+
+			return ( ! is_wp_error( $activated ) && self::is_satisfied( $dependency ) ) ? true : 'not_activated';
+		}
+
+		/**
 		 * Install / activate a resolved dependency list.
 		 *
 		 * Every unit is independent — a Pro plugin the licence cannot fetch is reported and
@@ -302,6 +348,26 @@ if ( ! class_exists( 'Wdkit_Import_Dependencies' ) ) {
 
 					/* 'active' is the wizard's word for "present and usable". */
 					$row( $dependency, $label, 'active' );
+					continue;
+				}
+
+				/* WDK-07: already on disk but not active. Activation needs no file changes, so it
+				 * works under DISALLOW_FILE_MODS too; do it before any install-capability check,
+				 * which that constant always fails. */
+				$on_disk = self::activate_if_present( $dependency );
+				if ( true === $on_disk ) {
+					$result['installed'][] = $label;
+
+					$row( $dependency, $label, 'active' );
+					continue;
+				}
+				if ( 'not_activated' === $on_disk ) {
+					$result['skipped'][] = array(
+						'slug'   => $label,
+						'reason' => 'not_activated',
+					);
+
+					$row( $dependency, $label, 'fail' );
 					continue;
 				}
 

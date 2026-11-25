@@ -173,6 +173,12 @@ if ( ! class_exists( 'Wdkit_Import_Bridge' ) ) {
 					? new Wdkit_Import_Runner( $session_id )
 					: Wdkit_Import_Runner::for_context( $context, $session_id );
 
+				/* One kit import per site at a time - the same lock the wizard takes. */
+				if ( ! Wdkit_Import_Session::acquire_lock( $runner->get_session_id() ) ) {
+
+					return self::error( 'Another kit import is already running on this site. Try again once it finishes.' );
+				}
+
 				$run = $runner->run();
 			} finally {
 				remove_action( 'wdkit_import_runner_stage', $relay, 10 );

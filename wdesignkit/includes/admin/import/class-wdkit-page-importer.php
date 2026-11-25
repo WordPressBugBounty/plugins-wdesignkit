@@ -215,8 +215,100 @@ if ( ! class_exists( 'Wdkit_Page_Importer' ) ) {
 				return;
 			}
 
+			$this->last_beat = time();
+
 			Wdkit_Import_Session::touch_claim( $this->session_id, 'page_' . $template['id'] );
 			Wdkit_Import_Session::touch_claim( $this->session_id, 'post_' . $template['id'] );
+			$this->lane_alive();
+		}
+
+		/**
+		 * Time of the last heartbeat(), to throttle the one fired from inside the engine call.
+		 *
+		 * @var int
+		 */
+		private $last_beat = 0;
+
+		/**
+		 * Whether this lane still owns the template's claim (it was not taken over while it
+		 * worked). Always true off the runner.
+		 *
+		 * @param array $template Template record.
+		 * @return bool
+		 */
+		private function still_owns_claim( $template ) {
+			if ( '' === $this->session_id || empty( $template['id'] ) || ! class_exists( 'Wdkit_Import_Session' )
+				|| ! method_exists( 'Wdkit_Import_Session', 'owns_claim' ) ) {
+				return true;
+			}
+
+			/* touch_claim() renews only a row this request owns and reports ownership, so every
+			 * ownership check is also a heartbeat. Post steps use the sanitised source id, as
+			 * Wdkit_Import_Posts::source_id() does. */
+			$id = (string) $template['id'];
+
+			return Wdkit_Import_Session::touch_claim( $this->session_id, 'page_' . $id )
+				|| Wdkit_Import_Session::touch_claim( $this->session_id, 'post_' . preg_replace( '/[^A-Za-z0-9_\-]/', '', $id ) );
+		}
+
+		/**
+		 * Last ownership check, right before the caller records the step complete (WDK-06).
+		 *
+		 * @param array $template Template record.
+		 * @param array $page     import() result.
+		 * @throws Wdkit_Import_Retryable_Exception When the claim was lost.
+		 */
+		public function confirm_still_owner( $template, $page ) {
+			$this->assert_still_owner( $template, array( isset( $page['post_id'] ) ? (int) $page['post_id'] : 0 ) );
+		}
+
+		/**
+		 * After an insert: if another lane took this template over meanwhile, remove the page(s)
+		 * this lane just created and stop quietly, so the step is recorded once, by the owner
+		 * (WDK-06).
+		 *
+		 * @param array $template Template record.
+		 * @param int[] $post_ids Posts this lane created for the template.
+		 * @throws Wdkit_Import_Retryable_Exception When the claim was lost.
+		 */
+		private function assert_still_owner( $template, $post_ids ) {
+			if ( $this->still_owns_claim( $template ) ) {
+				return;
+			}
+
+			foreach ( array_unique( array_filter( array_map( 'intval', (array) $post_ids ) ) ) as $id ) {
+				if ( (string) get_post_meta( $id, '_wdkit_import_lane', true ) === $this->lane_token ) {
+					wp_delete_post( $id, true );
+				}
+			}
+
+			$this->lane_dead();
+
+			throw new Wdkit_Import_Retryable_Exception(
+				__( 'Another request took over this template.', 'wdesignkit' ),
+				'superseded',
+				'store_' . ( isset( $template['id'] ) ? (string) $template['id'] : '' )
+			);
+		}
+
+		/**
+		 * Before an insert: back off when a lane that is still alive already has a page of this
+		 * run, instead of inserting a duplicate next to it (WDK-06 / N4).
+		 *
+		 * @param array|null $run_tag  From retry_tag().
+		 * @param array      $template Template record.
+		 * @throws Wdkit_Import_Retryable_Exception When another live lane is writing it.
+		 */
+		private function back_off_if_in_flight( $run_tag, $template ) {
+			if ( null === $run_tag || array() === $this->live_attempt_posts( $run_tag ) ) {
+				return;
+			}
+
+			throw new Wdkit_Import_Retryable_Exception(
+				__( 'Another request is still importing this template.', 'wdesignkit' ),
+				'in_flight',
+				'store_' . ( isset( $template['id'] ) ? (string) $template['id'] : '' )
+			);
 		}
 
 		/**
@@ -268,6 +360,18 @@ if ( ! class_exists( 'Wdkit_Page_Importer' ) ) {
 				return 0;
 			}
 
+			/* A bundle that just failed for this kit is not refetched on every slice (0mw);
+			 * the per-template path covers it. Cleared after 10 minutes. */
+			$fail_key = 'wdkit_bundle_fail_' . md5( $kit_id . '|' . $builder );
+			/* An option, not a transient: a cache flush must not clear it (0mw). */
+			$failed_at = (int) get_option( $fail_key, 0 );
+			if ( $failed_at > 0 && ( time() - $failed_at ) < 10 * MINUTE_IN_SECONDS ) {
+				return 0;
+			}
+			if ( $failed_at > 0 ) {
+				delete_option( $fail_key );
+			}
+
 			$payload = array();
 
 			foreach ( $templates as $template ) {
@@ -312,6 +416,8 @@ if ( ! class_exists( 'Wdkit_Page_Importer' ) ) {
 						)
 					);
 				}
+
+				update_option( $fail_key, time(), false );
 
 				return 0;
 			}
@@ -591,6 +697,12 @@ if ( ! class_exists( 'Wdkit_Page_Importer' ) ) {
 			}
 
 			if ( empty( $response['success'] ) || empty( $response['results'] ) || ! is_array( $response['results'] ) ) {
+				/* Remember the failure so the next slice does not place the same paid call again;
+				 * templates fall back to their per-template path instead. */
+				if ( '' !== $session_id ) {
+					set_transient( 'wdkit_aib_fail_' . md5( (string) $session_id ), 1, 15 * MINUTE_IN_SECONDS );
+				}
+
 				return 0;
 			}
 
@@ -735,6 +847,221 @@ if ( ! class_exists( 'Wdkit_Page_Importer' ) ) {
 		}
 
 		/**
+		 * Retry-dedupe token of the lane currently importing a template ('' when none).
+		 *
+		 * @var string
+		 */
+		private $lane_token = '';
+
+		/**
+		 * How long a lane's marker lives after its last heartbeat: the claim TTL (45s) plus a
+		 * margin. A lane silent longer than the claim TTL has lost its claim anyway, and
+		 * lane_is_live() applies that tighter bound.
+		 */
+		const LANE_TTL = 75;
+
+		/**
+		 * The retry-dedupe tag for this run of a template, or null when dedupe is off.
+		 *
+		 * Every page a lane inserts carries the run key (session|template) and the LANE's own
+		 * token. The lane keeps a `wdkit_lane_<token>` transient fresh from heartbeat() while
+		 * it works and deletes it the moment it fails. A later attempt removes only pages
+		 * whose lane is gone - so a page left by a failed attempt is replaced (automatic
+		 * retry or the user's Retry button alike), while a page a slow lane is still writing
+		 * is never touched.
+		 *
+		 * Off for elementor_library: headers, footers and the site's Kit share that type, and
+		 * a wrong match there would take the site's global styles with it.
+		 *
+		 * @param array $template Template record.
+		 * @return array{key:string,type:string,lane:string}|null
+		 */
+		private function retry_tag( $template ) {
+			$template_id = isset( $template['id'] ) ? (string) $template['id'] : '';
+			$type        = ! empty( $template['wp_post_type'] ) ? (string) $template['wp_post_type'] : 'page';
+
+			if ( '' === $this->session_id || '' === $template_id || 'elementor_library' === $type ) {
+				return null;
+			}
+
+			if ( '' === $this->lane_token ) {
+				$this->lane_token = wp_generate_password( 16, false, false );
+			}
+
+			return array(
+				'key'  => $this->session_id . '|' . $template_id,
+				'type' => $type,
+				'lane' => $this->lane_token,
+			);
+		}
+
+		/**
+		 * Mark this lane alive.
+		 */
+		private function lane_alive() {
+			if ( '' !== $this->lane_token ) {
+				set_transient( 'wdkit_lane_' . $this->lane_token, time(), self::LANE_TTL );
+			}
+		}
+
+		/**
+		 * Mark this lane gone (it failed), so its page may be replaced at once.
+		 */
+		private function lane_dead() {
+			if ( '' !== $this->lane_token ) {
+				/* A 0 beat, not a delete: post_lane_is_live() reads a missing heartbeat as a
+				 * possible cache flush, but a 0 one as a lane that is known to be gone. */
+				set_transient( 'wdkit_lane_' . $this->lane_token, 0, self::LANE_TTL );
+			}
+			$this->lane_token = '';
+		}
+
+		/**
+		 * Tag a post as this lane's insert for its run.
+		 *
+		 * @param int   $post_id Post id.
+		 * @param array $run_tag From retry_tag().
+		 */
+		private function tag_post( $post_id, $run_tag ) {
+			update_post_meta( $post_id, '_wdkit_import_run', $run_tag['key'] );
+			update_post_meta( $post_id, '_wdkit_import_lane', $run_tag['lane'] );
+		}
+
+		/**
+		 * Posts of this run left by lanes that are gone.
+		 *
+		 * @param array|null $run_tag From retry_tag().
+		 * @return int[]
+		 */
+		private function failed_attempt_posts( $run_tag ) {
+			if ( null === $run_tag ) {
+				return array();
+			}
+
+			$ids = get_posts(
+				array(
+					'post_type'        => $run_tag['type'],
+					'post_status'      => 'any',
+					'meta_key'         => '_wdkit_import_run',
+					'meta_value'       => $run_tag['key'],
+					'fields'           => 'ids',
+					'posts_per_page'   => 10,
+					'no_found_rows'    => true,
+					'suppress_filters' => true,
+				)
+			);
+
+			$dead = array();
+			foreach ( $ids as $id ) {
+				$lane = (string) get_post_meta( $id, '_wdkit_import_lane', true );
+				if ( $lane !== $run_tag['lane'] && ! self::post_lane_is_live( $id, $lane ) ) {
+					$dead[] = (int) $id;
+				}
+			}
+
+			return $dead;
+		}
+
+		/**
+		 * Posts of this run written by ANOTHER lane that is still alive.
+		 *
+		 * @param array|null $run_tag From retry_tag().
+		 * @return int[]
+		 */
+		private function live_attempt_posts( $run_tag ) {
+			if ( null === $run_tag ) {
+				return array();
+			}
+
+			$ids = get_posts(
+				array(
+					'post_type'        => $run_tag['type'],
+					'post_status'      => 'any',
+					'meta_key'         => '_wdkit_import_run',
+					'meta_value'       => $run_tag['key'],
+					'fields'           => 'ids',
+					'posts_per_page'   => 10,
+					'no_found_rows'    => true,
+					'suppress_filters' => true,
+				)
+			);
+
+			$live = array();
+			foreach ( $ids as $id ) {
+				$lane = (string) get_post_meta( $id, '_wdkit_import_lane', true );
+				if ( '' !== $lane && $lane !== $run_tag['lane'] && self::post_lane_is_live( $id, $lane ) ) {
+					$live[] = (int) $id;
+				}
+			}
+
+			return $live;
+		}
+
+		/**
+		 * Whether a lane has heartbeated within the claim TTL. Past that its claim can be
+		 * taken over, so it no longer counts as the one writing the page.
+		 *
+		 * @param string $lane Lane token.
+		 * @return bool
+		 */
+		public static function lane_is_live( $lane ) {
+			if ( '' === (string) $lane ) {
+				return false;
+			}
+
+			$beat = get_transient( 'wdkit_lane_' . $lane );
+			if ( false === $beat ) {
+				return false;
+			}
+
+			$ttl = ( class_exists( 'Wdkit_Import_Session' ) && method_exists( 'Wdkit_Import_Session', 'claim_ttl' ) )
+				? Wdkit_Import_Session::claim_ttl()
+				: self::LANE_TTL;
+
+			return ( time() - (int) $beat ) <= $ttl;
+		}
+
+		/**
+		 * Whether the lane that wrote this post still counts as live (0n0).
+		 *
+		 * The heartbeat is a transient, and with an external object cache a cache flush wipes
+		 * it while the lane is still writing. A post its lane touched within the claim TTL is
+		 * therefore treated as live too, so it is backed off from instead of hard-deleted.
+		 *
+		 * @param int    $post_id Post id.
+		 * @param string $lane    Lane token stored on the post.
+		 * @return bool
+		 */
+		private static function post_lane_is_live( $post_id, $lane ) {
+			if ( self::lane_is_live( $lane ) ) {
+				return true;
+			}
+
+			if ( '' === (string) $lane || false !== get_transient( 'wdkit_lane_' . $lane ) ) {
+				return false;                       // heartbeat present but stale: really gone
+			}
+
+			$dt = get_post_datetime( $post_id, 'modified', 'local' ); // Drafts keep post_modified_gmt at zero, so read the local column.
+			$modified = $dt ? (int) $dt->getTimestamp() : 0;
+			$ttl      = ( class_exists( 'Wdkit_Import_Session' ) && method_exists( 'Wdkit_Import_Session', 'claim_ttl' ) )
+				? Wdkit_Import_Session::claim_ttl()
+				: self::LANE_TTL;
+
+			return $modified > 0 && ( time() - $modified ) <= $ttl;
+		}
+
+		/**
+		 * Delete the posts left by lanes of this run that are gone.
+		 *
+		 * @param array|null $run_tag From retry_tag().
+		 */
+		private function drop_failed_attempts( $run_tag ) {
+			foreach ( $this->failed_attempt_posts( $run_tag ) as $id ) {
+				wp_delete_post( $id, true );
+			}
+		}
+
+		/**
 		 * Import one template through the browser flow's own engine.
 		 *
 		 * ── What this replaces, and why ─────────────────────────────────────────────
@@ -791,6 +1118,16 @@ if ( ! class_exists( 'Wdkit_Page_Importer' ) ) {
 
 			$this->heartbeat( $template );
 
+			/* Retry dedupe: a previous attempt of this step may have inserted the page and then
+			 * failed (a fatal in a later write). Remove that copy so the retry replaces it
+			 * instead of adding a duplicate. See retry_tag() for how a dead attempt is told
+			 * apart from a slow lane that is still writing its page. */
+			$this->lane_token = '';
+			$run_tag          = $this->retry_tag( $template );
+			$this->lane_alive();
+			$this->drop_failed_attempts( $run_tag );
+			$this->back_off_if_in_flight( $run_tag, $template );
+
 			$builder = $this->builder();
 
 			/* A UNIQUE engine session key for THIS call.
@@ -812,20 +1149,53 @@ if ( ! class_exists( 'Wdkit_Page_Importer' ) ) {
 				. '_' . preg_replace( '/[^A-Za-z0-9_]/', '', $template_id )
 				. '_' . substr( md5( uniqid( (string) wp_rand(), true ) ), 0, 10 );
 
-			$response = Wdkit_Api_Call::get_instance()->wdkit_import_site_bundle_data(
-				array(
-					'bundle'          => array(
-						'builder' => $builder,
-						$group    => array( $item ),
-					),
-					'builder'         => $builder,
-					'defer_media'     => true,
-					'custom_meta'     => true,
-					'wirefram_import' => ! empty( $this->context['wirefram_import'] ),
-					/* Unique per-call chunk key — see the note above. */
-					'session'         => $bundle_session,
-				)
-			);
+			/* Tag the page the moment the engine inserts it, not after the engine returns: a
+			 * fatal later inside the same call is exactly the case the cleanup above handles.
+			 * Only the FIRST insert of the template's own post type is tagged, so nothing else
+			 * created during the call can ever be swept up by a later cleanup. */
+			$tagger    = null;
+			$tagged_id = 0;
+			if ( null !== $run_tag ) {
+				$tagger = function ( $new_id, $new_post, $update ) use ( $run_tag, &$tagged_id ) {
+					if ( $tagged_id || $update || ! is_object( $new_post ) || $run_tag['type'] !== $new_post->post_type ) {
+						return;
+					}
+					$tagged_id = (int) $new_id;
+					$this->tag_post( $new_id, $run_tag );
+				};
+				add_action( 'wp_insert_post', $tagger, 10, 3 );
+			}
+
+			/* Keep the claim fresh while the engine works: every HTTP call it makes (cloud
+			 * fetches, media) is a chance to renew, throttled to one renewal per 10s. */
+			$beat = function () use ( $template ) {
+				if ( time() - $this->last_beat >= 10 ) {
+					$this->heartbeat( $template );
+				}
+			};
+			add_action( 'http_api_debug', $beat );
+
+			try {
+				$response = Wdkit_Api_Call::get_instance()->wdkit_import_site_bundle_data(
+					array(
+						'bundle'          => array(
+							'builder' => $builder,
+							$group    => array( $item ),
+						),
+						'builder'         => $builder,
+						'defer_media'     => true,
+						'custom_meta'     => true,
+						'wirefram_import' => ! empty( $this->context['wirefram_import'] ),
+						/* Unique per-call chunk key — see the note above. */
+						'session'         => $bundle_session,
+					)
+				);
+			} finally {
+				remove_action( 'http_api_debug', $beat );
+				if ( $tagger ) {
+					remove_action( 'wp_insert_post', $tagger, 10 );
+				}
+			}
 
 			/* The engine banked this call's result under $bundle_session and will not touch it
 			 * again (no `finalize` chunk is ever sent for this key). Drop it now rather than
@@ -873,6 +1243,28 @@ if ( ! class_exists( 'Wdkit_Page_Importer' ) ) {
 			}
 
 			$post_id = (int) $entry['id'];
+
+			/* Only possible if this lane went silent past LANE_TTL and a later attempt
+			 * replaced its page: never report a step done with a deleted post. */
+			if ( null === get_post( $post_id ) ) {
+				throw new Wdkit_Import_Retryable_Exception(
+					__( 'The importer could not store this template.', 'wdesignkit' ),
+					'bundle_insert_failed',
+					'store_' . $template_id
+				);
+			}
+
+			/* The engine's own answer wins over the hook's guess. */
+			if ( null !== $run_tag && $post_id > 0 && $tagged_id !== $post_id ) {
+				if ( $tagged_id ) {
+					delete_post_meta( $tagged_id, '_wdkit_import_run' );
+					delete_post_meta( $tagged_id, '_wdkit_import_lane' );
+				}
+				$this->tag_post( $post_id, $run_tag );
+			}
+
+			/* Taken over while the engine ran: remove this lane's page, record nothing. */
+			$this->assert_still_owner( $template, array( $post_id, $tagged_id ) );
 
 			$this->apply_overrides( $post_id, $overrides );
 
@@ -1279,6 +1671,27 @@ if ( ! class_exists( 'Wdkit_Page_Importer' ) ) {
 		 * @throws Wdkit_Import_Exception On fetch, parse or insert failure.
 		 */
 		public function import( $template, $overrides = array() ) {
+			try {
+				$result = $this->import_once( $template, $overrides );
+				/* Done: forget the token (the transient expires alone) so a later fatal in this
+				 * request does not mark a finished lane as failed. */
+				$this->lane_token = '';
+				return $result;
+			} catch ( Throwable $e ) {
+				/* This lane failed: let the next attempt replace the page it may have left. */
+				$this->lane_dead();
+				throw $e;
+			}
+		}
+
+		/**
+		 * One attempt of import(); see there.
+		 *
+		 * @param array $template  Template record.
+		 * @param array $overrides Overrides.
+		 * @return array
+		 */
+		private function import_once( $template, $overrides = array() ) {
 			/* Timed in three parts because they fail and slow down for different reasons: the
 			 * fetch is network to the cloud, the transform is where media sideloading happens
 			 * (usually the bulk of it), and the store is local database work. A single total
@@ -2500,19 +2913,38 @@ if ( ! class_exists( 'Wdkit_Page_Importer' ) ) {
 				$title = $overrides['title'];
 			}
 
-			$post_id = wp_insert_post(
-				array(
-					'post_title'   => $title,
-					'post_name'    => sanitize_title( $title ),
-					'post_status'  => 'publish',
-					'post_type'    => ! empty( $template['wp_post_type'] ) ? $template['wp_post_type'] : 'page',
-					'post_content' => ( 'gutenberg' === $builder ) ? $prepared['content'] : '',
-				),
-				true
+			$post_type = ! empty( $template['wp_post_type'] ) ? $template['wp_post_type'] : 'page';
+			$run_tag   = $this->retry_tag( $template );
+			$this->lane_alive();
+
+			/* A page left by a failed attempt of this step is reused, not duplicated. */
+			$dead     = $this->failed_attempt_posts( $run_tag );
+			$existing = ! empty( $dead ) ? (int) $dead[0] : 0;
+
+			if ( ! $existing ) {
+				$this->back_off_if_in_flight( $run_tag, $template );
+			}
+
+			$postarr = array(
+				'post_title'   => $title,
+				'post_name'    => sanitize_title( $title ),
+				'post_status'  => 'publish',
+				'post_type'    => $post_type,
+				'post_content' => ( 'gutenberg' === $builder ) ? $prepared['content'] : '',
 			);
+			if ( $existing ) {
+				$postarr['ID'] = $existing;
+				$post_id       = wp_update_post( wp_slash( $postarr ), true );
+			} else {
+				$post_id = wp_insert_post( wp_slash( $postarr ), true );
+			}
 
 			if ( is_wp_error( $post_id ) ) {
 				throw Wdkit_Import_Errors::from_wp_error( $post_id, 'insert_' . $template['id'] );
+			}
+
+			if ( null !== $run_tag ) {
+				$this->tag_post( $post_id, $run_tag );
 			}
 
 			if ( 'elementor' === $builder ) {
@@ -2542,6 +2974,20 @@ if ( ! class_exists( 'Wdkit_Page_Importer' ) ) {
 
 			$this->restore_custom_meta( $post_id, $decoded );
 			$this->apply_overrides( $post_id, $overrides );
+
+			if ( null !== $run_tag ) {
+				$this->assert_still_owner( $template, array( $post_id ) );
+			}
+
+			/* A takeover lane may have removed this page meanwhile; fail the step rather than
+			 * mark it done with an id that no longer exists. */
+			if ( null === get_post( $post_id ) ) {
+				throw new Wdkit_Import_Retryable_Exception(
+					__( 'The importer could not store this template.', 'wdesignkit' ),
+					'bundle_insert_failed',
+					'store_' . $template['id']
+				);
+			}
 
 			return array(
 				'template_id'     => $template['id'],

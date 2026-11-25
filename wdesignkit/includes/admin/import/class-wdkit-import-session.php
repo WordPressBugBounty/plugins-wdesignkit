@@ -65,8 +65,29 @@ if ( ! class_exists( 'Wdkit_Import_Session' ) ) {
 		 * shutdown handler never ran — not about a slow one. Sized to comfortably clear the
 		 * slowest single import phase (a page whose images are all still remote), because a
 		 * takeover while the first lane is still working imports the template twice.
+		 *
+		 * 45s: the page importer renews the claim inside its long phases (personalise, engine
+		 * insert, media), so a live lane never goes that long silent, and a hung lane delays the
+		 * run by at most this much. A lane that does lose its claim notices before recording the
+		 * step and removes its own page (owns_claim()). Still filterable: wdkit_import_claim_ttl.
 		 */
-		const CLAIM_TTL = 120;
+		const CLAIM_TTL = 45;
+
+		/**
+		 * This request's claim owner token, so a claim can tell its holder from a lane that took
+		 * it over. One per PHP request: each lane is its own request.
+		 *
+		 * @var string
+		 */
+		private static $claim_owner = '';
+
+		/**
+		 * Site-wide "an import is running" lock: array( 'id' => session id, 'ts' => last touch ).
+		 * Two kit imports at once (a second tab, a double click) race on the same globals, menus
+		 * and front page. The lock lapses on its own after LOCK_TTL without a stage request.
+		 */
+		const LOCK_OPTION = 'wdkit_import_active_lock';
+		const LOCK_TTL    = 600;
 
 		/**
 		 * How many times one step may fail before it stops being treated as retryable.
@@ -489,6 +510,81 @@ if ( ! class_exists( 'Wdkit_Import_Session' ) ) {
 		}
 
 		/**
+		 * Read-modify-write the session blob as a compare-and-swap (0mt).
+		 *
+		 * Parallel lanes each read the blob, change one key and write the whole thing back,
+		 * so the last writer silently reverted a sibling's status or context. The UPDATE here
+		 * only matches the exact row it read; when a sibling wrote in between, it re-reads and
+		 * applies the change again.
+		 *
+		 * @param string   $session_id Session id.
+		 * @param callable $mutator    Gets the base record, returns the new one, or null to skip.
+		 * @return array|null The record written, or null when unknown or skipped.
+		 */
+		private static function mutate( $session_id, $mutator ) {
+			global $wpdb;
+
+			$session_id = self::sanitize_id( $session_id );
+			$name       = self::option_name( $session_id );
+
+			for ( $try = 0; $try < 12; $try++ ) {
+				if ( $try > 0 ) {
+					usleep( wp_rand( 10000, 60000 ) ); // Jitter so contending lanes stop colliding.
+				}
+
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- compare-and-swap needs the raw row.
+				$raw = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s LIMIT 1", $name ) );
+
+				if ( null === $raw ) {
+					return null;
+				}
+
+				$session = maybe_unserialize( $raw );
+
+				if ( ! is_array( $session ) ) {
+					return null;
+				}
+
+				$session = call_user_func( $mutator, $session );
+
+				if ( ! is_array( $session ) ) {
+					return null;
+				}
+
+				$session['updated_at'] = time();
+
+				foreach ( array( 'progress', 'completed', 'failed', 'results', 'step_attempts' ) as $derived ) {
+					$session[ $derived ] = array();
+				}
+
+				$new = maybe_serialize( $session );
+
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- compare-and-swap.
+				$done = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value = %s", $new, $name, $raw ) );
+
+				wp_cache_delete( $name, 'options' );
+				wp_cache_delete( 'alloptions', 'options' );
+				unset( self::$hydrated[ $session_id ] );
+
+				/* 0 rows also when the value was already identical: that is a success too. */
+				if ( $done > 0 || $new === $raw ) {
+					return $session;
+				}
+			}
+
+			/* Still contended after 12 tries (practically never): fall back to a plain write rather than drop it. */
+			wp_cache_delete( $name, 'options' );
+			$session = self::base( $session_id );
+			$session = is_array( $session ) ? call_user_func( $mutator, $session ) : null;
+
+			if ( is_array( $session ) ) {
+				self::write( $session_id, $session );
+			}
+
+			return is_array( $session ) ? $session : null;
+		}
+
+		/**
 		 * Merge changes into a session.
 		 *
 		 * @param string $session_id Session id.
@@ -496,17 +592,47 @@ if ( ! class_exists( 'Wdkit_Import_Session' ) ) {
 		 * @return array|null Updated session, or null when unknown.
 		 */
 		public static function update( $session_id, $changes ) {
-			$session = self::base( $session_id );
-
-			if ( null === $session || ! is_array( $changes ) ) {
+			/* Re-read the row, not a copy cached earlier in this request: lanes run in parallel,
+			 * and merging onto a stale copy silently reverts what a sibling just wrote. */
+			if ( ! is_array( $changes ) ) {
 				return null;
 			}
 
-			$session = array_merge( $session, $changes );
+			$written = self::mutate(
+				$session_id,
+				static function ( $session ) use ( $changes ) {
+					return array_merge( $session, $changes );
+				}
+			);
 
-			self::write( $session['session_id'], $session );
+			return null === $written ? null : self::get( $session_id );
+		}
 
-			return self::get( $session_id );
+		/**
+		 * Merge keys into the session's `context` only, on a fresh read of the row.
+		 *
+		 * Writing a whole in-memory context back (the old pattern) dropped any context key a
+		 * sibling lane had stored since this request loaded it - e.g. `ai_document`.
+		 *
+		 * @param string $session_id Session id.
+		 * @param array  $changes    Context keys to set.
+		 * @return array|null Updated session, or null when unknown.
+		 */
+		public static function update_context( $session_id, $changes ) {
+			if ( ! is_array( $changes ) || empty( $changes ) ) {
+				return null;
+			}
+
+			$written = self::mutate(
+				$session_id,
+				static function ( $session ) use ( $changes ) {
+					$context            = ( isset( $session['context'] ) && is_array( $session['context'] ) ) ? $session['context'] : array();
+					$session['context'] = array_merge( $context, $changes );
+					return $session;
+				}
+			);
+
+			return null === $written ? null : self::get( $session_id );
 		}
 
 		/**
@@ -710,6 +836,10 @@ if ( ! class_exists( 'Wdkit_Import_Session' ) ) {
 		 * @return bool True when this request owns the step.
 		 */
 		public static function claim( $session_id, $step, $ttl = null ) {
+			/* Every step a run starts keeps the site lock fresh, so a long stage (plugin
+			 * installs, media) never lets it lapse while the import is still working. */
+			self::refresh_lock( $session_id );
+
 			$key = self::claim_key( $session_id, $step );
 			$ttl = ( null === $ttl ) ? self::claim_ttl() : (int) $ttl;
 
@@ -717,7 +847,8 @@ if ( ! class_exists( 'Wdkit_Import_Session' ) ) {
 				return true;
 			}
 
-			$held = (int) self::read_claim_row( $key );
+			$raw  = self::read_claim_row( $key );
+			$held = (int) $raw;
 
 			if ( $held > 0 && ( time() - $held ) > $ttl ) {
 				/* Not renewed within the TTL — the lane that held it is gone, so take it over.
@@ -729,7 +860,7 @@ if ( ! class_exists( 'Wdkit_Import_Session' ) ) {
 				 * backs off. A stale claim is never the same second as now (time() - $held is
 				 * greater than a positive TTL), so the "value unchanged" case that would also
 				 * report 0 rows cannot arise here. */
-				return self::take_over_claim_row( $key, $held );
+				return self::take_over_claim_row( $key, $raw );
 			}
 
 			return false;
@@ -759,7 +890,7 @@ if ( ! class_exists( 'Wdkit_Import_Session' ) ) {
 				$wpdb->prepare(
 					"INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, %s)",
 					$key,
-					(string) time(),
+					self::claim_value(),
 					'no'
 				)
 			);
@@ -802,7 +933,7 @@ if ( ! class_exists( 'Wdkit_Import_Session' ) ) {
 		 * @since 2.7.2
 		 *
 		 * @param string $key      Option name.
-		 * @param int    $expected The stale timestamp this caller read.
+		 * @param string $expected The stale value ("ts|owner", or a bare ts) this caller read.
 		 * @return bool True when THIS caller now owns the claim.
 		 */
 		private static function take_over_claim_row( $key, $expected ) {
@@ -812,7 +943,7 @@ if ( ! class_exists( 'Wdkit_Import_Session' ) ) {
 			$wpdb->query(
 				$wpdb->prepare(
 					"UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value = %s",
-					(string) time(),
+					self::claim_value(),
 					$key,
 					(string) $expected
 				)
@@ -853,12 +984,17 @@ if ( ! class_exists( 'Wdkit_Import_Session' ) ) {
 		 * claim: a row that is gone was released or taken over, and resurrecting it would let
 		 * two lanes believe they own the same step.
 		 *
+		 * Only this request's own claim is renewed: a lane whose claim was taken over must not
+		 * keep the new owner's claim alive, nor be told it still owns the step.
+		 *
 		 * @param string $session_id Session id.
 		 * @param string $step       Step key.
-		 * @return void
+		 * @return bool True when this request still owns the claim.
 		 */
 		public static function touch_claim( $session_id, $step ) {
 			global $wpdb;
+
+			self::refresh_lock( $session_id );
 
 			$key = self::claim_key( $session_id, $step );
 
@@ -871,13 +1007,59 @@ if ( ! class_exists( 'Wdkit_Import_Session' ) ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- see above.
 			$wpdb->query(
 				$wpdb->prepare(
-					"UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s",
-					(string) time(),
-					$key
+					"UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value LIKE %s",
+					self::claim_value(),
+					$key,
+					'%' . $wpdb->esc_like( '|' . self::claim_owner() )
 				)
 			);
+			$touched = (int) $wpdb->rows_affected;
 
 			self::flush_option_cache( $key );
+
+			/* Same beat keeps a remote (queue) job's lease alive during long work. */
+			if ( class_exists( 'Wdkit_Import_Remote' ) ) {
+				Wdkit_Import_Remote::touch_heartbeat( $session_id );
+			}
+
+			/* 0 rows also when the value was already identical (same second). */
+			return $touched > 0 || self::owns_claim( $session_id, $step );
+		}
+
+		/**
+		 * Whether this request still owns a step's claim (it was not released or taken over).
+		 *
+		 * @param string $session_id Session id.
+		 * @param string $step       Step key.
+		 * @return bool
+		 */
+		public static function owns_claim( $session_id, $step ) {
+			$raw    = self::read_claim_row( self::claim_key( $session_id, $step ) );
+			$suffix = '|' . self::claim_owner();
+
+			return '' !== $raw && substr( $raw, -strlen( $suffix ) ) === $suffix;
+		}
+
+		/**
+		 * This request's claim owner token.
+		 *
+		 * @return string
+		 */
+		private static function claim_owner() {
+			if ( '' === self::$claim_owner ) {
+				self::$claim_owner = wp_generate_password( 12, false, false );
+			}
+
+			return self::$claim_owner;
+		}
+
+		/**
+		 * A claim row value: "<timestamp>|<owner>". (int) of it is still the timestamp.
+		 *
+		 * @return string
+		 */
+		private static function claim_value() {
+			return time() . '|' . self::claim_owner();
 		}
 
 		/**
@@ -885,7 +1067,7 @@ if ( ! class_exists( 'Wdkit_Import_Session' ) ) {
 		 *
 		 * @return int
 		 */
-		private static function claim_ttl() {
+		public static function claim_ttl() {
 			$ttl = (int) apply_filters( 'wdkit_import_claim_ttl', self::CLAIM_TTL );
 
 			return $ttl > 0 ? $ttl : self::CLAIM_TTL;
@@ -901,16 +1083,21 @@ if ( ! class_exists( 'Wdkit_Import_Session' ) ) {
 		public static function release( $session_id, $step ) {
 			$key = self::claim_key( $session_id, $step );
 
-			delete_option( $key );
-
-			/* delete_option() bails early when its own cached read says the option is not there,
-			 * which a claim row written outside the options API can easily produce. Flushing
-			 * first would not help — the row must go from the TABLE — so the delete is repeated
-			 * directly and the cache cleared after it. */
+			/* Deleted directly, not with delete_option(): that bails early on a cached miss
+			 * (claim rows are written outside the options API) and cannot check the owner. */
 			global $wpdb;
 
+			/* A lane whose claim was taken over must not delete the new owner's claim: only
+			 * this request's own row (or a legacy bare-timestamp row) is removed. */
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- see above.
-			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name = %s", $key ) );
+			$wpdb->query(
+				$wpdb->prepare(
+					"DELETE FROM {$wpdb->options} WHERE option_name = %s AND ( option_value LIKE %s OR option_value NOT LIKE %s )",
+					$key,
+					'%' . $wpdb->esc_like( '|' . self::claim_owner() ),
+					'%' . $wpdb->esc_like( '|' ) . '%'
+				)
+			);
 
 			self::flush_option_cache( $key );
 		}
@@ -949,23 +1136,56 @@ if ( ! class_exists( 'Wdkit_Import_Session' ) ) {
 			$like = $wpdb->esc_like( 'wdkit_claim_' . $session_id . '_' ) . '%';
 
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- claim rows are written outside the options API; a cached read would report stale liveness.
-			$values = $wpdb->get_col(
-				$wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name LIKE %s", $like )
+			$rows = $wpdb->get_results(
+				$wpdb->prepare( "SELECT option_name, option_value FROM {$wpdb->options} WHERE option_name LIKE %s", $like )
 			);
 
 			$ttl    = self::claim_ttl();
 			$now    = time();
 			$active = 0;
 
-			foreach ( (array) $values as $value ) {
-				$held = (int) $value;
+			foreach ( (array) $rows as $row ) {
+				$held = (int) $row->option_value;
+				/* 0mp: the AI batch claim is taken with a 240s TTL (runner); judging it on the
+				 * default 45s read a running AI call as dead after 45s. */
+				$row_ttl = ( substr( (string) $row->option_name, -32 ) === md5( 'ai_batch_prime' ) ) ? max( $ttl, 240 ) : $ttl;
 
-				if ( $held > 0 && ( $now - $held ) <= $ttl ) {
+				if ( $held > 0 && ( $now - $held ) <= $row_ttl ) {
 					++$active;
 				}
 			}
 
 			return $active;
+		}
+
+		/**
+		 * Drop only the claims THIS request owns (value ends in "|<owner>").
+		 *
+		 * Used by the shutdown handler: a dying lane must not free claims a sibling lane is
+		 * still working on, or that template gets imported twice.
+		 *
+		 * @param string $session_id Session id.
+		 * @return void
+		 */
+		public static function release_own( $session_id ) {
+			global $wpdb;
+
+			$like  = $wpdb->esc_like( 'wdkit_claim_' . self::sanitize_id( $session_id ) . '_' ) . '%';
+			$owner = '%' . $wpdb->esc_like( '|' . self::claim_owner() );
+
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- claim rows are written outside the options API; see release_all().
+			$names = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s AND option_value LIKE %s", $like, $owner ) );
+
+			if ( empty( $names ) ) {
+				return;
+			}
+
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- see above.
+			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s AND option_value LIKE %s", $like, $owner ) );
+
+			foreach ( (array) $names as $name ) {
+				self::flush_option_cache( $name );
+			}
 		}
 
 		public static function release_all( $session_id ) {
@@ -1015,8 +1235,71 @@ if ( ! class_exists( 'Wdkit_Import_Session' ) ) {
 		 * @param string $session_id Session id.
 		 * @return array|null Updated session.
 		 */
+		/**
+		 * Whether a step's claim was renewed within the claim TTL.
+		 *
+		 * @param string $session_id Session id.
+		 * @param string $step       Step key.
+		 * @return bool
+		 */
+		private static function claim_is_fresh( $session_id, $step ) {
+			$held = (int) self::read_claim_row( self::claim_key( $session_id, $step ) );
+
+			return $held > 0 && ( time() - $held ) <= self::claim_ttl();
+		}
+
+		/**
+		 * Mark dead every page/post lane of this session whose step never completed.
+		 *
+		 * A lane that dies on a PHP fatal (out of memory, time limit) cannot clear its own
+		 * `wdkit_lane_*` marker: WordPress's fatal handler runs first and, at the memory
+		 * limit, stops the request. The user's Retry is the point where those lanes are
+		 * known to be gone, so their pages are replaced instead of duplicated.
+		 *
+		 * @param string $session_id Session id.
+		 */
+		private static function kill_unfinished_lanes( $session_id ) {
+			global $wpdb;
+
+			$rows = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT r.meta_value AS run, l.meta_value AS lane FROM {$wpdb->postmeta} r
+					INNER JOIN {$wpdb->postmeta} l ON l.post_id = r.post_id AND l.meta_key = '_wdkit_import_lane'
+					WHERE r.meta_key = '_wdkit_import_run' AND r.meta_value LIKE %s",
+					$wpdb->esc_like( $session_id . '|' ) . '%'
+				)
+			);
+
+			foreach ( (array) $rows as $row ) {
+				$template_id = substr( (string) $row->run, strlen( $session_id ) + 1 );
+
+				if ( '' === $template_id || '' === (string) $row->lane ) {
+					continue;
+				}
+
+				/* Content steps are named page_/post_/product_ + template id (see the runner). */
+				$done = false;
+				foreach ( array( 'page_', 'post_', 'product_' ) as $prefix ) {
+					if ( self::is_step_complete( $session_id, $prefix . $template_id ) ) {
+						$done = true;
+						break;
+					}
+				}
+
+				/* A lane whose claim is still being renewed is alive and may be writing this
+				 * page right now; only lanes whose claim has expired are killed. */
+				if ( ! $done && ! self::claim_is_fresh( $session_id, 'page_' . $template_id )
+					&& ! self::claim_is_fresh( $session_id, 'post_' . $template_id ) ) {
+					set_transient( 'wdkit_lane_' . $row->lane, 0, 75 ); // 0 = known dead (0n0); 75 = Wdkit_Page_Importer::LANE_TTL.
+				}
+			}
+		}
+
 		public static function reset_failures( $session_id ) {
 			global $wpdb;
+
+			/* A Retry gets a fresh AI batch attempt (see prime_ai_batch()). */
+			delete_transient( 'wdkit_aib_fail_' . md5( (string) $session_id ) );
 
 			$session = self::base( $session_id );
 
@@ -1049,10 +1332,17 @@ if ( ! class_exists( 'Wdkit_Import_Session' ) ) {
 				update_option( $name, $row, false );
 			}
 
-			$session['errors'] = array();
-			$session['status'] = 'running';
+			self::kill_unfinished_lanes( $session['session_id'] );
 
-			self::write( $session['session_id'], $session );
+			/* Only the two retry fields change; a lane writing meanwhile keeps its update. */
+			self::mutate(
+				$session['session_id'],
+				static function ( $current ) {
+					$current['errors'] = array();
+					$current['status'] = 'running';
+					return $current;
+				}
+			);
 
 			if ( class_exists( 'Wdkit_Import_Log' ) ) {
 				Wdkit_Import_Log::add( 'retry', array( 'session' => $session['session_id'] ) );
@@ -1094,19 +1384,210 @@ if ( ! class_exists( 'Wdkit_Import_Session' ) ) {
 		 * @return array|null
 		 */
 		public static function start( $session_id ) {
-			$session = self::base( $session_id );
+			$session = self::mutate(
+				$session_id,
+				static function ( $session ) {
+					$session['status']   = self::STATUS_RUNNING;
+					$session['attempts'] = (int) $session['attempts'] + 1;
+					return $session;
+				}
+			);
 
 			if ( null === $session ) {
 				return null;
 			}
 
-			$session['status']   = self::STATUS_RUNNING;
-			$session['attempts'] = (int) $session['attempts'] + 1;
-
-			self::write( $session['session_id'], $session );
 			self::watch( $session['session_id'] );
 
 			return self::get( $session_id );
+		}
+
+		/**
+		 * The id of ANOTHER import that is running on this site right now, or ''.
+		 *
+		 * @param string $session_id The caller's own session id ('' for a new import).
+		 * @return string
+		 */
+		public static function other_active_import( $session_id = '' ) {
+			$holder = self::lock_holder_if_live( get_option( self::LOCK_OPTION ) );
+
+			return ( (string) $session_id === $holder ) ? '' : $holder;
+		}
+
+		/**
+		 * The live import this user can reclaim after a refresh: the lock holder's session id
+		 * when the lock is live, was taken by the same WordPress user, and its session is for
+		 * the same kit. '' otherwise (WDK-N2).
+		 *
+		 * A refresh during "Installing plugins" loses the browser's copy of the session id
+		 * before the stage-1 response arrives, so the reloaded wizard asks with no id at all.
+		 *
+		 * @param string $kit_id Kit id of the new request.
+		 * @return string
+		 */
+		public static function reclaimable_import( $kit_id, $client = '' ) {
+			$lock   = get_option( self::LOCK_OPTION );
+			$holder = self::lock_holder_if_live( $lock );
+			$user   = get_current_user_id();
+
+			/* Only the tab that started the import: its per-tab token (sessionStorage, kept
+			 * across F5) must match. Same user + kit alone would let a second tab join. */
+			if ( '' === $holder || '' === (string) $client || empty( $lock['client'] ) || ! hash_equals( (string) $lock['client'], (string) $client ) ) {
+				return '';
+			}
+
+			if ( $user <= 0 || empty( $lock['user'] ) || (int) $lock['user'] !== $user ) {
+				return '';
+			}
+
+			$session = self::base( $holder );
+
+			if ( ! is_array( $session ) || '' === (string) $kit_id || ! isset( $session['kit_id'] ) || (string) $session['kit_id'] !== (string) $kit_id ) {
+				return '';
+			}
+
+			return $holder;
+		}
+
+		/**
+		 * Take (or refresh) the site-wide import lock for a session. Atomic.
+		 *
+		 * add_option() is an INSERT on a unique key, so of two first requests racing for a free
+		 * lock exactly one wins. Taking over a lock that is stale, ours, or held by a finished
+		 * session is a compare-and-swap UPDATE on the exact value read, so two requests that
+		 * both saw the same stale lock cannot both take it.
+		 *
+		 * @param string $session_id Session id.
+		 * @return bool True when this session now holds the lock.
+		 */
+		public static function acquire_lock( $session_id, $client = '' ) {
+			global $wpdb;
+
+			$session_id = (string) $session_id;
+			$mine       = array(
+				'id'     => $session_id,
+				'ts'     => time(),
+				'user'   => get_current_user_id(),
+				'client' => (string) $client,
+			);
+
+			if ( '' === $session_id ) {
+				return false;
+			}
+			if ( self::insert_lock_row( $mine ) ) {
+				return true;
+			}
+
+			$raw = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", self::LOCK_OPTION ) );
+			if ( null === $raw ) {
+				return self::insert_lock_row( $mine );
+			}
+
+			$lock   = maybe_unserialize( $raw );
+			$holder = ( is_array( $lock ) && isset( $lock['id'] ) ) ? (string) $lock['id'] : '';
+
+			if ( '' !== $holder && $holder !== $session_id && '' !== self::lock_holder_if_live( $lock ) ) {
+				return false;
+			}
+
+			/* The browser tab that started the import keeps its token across refreshes. */
+			if ( '' === $mine['client'] && $holder === $session_id && ! empty( $lock['client'] ) ) {
+				$mine['client'] = (string) $lock['client'];
+			}
+
+			$swapped = $wpdb->query(
+				$wpdb->prepare(
+					"UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value = %s",
+					maybe_serialize( $mine ),
+					self::LOCK_OPTION,
+					$raw
+				)
+			);
+			self::flush_option_cache( self::LOCK_OPTION );
+
+			if ( $swapped > 0 ) {
+				return true;
+			}
+
+			/* 0 rows: another request swapped first, or our value was already identical
+			 * (same session, same second). Only the stored value can tell which. */
+			$now = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", self::LOCK_OPTION ) );
+
+			return maybe_serialize( $mine ) === $now;
+		}
+
+		/**
+		 * Create the lock row only if none exists. `INSERT IGNORE` on the unique option_name:
+		 * add_option() is INSERT ... ON DUPLICATE KEY UPDATE, so two racing callers would both
+		 * "succeed" with it.
+		 *
+		 * @param array $value Lock value.
+		 * @return bool True when this caller created the row.
+		 */
+		private static function insert_lock_row( $value ) {
+			global $wpdb;
+
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- atomic create; see the docblock.
+			$wpdb->query(
+				$wpdb->prepare(
+					"INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, %s)",
+					self::LOCK_OPTION,
+					maybe_serialize( $value ),
+					'no'
+				)
+			);
+			$created = 1 === (int) $wpdb->rows_affected;
+
+			self::flush_option_cache( self::LOCK_OPTION );
+
+			return $created;
+		}
+
+		/**
+		 * Refresh the lock's timestamp, only while this session holds it.
+		 *
+		 * @param string $session_id Session id.
+		 */
+		public static function refresh_lock( $session_id ) {
+			$lock = get_option( self::LOCK_OPTION );
+			if ( is_array( $lock ) && isset( $lock['id'] ) && (string) $lock['id'] === (string) $session_id
+				&& time() - (int) ( isset( $lock['ts'] ) ? $lock['ts'] : 0 ) >= 30 ) {
+				self::acquire_lock( $session_id );
+			}
+		}
+
+		/**
+		 * The lock's holder when it still counts (fresh and its session not finished), or ''.
+		 *
+		 * @param mixed $lock Stored lock value.
+		 * @return string
+		 */
+		private static function lock_holder_if_live( $lock ) {
+			if ( ! is_array( $lock ) || empty( $lock['id'] ) ) {
+				return '';
+			}
+			if ( time() - (int) ( isset( $lock['ts'] ) ? $lock['ts'] : 0 ) > self::LOCK_TTL ) {
+				return '';
+			}
+
+			$other = self::base( $lock['id'] );
+			if ( null === $other || in_array( $other['status'], array( self::STATUS_COMPLETED, self::STATUS_FAILED, 'partial' ), true ) ) {
+				return '';
+			}
+
+			return (string) $lock['id'];
+		}
+
+		/**
+		 * Drop the lock if this session holds it.
+		 *
+		 * @param string $session_id Session id.
+		 */
+		public static function release_lock( $session_id ) {
+			$lock = get_option( self::LOCK_OPTION );
+			if ( is_array( $lock ) && isset( $lock['id'] ) && (string) $lock['id'] === (string) $session_id ) {
+				delete_option( self::LOCK_OPTION );
+			}
 		}
 
 		/**
@@ -1115,6 +1596,7 @@ if ( ! class_exists( 'Wdkit_Import_Session' ) ) {
 		 */
 		public static function complete( $session_id ) {
 			self::unwatch();
+			self::release_lock( $session_id );
 
 			return self::update(
 				$session_id,
@@ -1132,25 +1614,25 @@ if ( ! class_exists( 'Wdkit_Import_Session' ) ) {
 		 */
 		public static function fail( $session_id, $error = array() ) {
 			self::unwatch();
+			self::release_lock( $session_id );
 
-			$session = self::base( $session_id );
+			$written = self::mutate(
+				$session_id,
+				static function ( $session ) use ( $error ) {
+					$session['status']      = self::STATUS_FAILED;
+					$session['finished_at'] = time();
 
-			if ( null === $session ) {
-				return null;
-			}
+					if ( ! empty( $error ) ) {
+						$errors            = ( isset( $session['errors'] ) && is_array( $session['errors'] ) ) ? $session['errors'] : array();
+						$errors[]          = $error;
+						$session['errors'] = array_slice( $errors, -self::MAX_ERRORS );
+					}
 
-			$session['status']      = self::STATUS_FAILED;
-			$session['finished_at'] = time();
+					return $session;
+				}
+			);
 
-			if ( ! empty( $error ) ) {
-				$errors            = ( isset( $session['errors'] ) && is_array( $session['errors'] ) ) ? $session['errors'] : array();
-				$errors[]          = $error;
-				$session['errors'] = array_slice( $errors, -self::MAX_ERRORS );
-			}
-
-			self::write( $session['session_id'], $session );
-
-			return self::get( $session_id );
+			return null === $written ? null : self::get( $session_id );
 		}
 
 		/*
@@ -1208,12 +1690,23 @@ if ( ! class_exists( 'Wdkit_Import_Session' ) ) {
 			 * request finds it claimed, reports it as still pending, imports nothing, and after
 			 * three such passes the browser's stall guard gives up with "The import stopped
 			 * making progress". Which is how a single request dying - a PHP timeout on the
-			 * heaviest page, say - turned into a stuck import rather than a resumable one. */
-			self::release_all( $session_id );
+			 * heaviest page, say - turned into a stuck import rather than a resumable one.
+			 *
+			 * Only this request's own claims: sibling lanes of the same session may still be
+			 * mid-template, and freeing their claims lets another lane import it again. */
+			self::release_own( $session_id );
 
+			wp_cache_delete( self::option_name( $session_id ), 'options' );
 			$session = self::base( $session_id );
 
 			if ( null === $session || self::STATUS_RUNNING !== $session['status'] ) {
+				return;
+			}
+
+			/* Another lane still holds a live claim, so the run is not interrupted - it is
+			 * still going. That lane settles the status itself. */
+			if ( self::active_claims( $session_id ) > 0 ) {
+				self::$active_session = '';
 				return;
 			}
 
@@ -1241,12 +1734,22 @@ if ( ! class_exists( 'Wdkit_Import_Session' ) ) {
 				$record['context']['error'] = $message;
 			}
 
-			$errors            = ( isset( $session['errors'] ) && is_array( $session['errors'] ) ) ? $session['errors'] : array();
-			$errors[]          = $record;
-			$session['errors'] = array_slice( $errors, -self::MAX_ERRORS );
-			$session['status'] = self::STATUS_INTERRUPTED;
+			self::mutate(
+				$session_id,
+				static function ( $session ) use ( $record ) {
+					/* A sibling lane may have finished or failed it meanwhile: leave that alone. */
+					if ( self::STATUS_RUNNING !== $session['status'] ) {
+						return null;
+					}
 
-			self::write( $session_id, $session );
+					$errors            = ( isset( $session['errors'] ) && is_array( $session['errors'] ) ) ? $session['errors'] : array();
+					$errors[]          = $record;
+					$session['errors'] = array_slice( $errors, -self::MAX_ERRORS );
+					$session['status'] = self::STATUS_INTERRUPTED;
+
+					return $session;
+				}
+			);
 
 			self::$active_session = '';
 		}
@@ -1274,7 +1777,24 @@ if ( ! class_exists( 'Wdkit_Import_Session' ) ) {
 
 				$excess = count( $index ) - self::INDEX_LIMIT;
 
-				foreach ( array_slice( array_keys( $index ), 0, $excess ) as $old_id ) {
+				/* Never trim a session that is still running or holds the site lock (0n1):
+				 * deleting it mid-import loses its progress and claims. */
+				$lock_id   = (string) self::other_active_import( '' );
+				$removable = array();
+				foreach ( array_keys( $index ) as $cand ) {
+					if ( (string) $cand === (string) $session_id || (string) $cand === $lock_id ) {
+						continue;
+					}
+					$row = self::base( $cand );
+					/* Running AND touched within LOCK_TTL: a long-dead "running" row is still trimmable. */
+					if ( is_array( $row ) && isset( $row['status'] ) && self::STATUS_RUNNING === $row['status']
+						&& ( time() - (int) ( isset( $row['updated_at'] ) ? $row['updated_at'] : 0 ) ) < self::LOCK_TTL ) {
+						continue;
+					}
+					$removable[] = $cand;
+				}
+
+				foreach ( array_slice( $removable, 0, $excess ) as $old_id ) {
 					delete_option( self::option_name( $old_id ) );
 					self::purge_steps( $old_id );
 					self::release_all( $old_id );

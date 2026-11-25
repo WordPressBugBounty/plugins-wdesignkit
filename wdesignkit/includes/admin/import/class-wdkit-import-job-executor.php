@@ -216,21 +216,54 @@ if ( ! class_exists( 'Wdkit_Import_Job_Executor' ) ) {
 		private static function lock( $job_id ) {
 			$key = 'wdkit_import_job_lock_' . (int) $job_id;
 
-			if ( add_option( $key, time(), '', false ) ) {
+			global $wpdb;
+
+			/* INSERT IGNORE, not add_option(): add_option() is INSERT ... ON DUPLICATE KEY
+			 * UPDATE, so two racing callers could both "win" (0mf). */
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- atomic create.
+			$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')", $key, (string) time() ) );
+			if ( 1 === (int) $wpdb->rows_affected ) {
+				wp_cache_delete( $key, 'options' );
+				wp_cache_delete( 'notoptions', 'options' );
 				return true;
 			}
 
 			/* Held. Only steal it once the holder is clearly gone — longer than any single
-			 * request should live, so a slow import is never raced by a second one. */
-			$held = (int) get_option( $key, 0 );
+			 * request should live, so a slow import is never raced by a second one. The
+			 * holder refreshes it (touch_lock()), so 900s of silence means it died. Steal is a
+			 * compare-and-swap on the exact value read, so only one stealer wins. */
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- must bypass cache.
+			$raw  = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $key ) );
+			$held = (int) $raw;
 
-			if ( $held > 0 && ( time() - $held ) > 900 ) {
-				update_option( $key, time(), false );
+			if ( null !== $raw && $held > 0 && ( time() - $held ) > 900 ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- compare-and-swap.
+				$swapped = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value = %s", (string) time(), $key, $raw ) );
+				wp_cache_delete( $key, 'options' );
 
-				return true;
+				return $swapped > 0;
 			}
 
 			return false;
+		}
+
+		/**
+		 * Keep the run lock fresh while the job works, so a long run is never stolen (0mf).
+		 *
+		 * @param int $job_id Job.
+		 * @return void
+		 */
+		private static function touch_lock( $job_id ) {
+			global $wpdb;
+
+			if ( self::$lock_released ) {
+				return;
+			}
+
+			$key = 'wdkit_import_job_lock_' . (int) $job_id;
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- only updates an existing row.
+			$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s", (string) time(), $key ) );
+			wp_cache_delete( $key, 'options' );
 		}
 
 		/**
@@ -317,64 +350,66 @@ if ( ! class_exists( 'Wdkit_Import_Job_Executor' ) ) {
 			}
 
 			self::$ran_this_request = true;
-
-			$args = self::args( $job );
-
-			Wdkit_Import_Log::add(
-				'job',
-				array(
-					'what'    => 'start',
-					'job_id'  => $job['job_id'],
-					'kit_id'  => $args['kit_id'],
-					'builder' => $args['builder'],
-					'attempt' => $job['attempt'],
-					'resume'  => ! empty( $args['session_id'] ) ? $args['session_id'] : '',
-					'reset'   => ! in_array( 'reset_site', $args['skip'], true ),
-					'run_as'  => $run_as,
-				)
-			);
-
-			/* Announce the start before any work, so the website's progress screen stops saying
-			 * "waiting for your site" the moment the site actually picks the job up. */
-			Wdkit_Import_Remote::report(
-				array(
-					'status'     => 'running',
-					'stage'      => 'starting',
-					'progress'   => 2,
-					'session_id' => ! empty( $args['session_id'] ) ? $args['session_id'] : '',
-				)
-			);
-
-			add_action( 'wdkit_import_runner_stage', array( __CLASS__, 'on_stage' ), 10, 4 );
-
-			$start  = microtime( true );
-			$result = null;
-			$fatal  = '';
-
 			try {
-				$result = apply_filters( 'wdkit_create_full_site', array(), $args );
-			} catch ( Throwable $e ) {
-				/* The entry point handles its own import errors and reports them in `errors`;
-				 * reaching here means something outside that — a fatal in a dependency, an
-				 * exhausted memory limit. Recorded rather than swallowed, because the queue
-				 * needs a terminal answer either way. */
-				$fatal = $e->getMessage();
+				$args = self::args( $job );
+
+				Wdkit_Import_Log::add(
+					'job',
+					array(
+						'what'    => 'start',
+						'job_id'  => $job['job_id'],
+						'kit_id'  => $args['kit_id'],
+						'builder' => $args['builder'],
+						'attempt' => $job['attempt'],
+						'resume'  => ! empty( $args['session_id'] ) ? $args['session_id'] : '',
+						'reset'   => ! in_array( 'reset_site', $args['skip'], true ),
+						'run_as'  => $run_as,
+					)
+				);
+
+				/* Announce the start before any work, so the website's progress screen stops saying
+				 * "waiting for your site" the moment the site actually picks the job up. */
+				Wdkit_Import_Remote::report(
+					array(
+						'status'     => 'running',
+						'stage'      => 'starting',
+						'progress'   => 2,
+						'session_id' => ! empty( $args['session_id'] ) ? $args['session_id'] : '',
+					)
+				);
+
+				add_action( 'wdkit_import_runner_stage', array( __CLASS__, 'on_stage' ), 10, 4 );
+
+				$start  = microtime( true );
+				$result = null;
+				$fatal  = '';
+
+				try {
+					$result = apply_filters( 'wdkit_create_full_site', array(), $args );
+				} catch ( Throwable $e ) {
+					/* The entry point handles its own import errors and reports them in `errors`;
+					 * reaching here means something outside that — a fatal in a dependency, an
+					 * exhausted memory limit. Recorded rather than swallowed, because the queue
+					 * needs a terminal answer either way. */
+					$fatal = $e->getMessage();
+				}
+
+				remove_action( 'wdkit_import_runner_stage', array( __CLASS__, 'on_stage' ), 10 );
+
+				$elapsed = round( microtime( true ) - $start, 1 );
+
+				self::finish( $job, $result, $fatal, $elapsed );
+
+				self::$current = null;
+			} finally {
+				/* finally (0mf): a fatal mid-run must not leave the lock held for 900s.
+				 * Already released on a yield - and by now the woken request may hold it, so
+				 * deleting it here would drop THAT request's lock. */
+				if ( ! self::$lock_released ) {
+					self::unlock( $job['job_id'] );
+				}
+				wp_set_current_user( $previous_user );
 			}
-
-			remove_action( 'wdkit_import_runner_stage', array( __CLASS__, 'on_stage' ), 10 );
-
-			$elapsed = round( microtime( true ) - $start, 1 );
-
-			self::finish( $job, $result, $fatal, $elapsed );
-
-			self::$current = null;
-
-			/* Already released on a yield - and by now the woken request may hold it, so
-			 * deleting it here would drop THAT request's lock. */
-			if ( ! self::$lock_released ) {
-				self::unlock( $job['job_id'] );
-			}
-			wp_set_current_user( $previous_user );
 		}
 
 		/**
@@ -708,6 +743,10 @@ if ( ! class_exists( 'Wdkit_Import_Job_Executor' ) ) {
 
 			self::$last_report = $now;
 			self::$last_stage  = $stage;
+
+			if ( is_array( self::$current ) && ! empty( self::$current['job_id'] ) ) {
+				self::touch_lock( self::$current['job_id'] );
+			}
 
 			$done = isset( self::$stage_progress[ $stage ] ) ? (int) self::$stage_progress[ $stage ] : 50;
 

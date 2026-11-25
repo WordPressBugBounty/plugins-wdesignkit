@@ -901,6 +901,39 @@ if ( ! class_exists( 'Wdkit_Import_temp_Ajax' ) ) {
 		 * @since 2.0.0
 		 */
 		protected function wkit_reset_site(){
+			/* A queue (remote) import is writing pages right now: drafting every page here
+			 * would wreck it (0n3). The wizard's own call carries no session id, so only the
+			 * remote job is checked; the wizard's own import still resets as before. */
+			$wdkit_job = class_exists( 'Wdkit_Import_Remote' ) ? Wdkit_Import_Remote::active_job() : null;
+			/* Only a job still working: not one just waiting to deliver its final report, nor a
+			 * dead one whose heartbeat lapsed but poll() has not reaped yet. */
+			if ( null !== $wdkit_job && empty( $wdkit_job['pending_report'] )
+				&& ( time() - (int) ( isset( $wdkit_job['heartbeat'] ) ? $wdkit_job['heartbeat'] : 0 ) ) < Wdkit_Import_Remote::HELD_TIMEOUT ) {
+				wp_send_json(
+					array(
+						'message'     => esc_html__( 'Another import is running on this site. Please try again after it finishes.', 'wdesignkit' ),
+						'description' => esc_html__( 'Another import is running on this site. Please try again after it finishes.', 'wdesignkit' ),
+						'success'     => false,
+					)
+				);
+				wp_die();
+			}
+
+			/* 0n3: a wizard (session) import holds the site lock. The wizard's own reset sends
+			 * its session id, so only ANOTHER live import blocks it. */
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce checked by the get_wdesignkit dispatcher.
+			$wdkit_own_session = isset( $_POST['session_id'] ) ? sanitize_text_field( wp_unslash( $_POST['session_id'] ) ) : '';
+			if ( class_exists( 'Wdkit_Import_Session' ) && '' !== Wdkit_Import_Session::other_active_import( $wdkit_own_session ) ) {
+				wp_send_json(
+					array(
+						'message'     => esc_html__( 'Another import is running on this site. Please try again after it finishes.', 'wdesignkit' ),
+						'description' => esc_html__( 'Another import is running on this site. Please try again after it finishes.', 'wdesignkit' ),
+						'success'     => false,
+					)
+				);
+				wp_die();
+			}
+
 			do_action( 'nxt_update_builder_status', 'all' );
 
 			if ( current_user_can('manage_options') ) {

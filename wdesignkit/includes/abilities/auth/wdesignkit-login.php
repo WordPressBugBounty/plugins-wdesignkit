@@ -392,7 +392,7 @@ function wdesignkit_mcp_login(array $input): array {
     $user_key = wdesignkit_cloud_session_key($email);
 
     // Clear any existing session for this user
-    delete_transient('wdkit_auth_' . $user_key);
+    wdkit_auth_delete( $user_key);
 
     $response = wdesignkit_mcp_template_cloud_call('login', [
         'user_email' => $email,
@@ -421,7 +421,7 @@ function wdesignkit_mcp_login(array $input): array {
 
     // Store session — 90 days for "remember me", 1 day for session-only
     $expiry = $remember_me ? 7776000 : 86400;
-    set_transient('wdkit_auth_' . $user_key, [
+    wdkit_auth_set( $user_key, [
         'user_email' => $email,
         'token'      => $token,
         'user_id'    => $cloud_user_id,
@@ -475,7 +475,7 @@ function wdesignkit_mcp_login_api_key(array $input): array {
     if ($user_key !== '') {
         // $user_data already extracted above: $response['user'] ?? []
         $cloud_user_id_api = (string) ($user_data['id'] ?? $user_data['user_id'] ?? $response['user_id'] ?? $response['id'] ?? '');
-        set_transient('wdkit_auth_' . $user_key, [
+        wdkit_auth_set( $user_key, [
             'user_email' => $user_email,
             'token'      => $api_key,
             'user_id'    => $cloud_user_id_api,
@@ -526,7 +526,7 @@ function wdesignkit_mcp_social_login(array $input): array {
     $import_registered = false;
     if ($user_key !== '' && $token !== '') {
         $cloud_user_id_social = (string) ($user_data['id'] ?? $user_data['user_id'] ?? $response['user_id'] ?? $response['id'] ?? '');
-        set_transient('wdkit_auth_' . $user_key, [
+        wdkit_auth_set( $user_key, [
             'user_email' => $user_email,
             'token'      => $token,
             'user_id'    => $cloud_user_id_social,
@@ -567,7 +567,7 @@ function wdesignkit_mcp_signup(array $input): array {
     $user_key = wdesignkit_cloud_session_key($email);
 
     // Clear any existing session before signup
-    delete_transient('wdkit_auth_' . $user_key);
+    wdkit_auth_delete( $user_key);
 
     $response = wdesignkit_mcp_template_cloud_call('signup', [
         'fullname'   => $fullname,
@@ -589,7 +589,7 @@ function wdesignkit_mcp_signup(array $input): array {
     if ($token !== '') {
         $signup_user_data  = $response['user'] ?? [];
         $cloud_user_id_sig = (string) ($signup_user_data['id'] ?? $signup_user_data['user_id'] ?? $response['user_id'] ?? $response['id'] ?? '');
-        set_transient('wdkit_auth_' . $user_key, [
+        wdkit_auth_set( $user_key, [
             'user_email' => $email,
             'token'      => $token,
             'user_id'    => $cloud_user_id_sig,
@@ -695,7 +695,7 @@ function wdesignkit_mcp_logout(array $input): array {
     // Delete local session transient
     if ($email !== '') {
         $user_key = wdesignkit_cloud_session_key($email);
-        delete_transient('wdkit_auth_' . $user_key);
+        wdkit_auth_delete( $user_key);
     }
 
     // Drop the active-session pointer so no later call resolves the dead session

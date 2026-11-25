@@ -5,7 +5,7 @@ Tags: elementor templates, wordpress mcp, widget builder, elementor widgets, ai 
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.8.3
+Stable tag: 2.8.4
 License: GPLv3
 License URI: https://opensource.org/licenses/GPL-3.0
 
@@ -154,6 +154,13 @@ Access is restricted to administrators with the `manage_options` capability; on 
 5. Model Context Protocol (MCP) : The AI Widget Builder, AI Code Snippets, and MCP Workflow features connect WDesignKit to a third-party AI tool of your choice (such as Claude) over the Model Context Protocol. Your prompts, and where applicable your existing widget/template code, are sent to that AI tool to generate the result. This only happens when you actively connect and use an AI tool via MCP; review the privacy policy and terms of the AI tool you connect, in addition to WDesignKit's [Privacy Policy](https://wdesignkit.com/privacy-policy) and [Terms of Service](https://wdesignkit.com/terms).
 
 == Changelog ==
+
+2.8.4 - 20 Nov 2026
+Improved: Clearer import error messages, with a "Copy details" button for support.
+Fixed: Refreshing the page during a kit import now resumes it instead of blocking with "another import is running".
+Fixed: Kit import now stops early with a clear message when your WDesignKit login is refused.
+Fixed: Already-installed plugins and themes are activated during kit import; a missing theme shows a warning instead of stopping the import.
+Fixed: Minor Bug Fixes & Improvements.
 
 2.8.3 - 17 Nov 2026
 New: Add cloud widgets to a Workspace directly from the Widget Builder.

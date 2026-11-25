@@ -119,6 +119,71 @@ if ( ! class_exists( 'Wdkit_Import_Wizard' ) ) {
 				);
 			}
 
+			/* WDK-N2: the same user's own live import of this kit is resumed, not refused. A
+			 * refresh during stage 1 loses the browser's copy of the session id before the
+			 * response that carries it arrives; a request that does send its id already
+			 * passes the check below as the lock holder. */
+			$client = isset( $args['client_token'] ) ? preg_replace( '/[^A-Za-z0-9_\-]/', '', (string) $args['client_token'] ) : '';
+
+			if ( '' === $session_id ) {
+				$session_id = Wdkit_Import_Session::reclaimable_import( isset( $context['kit_id'] ) ? (string) $context['kit_id'] : '', $client );
+			}
+
+			/* One kit import per site at a time: a second tab or a double click would race the
+			 * first on the same globals, menus and front page. */
+			if ( '' !== Wdkit_Import_Session::other_active_import( $session_id ) ) {
+				return self::error(
+					'import_already_running',
+					__( 'Another kit import is already running on this site. Wait for it to finish (or close its tab and wait 10 minutes), then try again.', 'wdesignkit' ),
+					$stage
+				);
+			}
+
+			/* A new import (no session yet) checks the cloud login before anything is installed.
+			 * Without this an expired or revoked token was only discovered at "Importing Site
+			 * Content", after plugins and the theme were already in place (WDK-05). A resumed
+			 * session is not re-checked: its pages report a login failure on their own. When the
+			 * cloud cannot be reached the import goes ahead; only a refusal stops it. */
+			if ( '' === $session_id && function_exists( 'wdkit_kit_import_resolve_token' ) && function_exists( 'wdkit_cloud_login_state' ) ) {
+				$token    = (string) wdkit_kit_import_resolve_token();
+				$state    = '' === $token ? 'none' : wdkit_cloud_login_state( $token );
+				$rejected = ( 'rejected' === $state );
+
+				/* The refused login is forgotten below, so a second click on Import would find no
+				 * login at all and go ahead. Remember the refusal for this user for a while. */
+				$refused_key = 'wdkit_login_refused_' . get_current_user_id();
+				if ( ! $rejected && 'none' === $state && get_transient( $refused_key ) ) {
+					$rejected = true;
+				}
+
+				/* A refused login is forgotten and the next stored one (another account on this
+				 * site) is tried, so one dead token does not hide a working login. Bounded: each
+				 * pass removes the token it rejected. */
+				for ( $attempt = 0; 'rejected' === $state && $attempt < 5; $attempt++ ) {
+					wdkit_forget_cloud_token( $token );
+					$token = (string) wdkit_kit_import_resolve_token();
+					$state = '' === $token ? 'none' : wdkit_cloud_login_state( $token );
+				}
+
+				/* A site with no login at all imports as it did in 2.8.3. Only a login the cloud
+				 * actually refused, with no valid one left, stops here - including after the
+				 * refused one was forgotten, which used to let the import carry on (WDK-N1).
+				 * 'unknown' (cloud not reachable) still lets the import go ahead. */
+				if ( 'valid' === $state ) {
+					delete_transient( $refused_key );
+				} elseif ( $rejected ) {
+					set_transient( $refused_key, 1, 30 * MINUTE_IN_SECONDS );
+				}
+
+				if ( 'rejected' === $state || ( 'none' === $state && $rejected ) ) {
+					return self::error(
+						'login_required',
+						__( 'Your WDesignKit login has expired. Log in again to import this kit.', 'wdesignkit' ),
+						$stage
+					);
+				}
+			}
+
 			if ( '' !== $session_id && null !== Wdkit_Import_Session::get( $session_id ) ) {
 				$runner = new Wdkit_Import_Runner( $session_id );
 
@@ -141,6 +206,17 @@ if ( ! class_exists( 'Wdkit_Import_Wizard' ) ) {
 				$session_id = $runner->get_session_id();
 			}
 
+			/* The check above is only a fast path; this is the atomic claim. A loser here is a
+			 * second import that slipped past the check at the same moment. */
+			if ( ! Wdkit_Import_Session::acquire_lock( $session_id, $client ) ) {
+
+				return self::error(
+					'import_already_running',
+					__( 'Another kit import is already running on this site. Wait for it to finish (or close its tab and wait 10 minutes), then try again.', 'wdesignkit' ),
+					$stage
+				);
+			}
+
 			/* An explicit Retry from the progress screen clears the failure state first, so steps
 			 * that hit the attempt ceiling are eligible again. Anything already imported keeps its
 			 * completed step and is not touched. */
@@ -148,8 +224,57 @@ if ( ! class_exists( 'Wdkit_Import_Wizard' ) ) {
 				Wdkit_Import_Session::reset_failures( $session_id );
 			}
 
+			/* WDK-N2: stage 1 is claimed like a content step, so a refreshed tab that resumes
+			 * the session while the first request is still installing plugins does not run the
+			 * install a second time. It gets "still working" and keeps polling. */
+			$dep_claimed = false;
+
+			if ( Wdkit_Import_Runner::STAGE_DEPENDENCIES === $stage ) {
+				if ( ! Wdkit_Import_Session::claim( $session_id, Wdkit_Import_Runner::STAGE_DEPENDENCIES, 180 ) ) {
+					return array(
+						'success'    => true,
+						'engine'     => 'php_runner',
+						'stage'      => $stage,
+						'complete'   => false,
+						'pending'    => 1,
+						'in_flight'  => 1,
+						'session_id' => $session_id,
+					);
+				}
+
+				$dep_claimed = true;
+				$last_beat   = time();
+				$dep_beat    = static function () use ( $session_id, &$last_beat ) {
+					if ( time() - $last_beat >= 10 ) {
+						$last_beat = time();
+						Wdkit_Import_Session::touch_claim( $session_id, Wdkit_Import_Runner::STAGE_DEPENDENCIES );
+					}
+				};
+				add_action( 'http_api_debug', $dep_beat );
+				add_action( 'upgrader_process_complete', $dep_beat );
+			}
+
 			$t_stage = microtime( true );
-			$run     = $runner->run_stage( $stage );
+
+			try {
+				$run = $runner->run_stage( $stage );
+			} finally {
+				if ( $dep_claimed ) {
+					remove_action( 'http_api_debug', $dep_beat );
+					remove_action( 'upgrader_process_complete', $dep_beat );
+					Wdkit_Import_Session::release( $session_id, Wdkit_Import_Runner::STAGE_DEPENDENCIES );
+				}
+			}
+
+			/* No release on a failed request in general: a non-skippable failure already ends the
+			 * session through Wdkit_Import_Session::fail(), which drops the lock, and a single
+			 * lane's failure that the run survives must not let a second import in while the
+			 * other lanes run. Stage 1 is the exception: it runs in one request, so a stop there
+			 * (Elementor too old, plugins blocked) has no other lane, and keeping the lock would
+			 * refuse the user's next attempt for LOCK_TTL (WDK-N2). Retry re-takes it. */
+			if ( $dep_claimed && empty( $run['success'] ) ) {
+				Wdkit_Import_Session::release_lock( $session_id );
+			}
 
 			if ( class_exists( 'Wdkit_Import_Log' ) ) {
 				Wdkit_Import_Log::add(
@@ -223,6 +348,10 @@ if ( ! class_exists( 'Wdkit_Import_Wizard' ) ) {
 				'warm_pages'   => ! empty( $run['result']['warm_pages'] ) ? array_values( (array) $run['result']['warm_pages'] ) : array(),
 				'home_url'     => get_home_url(),
 				'stage_error'  => ! empty( $run['error'] ) ? $run['error'] : array(),
+				/* Non-blocking notes the wizard shows (WDK-07: the kit theme is missing). */
+				'warnings'     => ! empty( $run['result']['warnings'] ) && is_array( $run['result']['warnings'] )
+					? array_values( array_map( 'strval', $run['result']['warnings'] ) )
+					: array(),
 
 				/* template_id => {used_credits, real_credit}. The wizard copies this into
 				 * credit_count.current so import_success() still reports usage to /after/import

@@ -7,7 +7,7 @@
  * is named *.min.js). Also loads the JS translations at runtime via
  * wp_set_script_translations().
  *
- * 1232 strings.
+ * 1241 strings.
  */
 
 ( function () {
@@ -119,6 +119,7 @@
 	__( "Beautiful name! Now, give me a quick description of your business so I can craft content that feels just right.", "wdesignkit" );
 	__( "Beautiful name! Now, give me a quick description of your business so I can write words that truly fit ", "wdesignkit" );
 	__( "Before", "wdesignkit" );
+	__( "Blocked by a firewall or security plugin", "wdesignkit" );
 	__( "Blur Background", "wdesignkit" );
 	__( "Blur", "wdesignkit" );
 	__( "Bottom Border Styling", "wdesignkit" );
@@ -185,6 +186,7 @@
 	__( "Convert", "wdesignkit" );
 	__( "Converting your widget", "wdesignkit" );
 	__( "Converting", "wdesignkit" );
+	__( "Copy details", "wdesignkit" );
 	__( "Copy to Workspace", "wdesignkit" );
 	__( "Core Gutenberg", "wdesignkit" );
 	__( "Couldn’t reach WDesignKit to check your credits. Please try again.", "wdesignkit" );
@@ -560,6 +562,7 @@
 	__( "Login Error: Check your details and try again.", "wdesignkit" );
 	__( "Login Failed", "wdesignkit" );
 	__( "Login With Key", "wdesignkit" );
+	__( "Login expired, please log in again", "wdesignkit" );
 	__( "Login required to access this feature.", "wdesignkit" );
 	__( "Login required", "wdesignkit" );
 	__( "Login to use WDesignKit Widgets", "wdesignkit" );
@@ -602,6 +605,7 @@
 	__( "Name must start with a letter", "wdesignkit" );
 	__( "Name", "wdesignkit" );
 	__( "Need Help?", "wdesignkit" );
+	__( "Network connection lost", "wdesignkit" );
 	__( "New Snippet", "wdesignkit" );
 	__( "New Template", "wdesignkit" );
 	__( "New Workspace ?", "wdesignkit" );
@@ -867,6 +871,7 @@
 	__( "Separator", "wdesignkit" );
 	__( "Server Details", "wdesignkit" );
 	__( "Server did not respond properly. Please try again.", "wdesignkit" );
+	__( "Server error, check the PHP error log", "wdesignkit" );
 	__( "Set Up Pages & Layout", "wdesignkit" );
 	__( "Set the initial version number for your plugin (e.g. 1.0.0).", "wdesignkit" );
 	__( "Set the position of the control separator. Available values are default, before and after. default will position the separator depending on the control type. before / after will position the separator before/after the control.", "wdesignkit" );
@@ -990,9 +995,11 @@
 	__( "The name must be unique and should only contain letters, numbers and underscore (_).", "wdesignkit" );
 	__( "The page you're looking for doesn't exist or has been moved from here.", "wdesignkit" );
 	__( "The page you're looking for doesn't exist or has been moved.", "wdesignkit" );
+	__( "The reply was a web page, not import data", "wdesignkit" );
 	__( "The request was answered with a page instead of data - another plugin redirected it.", "wdesignkit" );
 	__( "The request was blocked or failed. If you use a security or firewall plugin, please allowlist admin-ajax.php and reload the page.", "wdesignkit" );
 	__( "The selected workspace has been removed permanently.", "wdesignkit" );
+	__( "The server took too long to answer", "wdesignkit" );
 	__( "The site sent back an unexpected response, so the import paused. Use Retry to continue.", "wdesignkit" );
 	__( "The specific background types to use. Available types are classic, gradient and video. Default is an empty array, including all the types.", "wdesignkit" );
 	__( "The value returned when checked.", "wdesignkit" );
@@ -1024,6 +1031,7 @@
 	__( "To download this snippet, you will need to install below listed plugin", "wdesignkit" );
 	__( "To download this widget, you will need to install below listed requirements.", "wdesignkit" );
 	__( "To use live preview, install the required plugin and publish the widget.", "wdesignkit" );
+	__( "Too many requests, the host is rate limiting", "wdesignkit" );
 	__( "Transferring all your HTML + PHP, CSS and JS to New one", "wdesignkit" );
 	__( "Transferring all your HTML, CSS and JS to New one", "wdesignkit" );
 	__( "Transparent Header Background", "wdesignkit" );
@@ -1197,6 +1205,7 @@
 	__( "Your downloaded snippets are now ready to use in your code snippets.", "wdesignkit" );
 	__( "Your selected template is ready. Start customizing and building your page right away.", "wdesignkit" );
 	__( "Your selected widget is ready. Start customizing and building your page right away.", "wdesignkit" );
+	__( "Your session expired. Reload the page.", "wdesignkit" );
 	__( "Your site limit for this month has been reached.", "wdesignkit" );
 	__( "Your site limit for today has been reached.", "wdesignkit" );
 	__( "Your widget Downloaded Successfully", "wdesignkit" );
