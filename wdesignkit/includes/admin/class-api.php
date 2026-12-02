@@ -10865,19 +10865,28 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 		 * @since 1.0.0
 		 */
 		protected static function wkit_get_settings_panel() {
-			$new_version     = '';
 			$current_version = WDKIT_VERSION;
-			$response        = wp_remote_get( 'https://api.wordpress.org/plugins/info/1.0/wdesignkit.json' );
 
-			if ( is_wp_error( $response ) ) {
-				return false;
-			}
+			// The latest wordpress.org version only feeds the "update available" hint. A slow or
+			// failed lookup must never block the settings: returning false here made every
+			// feature read as disabled. Cache the answer so admin pages don't wait on wp.org.
+			$cached = get_transient( 'wdkit_wporg_latest_version' );
+			if ( is_array( $cached ) && isset( $cached['version'] ) ) {
+				$new_version = (string) $cached['version'];
+			} else {
+				$new_version = '';
+				$response    = wp_remote_get( 'https://api.wordpress.org/plugins/info/1.0/wdesignkit.json', array( 'timeout' => 3 ) );
 
-			$body = wp_remote_retrieve_body( $response );
-			$data = json_decode( $body );
+				if ( ! is_wp_error( $response ) && 200 === (int) wp_remote_retrieve_response_code( $response ) ) {
+					$data = json_decode( wp_remote_retrieve_body( $response ) );
 
-			if ( isset( $data->version ) ) {
-				$new_version = $data->version;
+					if ( isset( $data->version ) && is_string( $data->version ) ) {
+						$new_version = $data->version;
+					}
+				}
+
+				// Retry a failed lookup after an hour rather than on every page load.
+				set_transient( 'wdkit_wporg_latest_version', array( 'version' => $new_version ), $new_version ? 12 * HOUR_IN_SECONDS : HOUR_IN_SECONDS );
 			}
 
 			$version_check = array();

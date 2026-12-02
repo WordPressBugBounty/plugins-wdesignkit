@@ -115,6 +115,11 @@ if ( ! empty( $get_setting['remove_db']['remove_entries'] ) && $get_setting['rem
 	if ( ! empty( $get_setting['remove_db']['promotion_data'] ) && $get_setting['remove_db']['promotion_data'] == true ) {
 		wdkit_uninstall_delete_rating_meta();
 		delete_option( 'wdkit_bf2026_notice_dismissed' );
+		delete_option( 'wdkit_cm2026_notice_dismissed' );
+		// Leftovers of earlier sale banners.
+		delete_option( 'wdkit_bfsale_notice_dismissed' );
+		delete_option( 'wdkit_cmsale_notice_dismissed' );
+		delete_option( 'wdkit_wintersale_notice_dismissed' );
 	}
 
 	if ( ! empty( $get_setting['remove_db']['widget_builder_data'] ) && $get_setting['remove_db']['widget_builder_data'] == true ) {

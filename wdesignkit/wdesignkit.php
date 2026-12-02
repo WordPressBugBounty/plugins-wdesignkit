@@ -3,7 +3,7 @@
  * Plugin Name: WDesignKit – AI Website Builder for WordPress with MCP & AI Widget Builder
  * Plugin URI: https://wdesignkit.com/
  * Description: 3000+ Elementor & Gutenberg Templates, AI Templates, AI Widget Builder, AI Code Snippets, MCP Workflow, Cloud Workspace & 220+ Widgets Library.
- * Version: 2.8.4
+ * Version: 2.8.5
  * Author: POSIMYTH
  * Author URI: https://posimyth.com/
  * Text Domain: wdesignkit
@@ -36,7 +36,7 @@ if ( version_compare( PHP_VERSION, '7.4', '<' ) ) {
 	return;
 }
 
-define( 'WDKIT_VERSION', '2.8.4' );
+define( 'WDKIT_VERSION', '2.8.5' );
 define( 'WDKIT_FILE', __FILE__ );
 define( 'WDKIT_PATH', plugin_dir_path( __FILE__ ) );
 define( 'WDKIT_PBNAME', plugin_basename( __FILE__ ) );

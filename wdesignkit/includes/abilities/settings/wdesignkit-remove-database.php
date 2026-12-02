@@ -79,7 +79,7 @@ wp_register_ability('wdesignkit/remove-database', [
                 'action "configure": saves settings that take effect on next plugin uninstall.',
                 'action "execute": runs cleanup NOW — requires confirm: true. Use dry_run: true to preview first.',
                 'WARNING: execute with all_data: true deletes ALL WDesignKit settings and cannot be undone.',
-                'Deleted items by flag — widget_builder_data: wkit_deactivate_widgets, wkit_builder; all_data: additionally wkit_settings_panel, wkit_onbording_end, wdkit_dark_mode, wdkit_wintersale_notice_dismissed, user meta wdkit_rating_banner_start_date.',
+                'Deleted items by flag — promotion_data: user meta wdkit_rating_banner_start_date, the sale banner dismiss options (wdkit_bf2026_, wdkit_cm2026_, wdkit_bfsale_, wdkit_cmsale_, wdkit_wintersale_notice_dismissed); widget_builder_data: wkit_deactivate_widgets, wkit_builder; all_data: additionally wkit_settings_panel, wkit_onbording_end, wdkit_dark_mode, the sale banner dismiss options and user meta wdkit_rating_banner_start_date.',
             ]),
             'readonly'    => false,
             'destructive' => true,
@@ -159,12 +159,23 @@ function wdesignkit_mcp_remove_database(array $input): array {
         ];
     }
 
+    // Sale banner dismiss flags, the same ones uninstall.php removes with promotion_data: the
+    // current campaigns plus leftovers of earlier ones that older versions never cleaned up.
+    $promo_options = [
+        'wdkit_bf2026_notice_dismissed',
+        'wdkit_cm2026_notice_dismissed',
+        'wdkit_bfsale_notice_dismissed',
+        'wdkit_cmsale_notice_dismissed',
+        'wdkit_wintersale_notice_dismissed',
+    ];
+
     // Resolve what would be deleted
     $to_delete_options   = [];
     $to_delete_user_meta = [];
 
     if ($new_config['remove_entries']) {
         if ($new_config['promotion_data']) {
+            $to_delete_options     = array_merge($to_delete_options, $promo_options);
             $to_delete_user_meta[] = 'wdkit_rating_banner_start_date (all users)';
         }
         if ($new_config['widget_builder_data']) {
@@ -178,8 +189,7 @@ function wdesignkit_mcp_remove_database(array $input): array {
                 'wkit_settings_panel',
                 'wkit_onbording_end',
                 'wdkit_dark_mode',
-                'wdkit_wintersale_notice_dismissed',
-            ]));
+            ], $promo_options));
             $to_delete_user_meta = ['wdkit_rating_banner_start_date (all users)'];
         }
     }
@@ -204,6 +214,10 @@ function wdesignkit_mcp_remove_database(array $input): array {
             foreach (get_users() as $user) {
                 delete_user_meta((int) $user->ID, 'wdkit_rating_banner_start_date');
             }
+            foreach ($promo_options as $promo_option) {
+                delete_option($promo_option);
+                $actually_deleted[] = $promo_option;
+            }
             $actually_deleted[] = 'wdkit_rating_banner_start_date (all users)';
         }
 
@@ -220,19 +234,21 @@ function wdesignkit_mcp_remove_database(array $input): array {
             delete_option('wkit_settings_panel');
             delete_option('wkit_onbording_end');
             delete_option('wdkit_dark_mode');
-            delete_option('wdkit_wintersale_notice_dismissed');
+            foreach ($promo_options as $promo_option) {
+                delete_option($promo_option);
+            }
             foreach (get_users() as $user) {
                 delete_user_meta((int) $user->ID, 'wdkit_rating_banner_start_date');
             }
-            $actually_deleted = [
+            $actually_deleted = array_merge([
                 'wkit_deactivate_widgets',
                 'wkit_builder',
                 'wkit_settings_panel',
                 'wkit_onbording_end',
                 'wdkit_dark_mode',
-                'wdkit_wintersale_notice_dismissed',
+            ], $promo_options, [
                 'wdkit_rating_banner_start_date (all users)',
-            ];
+            ]);
         }
 
         // Both branches above delete wkit_deactivate_widgets, and the cached widget registry bakes

@@ -5,7 +5,7 @@ Tags: elementor templates, wordpress mcp, widget builder, elementor widgets, ai 
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.8.4
+Stable tag: 2.8.5
 License: GPLv3
 License URI: https://opensource.org/licenses/GPL-3.0
 
@@ -154,6 +154,12 @@ Access is restricted to administrators with the `manage_options` capability; on 
 5. Model Context Protocol (MCP) : The AI Widget Builder, AI Code Snippets, and MCP Workflow features connect WDesignKit to a third-party AI tool of your choice (such as Claude) over the Model Context Protocol. Your prompts, and where applicable your existing widget/template code, are sent to that AI tool to generate the result. This only happens when you actively connect and use an AI tool via MCP; review the privacy policy and terms of the AI tool you connect, in addition to WDesignKit's [Privacy Policy](https://wdesignkit.com/privacy-policy) and [Terms of Service](https://wdesignkit.com/terms).
 
 == Changelog ==
+
+2.8.5 - 01 Dec 2026
+Fixed: Gutenberg Core Widget Builder – responsive (@media) styles now stay scoped to their own widget.
+Fixed: Gutenberg Core Widget Builder – blocks saved with the older builder now load without "invalid block" errors.
+Fixed: Gutenberg Core Widget Builder – border, font weight, dimension and link controls now apply correctly.
+Fixed: Minor Bug Fixes & Improvements.
 
 2.8.4 - 20 Nov 2026
 Improved: Clearer import error messages, with a "Copy details" button for support.

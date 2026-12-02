@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: WDesignKit – AI Website Builder for WordPress with MCP & AI Widget Builder 2.8.4\n"
+"Project-Id-Version: WDesignKit – AI Website Builder for WordPress with MCP & AI Widget Builder 2.8.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wdesignkit\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-25T09:27:32+00:00\n"
+"POT-Creation-Date: 2026-12-02T04:27:55+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wdesignkit\n"
@@ -912,7 +912,7 @@ msgstr ""
 
 #: includes/admin/api/class-wdkit-code-snippet.php:392
 #: includes/admin/class-api.php:10089
-#: includes/admin/class-api.php:10939
+#: includes/admin/class-api.php:10948
 #: includes/admin/hooks/class-wdkit-import-temp-ajax.php:194
 #: includes/admin/hooks/class-wdkit-import-temp-ajax.php:230
 #: includes/admin/hooks/class-wdkit-import-temp-ajax.php:776
@@ -1527,48 +1527,48 @@ msgstr ""
 msgid "Widget Not Added"
 msgstr ""
 
-#: includes/admin/class-api.php:10956
+#: includes/admin/class-api.php:10965
 msgid "Plugin Name Not Found"
 msgstr ""
 
-#: includes/admin/class-api.php:10965
+#: includes/admin/class-api.php:10974
 msgid "Data Added successfully"
 msgstr ""
 
-#: includes/admin/class-api.php:10986
+#: includes/admin/class-api.php:10995
 msgid "Reset White Label Successfully"
 msgstr ""
 
-#: includes/admin/class-api.php:11154
+#: includes/admin/class-api.php:11163
 msgid "Invalid Nonce or version not found"
 msgstr ""
 
-#: includes/admin/class-api.php:11190
+#: includes/admin/class-api.php:11199
 msgid "Rollback to Previous Version"
 msgstr ""
 
-#: includes/admin/class-api.php:11199
+#: includes/admin/class-api.php:11208
 msgid "Rollback Successful, Plugin Re-activated"
 msgstr ""
 
-#: includes/admin/class-api.php:11446
+#: includes/admin/class-api.php:11455
 msgid "Dark Mode Updated"
 msgstr ""
 
-#: includes/admin/class-api.php:12032
+#: includes/admin/class-api.php:12041
 msgid "Insufficient permissions to validate PHP code."
 msgstr ""
 
-#: includes/admin/class-api.php:12053
-#: includes/admin/class-api.php:12074
+#: includes/admin/class-api.php:12062
+#: includes/admin/class-api.php:12083
 msgid "Expected PHP code as a string."
 msgstr ""
 
-#: includes/admin/class-api.php:12084
+#: includes/admin/class-api.php:12093
 msgid "No PHP code to validate."
 msgstr ""
 
-#: includes/admin/class-api.php:12097
+#: includes/admin/class-api.php:12106
 msgid "PHP syntax is valid"
 msgstr ""
 
@@ -2367,71 +2367,60 @@ msgstr ""
 msgid "Imported Page"
 msgstr ""
 
-#: includes/admin/notices/class-wdkit-bf-banner.php:141
-msgid "WDesignKit Black Friday Sale is Live - Get Up to 40% OFF on Pro Plans"
-msgstr ""
-
-#: includes/admin/notices/class-wdkit-bf-banner.php:142
-msgid "Build websites faster with AI Templates, AI Widget Builder and MCP Workflows. Save up to 40% on Pro plans this Black Friday."
-msgstr ""
-
-#: includes/admin/notices/class-wdkit-bf-banner.php:143
-msgid "Get Up to 40% OFF"
-msgstr ""
-
-#: includes/admin/notices/class-wdkit-bf-banner.php:144
-msgid "Compare Free vs Pro"
-msgstr ""
-
-#: includes/admin/notices/class-wdkit-bf-banner.php:146
-msgid "Elementor & Gutenberg Templates"
-msgstr ""
-
-#: includes/admin/notices/class-wdkit-bf-banner.php:147
-msgid "AI Templates & AI Widget Builder"
-msgstr ""
-
-#: includes/admin/notices/class-wdkit-bf-banner.php:148
-msgid "Widgets for Elementor, Gutenberg & Bricks"
-msgstr ""
-
-#: includes/admin/notices/class-wdkit-bf-banner.php:149
-msgid "1-Click Widget Converter"
-msgstr ""
-
-#: includes/admin/notices/class-wdkit-bf-banner.php:155
-msgid "Unlimited Websites at 40% OFF this Black Friday"
-msgstr ""
-
-#: includes/admin/notices/class-wdkit-bf-banner.php:156
-msgid "Your WDesignKit license has expired or is invalid. Upgrade to get unlimited websites, White Label and the full WDesignKit toolkit."
-msgstr ""
-
-#: includes/admin/notices/class-wdkit-bf-banner.php:157
+#: includes/admin/notices/class-wdkit-bf-banner.php:145
 msgid "Upgrade Now"
 msgstr ""
 
-#: includes/admin/notices/class-wdkit-bf-banner.php:160
-msgid "Build Unlimited Client Websites"
+#: includes/admin/notices/class-wdkit-bf-banner.php:148
+msgid "WDesignKit Cyber Monday Sale is Live - Get Up to 40% OFF on Pro Plans"
 msgstr ""
 
-#: includes/admin/notices/class-wdkit-bf-banner.php:161
-msgid "White Label Under Your Own Brand"
+#: includes/admin/notices/class-wdkit-bf-banner.php:149
+msgid "Upgrade now to WDesignKit Pro for AI Templates, AI Widget Builder, MCP Workflows and much more at an unbeatable price."
 msgstr ""
 
-#: includes/admin/notices/class-wdkit-bf-banner.php:162
+#: includes/admin/notices/class-wdkit-bf-banner.php:151
+msgid "Elementor & Gutenberg Templates"
+msgstr ""
+
+#: includes/admin/notices/class-wdkit-bf-banner.php:152
+msgid "220+ Widgets Library"
+msgstr ""
+
+#: includes/admin/notices/class-wdkit-bf-banner.php:153
+#: includes/admin/notices/class-wdkit-bf-banner.php:165
 msgid "AI Widget Builder & MCP Workflows"
 msgstr ""
 
+#: includes/admin/notices/class-wdkit-bf-banner.php:154
+msgid "1-Click Widget Converter"
+msgstr ""
+
+#: includes/admin/notices/class-wdkit-bf-banner.php:160
+msgid "Unlimited Websites at 40% OFF this Cyber Monday"
+msgstr ""
+
+#: includes/admin/notices/class-wdkit-bf-banner.php:161
+msgid "Your WDesignKit license has expired or is invalid. Upgrade to get unlimited websites, White Label and the full WDesignKit toolkit."
+msgstr ""
+
 #: includes/admin/notices/class-wdkit-bf-banner.php:163
+msgid "Build Unlimited Client Websites"
+msgstr ""
+
+#: includes/admin/notices/class-wdkit-bf-banner.php:164
+msgid "White Label Under Your Own Brand"
+msgstr ""
+
+#: includes/admin/notices/class-wdkit-bf-banner.php:166
 msgid "Full Premium Template & Widget Library"
 msgstr ""
 
-#: includes/admin/notices/class-wdkit-bf-banner.php:201
-msgid "Black Friday Sale"
+#: includes/admin/notices/class-wdkit-bf-banner.php:197
+msgid "Cyber Monday Sale"
 msgstr ""
 
-#: includes/admin/notices/class-wdkit-bf-banner.php:265
+#: includes/admin/notices/class-wdkit-bf-banner.php:261
 msgid "You are not allowed to perform this action"
 msgstr ""
 

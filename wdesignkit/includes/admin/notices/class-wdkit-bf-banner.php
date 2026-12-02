@@ -28,13 +28,14 @@ if ( ! class_exists( 'Wdkit_Blackfriday_Banner' ) ) {
 		/**
 		 * Option that remembers the dismiss.
 		 *
-		 * Year-scoped on purpose: the 2025 banner used wdkit_bfsale_notice_dismissed, and
-		 * reusing it would hide this banner from everyone who closed last year's.
+		 * Campaign-scoped on purpose: the Black Friday 2026 banner used
+		 * wdkit_bf2026_notice_dismissed, and reusing it would hide this Cyber Monday
+		 * banner from everyone who closed the Black Friday one.
 		 *
 		 * @since 2.8.2
 		 * @var string
 		 */
-		const DISMISS_OPTION = 'wdkit_bf2026_notice_dismissed';
+		const DISMISS_OPTION = 'wdkit_cm2026_notice_dismissed';
 
 		/**
 		 * Instance
@@ -121,10 +122,16 @@ if ( ! class_exists( 'Wdkit_Blackfriday_Banner' ) ) {
 				return;
 			}
 
+			// The block editor hides admin notices, so printing one there only adds hidden markup.
+			if ( method_exists( $screen, 'is_block_editor' ) && $screen->is_block_editor() ) {
+				return;
+			}
+
 			$allowed_parents = array( 'index', 'elementor', 'themes', 'edit', 'plugins' );
 
-			if ( get_option( 'wdkit_onbording_end' ) ) {
-				$allowed_parents[] = 'wdesignkit_welcome_page';
+			// WDesignKit's own page (menu slug wdesign-kit), once onboarding is finished.
+			if ( get_option( 'wkit_onbording_end' ) ) {
+				$allowed_parents[] = 'wdesign-kit';
 			}
 
 			$parent_base = ! empty( $screen->parent_base ) && in_array( $screen->parent_base, $allowed_parents, true );
@@ -133,30 +140,26 @@ if ( ! class_exists( 'Wdkit_Blackfriday_Banner' ) ) {
 				return;
 			}
 
-			// The pricing page carries the per-plan Black Friday coupons in its Buy links.
-			$btn_link     = 'https://wdesignkit.com/pricing/?utm_source=wpbackend&utm_medium=admin&utm_campaign=pluginpage';
-			$compare_link = 'https://wdesignkit.com/pricing/?utm_source=wpbackend&utm_medium=admin&utm_campaign=pluginpage#pr-compare';
+			// The pricing page carries the per-plan sale coupons in its Buy links.
+			$btn_link = 'https://wdesignkit.com/pricing/?utm_source=wpbackend&utm_medium=admin&utm_campaign=pluginpage';
+			$btn_text = __( 'Upgrade Now', 'wdesignkit' );
 
 			// Free user (no license data).
-			$notice_text  = __( 'WDesignKit Black Friday Sale is Live - Get Up to 40% OFF on Pro Plans', 'wdesignkit' );
-			$desc_text    = __( 'Build websites faster with AI Templates, AI Widget Builder and MCP Workflows. Save up to 40% on Pro plans this Black Friday.', 'wdesignkit' );
-			$btn_text     = __( 'Get Up to 40% OFF', 'wdesignkit' );
-			$compare_text = __( 'Compare Free vs Pro', 'wdesignkit' );
-			$bullets      = array(
+			$notice_text = __( 'WDesignKit Cyber Monday Sale is Live - Get Up to 40% OFF on Pro Plans', 'wdesignkit' );
+			$desc_text   = __( 'Upgrade now to WDesignKit Pro for AI Templates, AI Widget Builder, MCP Workflows and much more at an unbeatable price.', 'wdesignkit' );
+			$bullets     = array(
 				__( 'Elementor & Gutenberg Templates', 'wdesignkit' ),
-				__( 'AI Templates & AI Widget Builder', 'wdesignkit' ),
-				__( 'Widgets for Elementor, Gutenberg & Bricks', 'wdesignkit' ),
+				__( '220+ Widgets Library', 'wdesignkit' ),
+				__( 'AI Widget Builder & MCP Workflows', 'wdesignkit' ),
 				__( '1-Click Widget Converter', 'wdesignkit' ),
 			);
 
 			// License data present (expired or invalid: valid licenses never reach here).
 			$license_data = get_option( 'wdkit_licence_data' );
 			if ( ! empty( $license_data ) && is_array( $license_data ) ) {
-				$notice_text  = __( 'Unlimited Websites at 40% OFF this Black Friday', 'wdesignkit' );
-				$desc_text    = __( 'Your WDesignKit license has expired or is invalid. Upgrade to get unlimited websites, White Label and the full WDesignKit toolkit.', 'wdesignkit' );
-				$btn_text     = __( 'Upgrade Now', 'wdesignkit' );
-				$compare_text = '';
-				$bullets      = array(
+				$notice_text = __( 'Unlimited Websites at 40% OFF this Cyber Monday', 'wdesignkit' );
+				$desc_text   = __( 'Your WDesignKit license has expired or is invalid. Upgrade to get unlimited websites, White Label and the full WDesignKit toolkit.', 'wdesignkit' );
+				$bullets     = array(
 					__( 'Build Unlimited Client Websites', 'wdesignkit' ),
 					__( 'White Label Under Your Own Brand', 'wdesignkit' ),
 					__( 'AI Widget Builder & MCP Workflows', 'wdesignkit' ),
@@ -169,16 +172,12 @@ if ( ! class_exists( 'Wdkit_Blackfriday_Banner' ) ) {
 				$bullet_html .= '<li>' . esc_html( $bullet ) . '</li>';
 			}
 
-			$compare_html = '';
-			if ( '' !== $compare_text ) {
-				$compare_html = '<a href="' . esc_url( $compare_link ) . '" class="button wdkit-compare-btn" target="_blank" rel="noopener noreferrer">' . esc_html( $compare_text ) . '</a>';
-			}
-
 			// Styles go out before the markup: printed after it, the browser can paint the
 			// banner with the default .notice/ul/.button styles first and then snap to size.
 			echo '<style>
-				.notice.wdkit-bf-banner{border:1px solid #C3C4C7;border-left:6px solid #DF241B;padding:0;}
+				.notice.wdkit-bf-banner{border:1px solid #C3C4C7;border-left:6px solid #4A9FE8;padding:0;}
 				.js .notice.wdkit-bf-banner:not(.wdkit-bf-ready){display:none;}
+				.notice.wdkit-bf-banner.wdkit-bf-ready{display:block!important;}
 				.notice.wdkit-bf-banner .wdkit-bf-inner{display:flex;align-items:center;column-gap:32px;row-gap:16px;padding:20px 48px 20px 32px;}
 				.notice.wdkit-bf-banner .wdkit-bf-img{flex-shrink:0;width:134px;height:134px;max-width:134px;border-radius:6px;}
 				.notice.wdkit-bf-banner .wdkit-bf-content{display:block;color:#1D2327;}
@@ -188,23 +187,20 @@ if ( ! class_exists( 'Wdkit_Blackfriday_Banner' ) ) {
 				.notice.wdkit-bf-banner .wdkit-bf-list li{margin:0;font-size:13px;line-height:1.5;color:#1D2327;}
 				.notice.wdkit-bf-banner .wdkit-bf-list li:before{content:"\2022";margin-right:6px;}
 				.notice.wdkit-bf-banner .wdkit-bf-btn{display:flex;flex-wrap:wrap;gap:10px;}
-				.notice.wdkit-bf-banner a.button.wdkit-deal-btn,.notice.wdkit-bf-banner a.button.wdkit-compare-btn{display:inline-block;text-decoration:none;min-height:0;line-height:16px;padding:8px 26px;font-size:13px;font-weight:500;border:1px solid #DF241B;border-radius:4px;box-shadow:none;}
-				.notice.wdkit-bf-banner a.button.wdkit-deal-btn{color:#fff;background:#DF241B;}
-				.notice.wdkit-bf-banner a.button.wdkit-deal-btn:hover,.notice.wdkit-bf-banner a.button.wdkit-deal-btn:focus{background:#B91D15;border-color:#B91D15;color:#fff;}
-				.notice.wdkit-bf-banner a.button.wdkit-compare-btn{color:#DF241B;background:#fff;}
-				.notice.wdkit-bf-banner a.button.wdkit-compare-btn:hover,.notice.wdkit-bf-banner a.button.wdkit-compare-btn:focus{background:#FDECEB;color:#B91D15;border-color:#B91D15;}
+				.notice.wdkit-bf-banner a.button.wdkit-deal-btn{display:inline-block;text-decoration:none;min-height:0;line-height:16px;padding:8px 26px;font-size:13px;font-weight:500;color:#1D2327;background:#4FB4F3;border:1px solid #4FB4F3;border-radius:4px;box-shadow:none;}
+				.notice.wdkit-bf-banner a.button.wdkit-deal-btn:hover,.notice.wdkit-bf-banner a.button.wdkit-deal-btn:focus{background:#2E9DE6;border-color:#2E9DE6;color:#1D2327;}
 				@media (max-width:782px){.notice.wdkit-bf-banner .wdkit-bf-inner{flex-wrap:wrap;padding:16px 40px 16px 16px;}}
 			</style>';
 
 			echo '<div class="notice wdkit-notice-show wdkit-bf-banner is-dismissible">
 				<div class="wdkit-bf-inner">
-					<img class="wdkit-bf-img" width="134" height="134" src="' . esc_url( WDKIT_URL . 'assets/images/bf-banner.png' ) . '" alt="' . esc_attr__( 'Black Friday Sale', 'wdesignkit' ) . '" />
+					<img class="wdkit-bf-img" width="134" height="134" src="' . esc_url( WDKIT_URL . 'assets/images/cm-banner.png' ) . '" alt="' . esc_attr__( 'Cyber Monday Sale', 'wdesignkit' ) . '" />
 					<div class="wdkit-bf-content">
 						<div class="wdkit-bf-title">' . esc_html( $notice_text ) . '</div>
 						<div class="wdkit-bf-desc">' . esc_html( $desc_text ) . '</div>
 						<ul class="wdkit-bf-list">' . $bullet_html . '</ul>
 						<div class="wdkit-bf-btn">
-							<a href="' . esc_url( $btn_link ) . '" class="button wdkit-deal-btn" target="_blank" rel="noopener noreferrer">' . esc_html( $btn_text ) . '</a>' . $compare_html . '
+							<a href="' . esc_url( $btn_link ) . '" class="button wdkit-deal-btn" target="_blank" rel="noopener noreferrer">' . esc_html( $btn_text ) . '</a>
 						</div>
 					</div>
 				</div>
@@ -241,7 +237,7 @@ if ( ! class_exists( 'Wdkit_Blackfriday_Banner' ) ) {
 							security: "<?php echo esc_attr( $nonce ); ?>",
 						},
 						success: function(response) {
-							jQuery('.wdkit-bf-banner').hide();
+							jQuery('.wdkit-bf-banner').remove();
 						}
 					});
 				});
