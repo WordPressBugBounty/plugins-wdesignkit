@@ -303,7 +303,15 @@ if ( ! class_exists( 'Wdkit_Enqueue' ) ) {
 		 * @since   1.0.0
 		 */
 		public function wdkit_enqueue_styles() {
-			wp_enqueue_style( 'wdkit-editor-css', WDKIT_URL . 'build/index.css', array(), WDKIT_VERSION );
+			/**
+			 * Version the stylesheet with the build hash (same as the app script) so a rebuilt
+			 * bundle shipped under the same plugin version is not served from browser cache.
+			 */
+			$asset_file = WDKIT_PATH . 'build/index.min.asset.php';
+			$asset      = file_exists( $asset_file ) ? require $asset_file : array();
+			$style_ver  = ! empty( $asset['version'] ) ? $asset['version'] : WDKIT_VERSION;
+
+			wp_enqueue_style( 'wdkit-editor-css', WDKIT_URL . 'build/index.css', array(), $style_ver );
 
 			/**
 			 * The build emits a right-to-left stylesheet (build/index-rtl.css) because the
@@ -366,7 +374,8 @@ if ( ! class_exists( 'Wdkit_Enqueue' ) ) {
 					'wdkit_site_api_url'            => WDKIT_SERVER_API_URL,
 					'wdkit_wp_version'              => get_bloginfo( 'version' ),
 					'home_url'                      => esc_url( home_url( '/' ) ),
-					'kit_nonce'                     => wp_create_nonce( 'wdkit_nonce' ),
+					// Only admins can use any wdkit_nonce handler (all check manage_options), so others get none.
+					'kit_nonce'                     => current_user_can( 'manage_options' ) ? wp_create_nonce( 'wdkit_nonce' ) : '',
 
 					/* Kit Import engine switch. 'yes' => the wizard drives the PHP runner in four
 					 * stage calls; anything else => it falls back to its original ~25-call
@@ -518,7 +527,9 @@ if ( ! class_exists( 'Wdkit_Enqueue' ) ) {
 					// are installed by loading its /create/widget/:w_unique
 					// route inside a hidden iframe.
 					'dashboard_url' => admin_url( 'admin.php?page=wdesign-kit' ),
-					'kit_nonce' => wp_create_nonce( 'wdkit_nonce' ),
+					// A copy-paste-only nonce (wdkit_cp_nonce): editors need it for the widget check and
+					// media import, but must not receive the admin wdkit_nonce.
+					'kit_nonce' => wp_create_nonce( 'wdkit_cp_nonce' ),
 				)
 			);
 		}

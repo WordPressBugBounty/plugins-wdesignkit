@@ -34,6 +34,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// Exception messages here are plain text stored in the import job state and returned as JSON
+// to the admin UI; they are never echoed as HTML, so HTML-escaping them would corrupt the text.
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
+
 if ( ! class_exists( 'Wdkit_Import_Dependencies' ) ) {
 
 	/**
@@ -260,7 +264,7 @@ if ( ! class_exists( 'Wdkit_Import_Dependencies' ) ) {
 				if ( '' === $slug || ! wp_get_theme( $slug )->exists() ) {
 					return false;
 				}
-				if ( ! current_user_can( 'switch_themes' ) ) {
+				if ( ! current_user_can( 'switch_themes' ) || ! wp_get_theme( $slug )->is_allowed() ) {
 					return 'not_activated';
 				}
 

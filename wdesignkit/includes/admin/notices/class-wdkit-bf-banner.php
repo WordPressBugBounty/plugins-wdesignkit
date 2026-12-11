@@ -198,7 +198,7 @@ if ( ! class_exists( 'Wdkit_Blackfriday_Banner' ) ) {
 					<div class="wdkit-bf-content">
 						<div class="wdkit-bf-title">' . esc_html( $notice_text ) . '</div>
 						<div class="wdkit-bf-desc">' . esc_html( $desc_text ) . '</div>
-						<ul class="wdkit-bf-list">' . $bullet_html . '</ul>
+						<ul class="wdkit-bf-list">' . wp_kses( $bullet_html, array( 'li' => array() ) ) . '</ul>
 						<div class="wdkit-bf-btn">
 							<a href="' . esc_url( $btn_link ) . '" class="button wdkit-deal-btn" target="_blank" rel="noopener noreferrer">' . esc_html( $btn_text ) . '</a>
 						</div>

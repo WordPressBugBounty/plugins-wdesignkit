@@ -9,6 +9,12 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
+// Abilities need the WordPress Abilities API (WordPress 6.9+); the loader only includes this
+// file when it exists, the guard keeps the file safe on its own.
+if (!function_exists('wp_register_ability')) {
+    return;
+}
+
 wp_register_ability('wdesignkit/create-widget', [
     'label'       => __('Create WDesignKit Widget', 'wdesignkit'),
     'description' => __(
@@ -71,7 +77,7 @@ wp_register_ability('wdesignkit/create-widget', [
             ],
             'cdn_js' => [
                 'type'        => 'array',
-                'description' => 'CDN JavaScript URLs required by the widget (e.g. a GSAP or Swiper CDN link). Stored in Editor_Link so the builder loads them before running the widget JS. Example: ["https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"]. Leave empty when no third-party JS is needed.',
+                'description' => 'CDN JavaScript URLs required by the widget (e.g. a GSAP or Swiper CDN link). Stored in Editor_Link so the builder loads them before running the widget JS. Example: ["https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"]. Leave empty when no third-party JS is needed.', // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- schema description text, nothing is loaded.
                 'items'       => ['type' => 'string'],
                 'maxItems'    => 10,
             ],
@@ -173,7 +179,7 @@ wp_register_ability('wdesignkit/create-widget', [
                 '  btn.addEventListener(\'click\', function() { ... });',
                 '- cdn_js: array of CDN URLs for third-party JS libraries the widget depends on.',
                 '  These are added to Editor_Link so the builder loads them before widget JS.',
-                '  Example: ["https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"]',
+                '  Example: ["https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"]', // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- guidance text, nothing is loaded.
                 '- cdn_css: same for CSS libraries (e.g. Swiper CSS CDN).',
                 '',
                 '### section_data — auto-generated from php_code; provide only to override',
@@ -663,7 +669,7 @@ function wdesignkit_mcp_create_widget(array $input): array {
         // — the is_dir() check above returned early if anything was already here,
         // so every file in this folder was written by this call.
         array_map('unlink', (array) glob($widget_dir . '/*'));
-        @rmdir($widget_dir);
+        @rmdir($widget_dir); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- local uploads dir; WP_Filesystem would trigger FTP credential prompts.
 
         return [
             'success' => false,
@@ -772,33 +778,38 @@ function wdesignkit_mcp_elementor_php(
     $safe_name = str_replace(["\\", "'"], ["\\\\", "\\'"], $name);
     $safe_desc = str_replace(["\\", "'"], ["\\\\", "\\'"], $description);
 
-    return <<<PHP
-<?php
+    return '<?php
 /*
- * Widget Name: {$name}
+ * Widget Name: '
+        . $name
+        . '
  * Author: POSIMYTH
  * Author URI: https://posimyth.com
  *
  * @package wdesignkit
  */
 
-use Elementor\Widget_Base;
-use Elementor\Controls_Manager;
-use Elementor\Group_Control_Typography;
-use Elementor\Group_Control_Border;
-use Elementor\Group_Control_Background;
-use Elementor\Group_Control_Box_Shadow;
-use Elementor\Group_Control_Text_Shadow;
-use Elementor\Group_Control_Image_Size;
+use Elementor\\Widget_Base;
+use Elementor\\Controls_Manager;
+use Elementor\\Group_Control_Typography;
+use Elementor\\Group_Control_Border;
+use Elementor\\Group_Control_Background;
+use Elementor\\Group_Control_Box_Shadow;
+use Elementor\\Group_Control_Text_Shadow;
+use Elementor\\Group_Control_Image_Size;
 
-if ( ! defined( 'ABSPATH' ) ) {
+if ( ! defined( \'ABSPATH\' ) ) {
     exit;
 }
 
 /**
- * Class {$php_class}
+ * Class '
+        . $php_class
+        . '
  */
-class {$php_class} extends Widget_Base {
+class '
+        . $php_class
+        . ' extends Widget_Base {
 
     /**
      * Get Widget Name.
@@ -806,7 +817,9 @@ class {$php_class} extends Widget_Base {
      * @since 1.0.0
      */
     public function get_name() {
-        return 'wb-{$widget_hash}';
+        return \'wb-'
+        . $widget_hash
+        . '\';
     }
 
     /**
@@ -815,7 +828,9 @@ class {$php_class} extends Widget_Base {
      * @since 1.0.0
      */
     public function get_title() {
-        return esc_html__('{$safe_name}', 'wdesignkit');
+        return esc_html__(\''
+        . $safe_name
+        . '\', \'wdesignkit\');
     }
 
     /**
@@ -824,7 +839,7 @@ class {$php_class} extends Widget_Base {
      * @since 1.0.0
      */
     public function get_icon() {
-        return 'eicon-code tpae-wdkit-logo';
+        return \'eicon-code tpae-wdkit-logo\';
     }
 
     /**
@@ -833,11 +848,11 @@ class {$php_class} extends Widget_Base {
      * @since 1.0.0
      */
     public function get_categories() {
-        \$categories = get_option( 'wkit_builder' );
-        if ( ! empty( \$categories ) && is_array( \$categories ) ) {
-            return \$categories;
+        $categories = get_option( \'wkit_builder\' );
+        if ( ! empty( $categories ) && is_array( $categories ) ) {
+            return $categories;
         }
-        return array( 'WDesignKit' );
+        return array( \'WDesignKit\' );
     }
 
     /**
@@ -846,47 +861,67 @@ class {$php_class} extends Widget_Base {
      * @since 1.0.0
      */
     public function get_keywords() {
-        return [ 'WDesignKit' ];
+        return [ \'WDesignKit\' ];
     }
 
     /**
      * Get Widget Scripts.
      *
-     * Enqueues the widget's JS file and returns the handle.
+     * Enqueues the widget\'s JS file and returns the handle.
      *
      * @since 1.0.0
      */
     public function get_script_depends() {
-        \$upload_dir = wp_upload_dir();
-        \$baseurl = set_url_scheme( \$upload_dir['baseurl'], is_ssl() ? 'https' : 'http' );
+        $upload_dir = wp_upload_dir();
+        $baseurl = set_url_scheme( $upload_dir[\'baseurl\'], is_ssl() ? \'https\' : \'http\' );
         wp_enqueue_script(
-            '{$script_handle}',
-            \$baseurl . '/wdesignkit/elementor/{$folder_name}/{$file_name}.js',
-            [ 'jquery' ],
-            '{$version}',
+            \''
+        . $script_handle
+        . '\',
+            $baseurl . \'/wdesignkit/elementor/'
+        . $folder_name
+        . '/'
+        . $file_name
+        . '.js\',
+            [ \'jquery\' ],
+            \''
+        . $version
+        . '\',
             true
         );
-        return [ '{$script_handle}' ];
+        return [ \''
+        . $script_handle
+        . '\' ];
     }
 
     /**
      * Get Widget Styles.
      *
-     * Enqueues the widget's CSS file and returns the handle.
+     * Enqueues the widget\'s CSS file and returns the handle.
      *
      * @since 1.0.0
      */
     public function get_style_depends() {
-        \$upload_dir = wp_upload_dir();
-        \$baseurl = set_url_scheme( \$upload_dir['baseurl'], is_ssl() ? 'https' : 'http' );
+        $upload_dir = wp_upload_dir();
+        $baseurl = set_url_scheme( $upload_dir[\'baseurl\'], is_ssl() ? \'https\' : \'http\' );
         wp_enqueue_style(
-            '{$style_handle}',
-            \$baseurl . '/wdesignkit/elementor/{$folder_name}/{$file_name}.css',
+            \''
+        . $style_handle
+        . '\',
+            $baseurl . \'/wdesignkit/elementor/'
+        . $folder_name
+        . '/'
+        . $file_name
+        . '.css\',
             false,
-            '{$version}',
-            'all'
+            \''
+        . $version
+        . '\',
+            \'all\'
         );
-        return [ '{$style_handle}' ];
+        return [ \''
+        . $style_handle
+        . '\' ];
     }
 
     /**
@@ -899,103 +934,117 @@ class {$php_class} extends Widget_Base {
         // ── Content tab ──────────────────────────────────────────────────────
         // Section name "Content" matches the JSON section_data layout section
         // so both the Elementor panel and WDesignKit builder show the same structure.
-        \$this->start_controls_section(
-            'content_section',
+        $this->start_controls_section(
+            \'content_section\',
             array(
-                'label' => esc_html__( 'Content', 'wdesignkit' ),
-                'tab'   => Controls_Manager::TAB_CONTENT,
+                \'label\' => esc_html__( \'Content\', \'wdesignkit\' ),
+                \'tab\'   => Controls_Manager::TAB_CONTENT,
             )
         );
 
-        \$this->add_control(
-            'title',
+        $this->add_control(
+            \'title\',
             array(
-                'label'   => esc_html__( 'Title', 'wdesignkit' ),
-                'type'    => Controls_Manager::TEXT,
-                'default' => esc_html__( '{$safe_name}', 'wdesignkit' ),
-                'ai'      => array( 'active' => false ),
+                \'label\'   => esc_html__( \'Title\', \'wdesignkit\' ),
+                \'type\'    => Controls_Manager::TEXT,
+                \'default\' => esc_html__( \''
+        . $safe_name
+        . '\', \'wdesignkit\' ),
+                \'ai\'      => array( \'active\' => false ),
             )
         );
 
-        \$this->add_control(
-            'description',
+        $this->add_control(
+            \'description\',
             array(
-                'label'   => esc_html__( 'Description', 'wdesignkit' ),
-                'type'    => Controls_Manager::TEXTAREA,
-                'default' => esc_html__( '{$safe_desc}', 'wdesignkit' ),
-                'ai'      => array( 'active' => false ),
+                \'label\'   => esc_html__( \'Description\', \'wdesignkit\' ),
+                \'type\'    => Controls_Manager::TEXTAREA,
+                \'default\' => esc_html__( \''
+        . $safe_desc
+        . '\', \'wdesignkit\' ),
+                \'ai\'      => array( \'active\' => false ),
             )
         );
 
-        \$this->end_controls_section();
+        $this->end_controls_section();
 
         // ── Style tab ─────────────────────────────────────────────────────────
         // Section name "Widget Style" matches the JSON section_data style section.
         // Controls mirror the JSON style controls (dimension, typography, color)
-        // using Elementor's {{WRAPPER}} selector to scope to this widget instance.
-        \$this->start_controls_section(
-            'style_section',
+        // using Elementor\'s {{WRAPPER}} selector to scope to this widget instance.
+        $this->start_controls_section(
+            \'style_section\',
             array(
-                'label' => esc_html__( 'Widget Style', 'wdesignkit' ),
-                'tab'   => Controls_Manager::TAB_STYLE,
+                \'label\' => esc_html__( \'Widget Style\', \'wdesignkit\' ),
+                \'tab\'   => Controls_Manager::TAB_STYLE,
             )
         );
 
-        \$this->add_control(
-            'widget_padding',
+        $this->add_control(
+            \'widget_padding\',
             array(
-                'label'      => esc_html__( 'Widget Padding', 'wdesignkit' ),
-                'type'       => Controls_Manager::DIMENSIONS,
-                'size_units' => array( 'px', 'em', 'rem', '%' ),
-                'selectors'  => array(
-                    '{{WRAPPER}} .{$widget_class}' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+                \'label\'      => esc_html__( \'Widget Padding\', \'wdesignkit\' ),
+                \'type\'       => Controls_Manager::DIMENSIONS,
+                \'size_units\' => array( \'px\', \'em\', \'rem\', \'%\' ),
+                \'selectors\'  => array(
+                    \'{{WRAPPER}} .'
+        . $widget_class
+        . '\' => \'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};\',
                 ),
             )
         );
 
-        \$this->add_group_control(
+        $this->add_group_control(
             Group_Control_Typography::get_type(),
             array(
-                'name'     => 'title_typography',
-                'label'    => esc_html__( 'Title Typography', 'wdesignkit' ),
-                'selector' => '{{WRAPPER}} .{$widget_class}__title',
+                \'name\'     => \'title_typography\',
+                \'label\'    => esc_html__( \'Title Typography\', \'wdesignkit\' ),
+                \'selector\' => \'{{WRAPPER}} .'
+        . $widget_class
+        . '__title\',
             )
         );
 
-        \$this->add_control(
-            'title_color',
+        $this->add_control(
+            \'title_color\',
             array(
-                'label'     => esc_html__( 'Title Color', 'wdesignkit' ),
-                'type'      => Controls_Manager::COLOR,
-                'default'   => '#374151',
-                'selectors' => array(
-                    '{{WRAPPER}} .{$widget_class}__title' => 'color: {{VALUE}};',
+                \'label\'     => esc_html__( \'Title Color\', \'wdesignkit\' ),
+                \'type\'      => Controls_Manager::COLOR,
+                \'default\'   => \'#374151\',
+                \'selectors\' => array(
+                    \'{{WRAPPER}} .'
+        . $widget_class
+        . '__title\' => \'color: {{VALUE}};\',
                 ),
             )
         );
 
-        \$this->add_group_control(
+        $this->add_group_control(
             Group_Control_Typography::get_type(),
             array(
-                'name'     => 'description_typography',
-                'label'    => esc_html__( 'Description Typography', 'wdesignkit' ),
-                'selector' => '{{WRAPPER}} .{$widget_class}__desc',
+                \'name\'     => \'description_typography\',
+                \'label\'    => esc_html__( \'Description Typography\', \'wdesignkit\' ),
+                \'selector\' => \'{{WRAPPER}} .'
+        . $widget_class
+        . '__desc\',
             )
         );
 
-        \$this->add_control(
-            'description_color',
+        $this->add_control(
+            \'description_color\',
             array(
-                'label'     => esc_html__( 'Description Color', 'wdesignkit' ),
-                'type'      => Controls_Manager::COLOR,
-                'default'   => '#6b7280',
-                'selectors' => array(
-                    '{{WRAPPER}} .{$widget_class}__desc' => 'color: {{VALUE}};',
+                \'label\'     => esc_html__( \'Description Color\', \'wdesignkit\' ),
+                \'type\'      => Controls_Manager::COLOR,
+                \'default\'   => \'#6b7280\',
+                \'selectors\' => array(
+                    \'{{WRAPPER}} .'
+        . $widget_class
+        . '__desc\' => \'color: {{VALUE}};\',
                 ),
             )
         );
 
-        \$this->end_controls_section();
+        $this->end_controls_section();
     }
 
     /**
@@ -1004,20 +1053,29 @@ class {$php_class} extends Widget_Base {
      * @since 1.0.0
      */
     protected function render() {
-        \$settings    = \$this->get_settings_for_display();
-        \$title       = ! empty( \$settings['title'] )       ? \$settings['title']       : '';
-        \$description = ! empty( \$settings['description'] ) ? \$settings['description'] : '';
+        $settings    = $this->get_settings_for_display();
+        $title       = ! empty( $settings[\'title\'] )       ? $settings[\'title\']       : \'\';
+        $description = ! empty( $settings[\'description\'] ) ? $settings[\'description\'] : \'\';
 
-        \$output  = '';
-        \$output .= '<div class="{$widget_class} wkit-wb-{$file_name}" data-wdkitunique="{$widget_hash}">';
-        \$output .= '<h3 class="{$widget_class}__title">' . esc_html( \$title ) . '</h3>';
-        \$output .= '<p class="{$widget_class}__desc">' . esc_html( \$description ) . '</p>';
-        \$output .= '</div>';
+        $output  = \'\';
+        $output .= \'<div class="'
+        . $widget_class
+        . ' wkit-wb-'
+        . $file_name
+        . '" data-wdkitunique="'
+        . $widget_hash
+        . '">\';
+        $output .= \'<h3 class="'
+        . $widget_class
+        . '__title">\' . esc_html( $title ) . \'</h3>\';
+        $output .= \'<p class="'
+        . $widget_class
+        . '__desc">\' . esc_html( $description ) . \'</p>\';
+        $output .= \'</div>\';
 
-        echo \$output;
+        echo $output;
     }
-}
-PHP;
+}';
 }
 
 /**
@@ -1155,15 +1213,13 @@ function wdesignkit_mcp_gutenberg_php(
     // present is a runtime fact of the destination site, so gate it on the constant.
     // Mirrors the widget builder's own output in src/widget-builder/file-creation/gutenberg_file.js.
     $deps_block = 'gutenberg' === $builder
-        ? <<<PHP
+        ? '
+        $wdkit_block_deps = [ \'wp-blocks\', \'wp-element\', \'wp-editor\', \'wp-components\', \'wp-i18n\' ];
 
-        \$wdkit_block_deps = [ 'wp-blocks', 'wp-element', 'wp-editor', 'wp-components', 'wp-i18n' ];
-
-        if ( defined( 'WDKIT_VERSION' ) ) {
-            \$wdkit_block_deps[] = 'wkit-editor-block-pmgc';
+        if ( defined( \'WDKIT_VERSION\' ) ) {
+            $wdkit_block_deps[] = \'wkit-editor-block-pmgc\';
         }
-
-PHP
+'
         : '';
 
     $deps_arg = 'gutenberg' === $builder
@@ -1172,64 +1228,108 @@ PHP
 
     // The TPGB editor JS stores the per-instance id it styles through Pmgc_CssGenerator.
     $attributes_block = 'gutenberg' === $builder
-        ? <<<PHP
-
-            'attributes'    => [
-                'block_id' => [
-                    'type'    => 'string',
-                    'default' => '',
+        ? '
+            \'attributes\'    => [
+                \'block_id\' => [
+                    \'type\'    => \'string\',
+                    \'default\' => \'\',
                 ],
-            ],
-PHP
+            ],'
         : '';
 
-    return <<<PHP
-<?php
+    return '<?php
 /*
- * Widget Name: {$name}
+ * Widget Name: '
+        . $name
+        . '
  * Author: POSIMYTH
  * Author URI: https://posimyth.com
  *
  * @package wdesignkit
  */
 
-if ( ! defined( 'ABSPATH' ) ) {
+if ( ! defined( \'ABSPATH\' ) ) {
     exit;
 }
 
 /**
- * {$name} - {$block_title}
- * {$description}
+ * '
+        . $name
+        . ' - '
+        . $block_title
+        . '
+ * '
+        . $description
+        . '
  */
-if ( ! function_exists( 'wdkit_{$func_name}_register_block' ) ) {
-    function wdkit_{$func_name}_register_block() {
-        \$upload_dir = wp_upload_dir();
-        \$baseurl    = set_url_scheme( \$upload_dir['baseurl'], is_ssl() ? 'https' : 'http' );
-{$deps_block}
+if ( ! function_exists( \'wdkit_'
+        . $func_name
+        . '_register_block\' ) ) {
+    function wdkit_'
+        . $func_name
+        . '_register_block() {
+        $upload_dir = wp_upload_dir();
+        $baseurl    = set_url_scheme( $upload_dir[\'baseurl\'], is_ssl() ? \'https\' : \'http\' );
+'
+        . $deps_block
+        . '
         wp_register_script(
-            'wdkit-{$slug}-editor',
-            \$baseurl . '/wdesignkit/{$builder}/{$folder_name}/{$file_name}.js',
-            {$deps_arg},
-            '{$version}',
+            \'wdkit-'
+        . $slug
+        . '-editor\',
+            $baseurl . \'/wdesignkit/'
+        . $builder
+        . '/'
+        . $folder_name
+        . '/'
+        . $file_name
+        . '.js\',
+            '
+        . $deps_arg
+        . ',
+            \''
+        . $version
+        . '\',
             true
         );
 
         wp_register_style(
-            'wdkit-{$slug}-style',
-            \$baseurl . '/wdesignkit/{$builder}/{$folder_name}/{$file_name}.css',
+            \'wdkit-'
+        . $slug
+        . '-style\',
+            $baseurl . \'/wdesignkit/'
+        . $builder
+        . '/'
+        . $folder_name
+        . '/'
+        . $file_name
+        . '.css\',
             [],
-            '{$version}'
+            \''
+        . $version
+        . '\'
         );
 
-        register_block_type( 'wdkit/{$slug}', [
-            'editor_script' => 'wdkit-{$slug}-editor',
-            'editor_style'  => 'wdkit-{$slug}-style',
-            'style'         => 'wdkit-{$slug}-style',{$attributes_block}
+        register_block_type( \'wdkit/'
+        . $slug
+        . '\', [
+            \'editor_script\' => \'wdkit-'
+        . $slug
+        . '-editor\',
+            \'editor_style\'  => \'wdkit-'
+        . $slug
+        . '-style\',
+            \'style\'         => \'wdkit-'
+        . $slug
+        . '-style\','
+        . $attributes_block
+        . '
         ] );
     }
 }
-add_action( 'init', 'wdkit_{$func_name}_register_block' );
-PHP;
+add_action( \'init\', \'wdkit_'
+        . $func_name
+        . '_register_block\' );';
 }
 
 /**
@@ -1255,109 +1355,147 @@ function wdesignkit_mcp_bricks_php(
     $safe_name = str_replace(["\\", "'"], ["\\\\", "\\'"], $name);
     $safe_desc = str_replace(["\\", "'"], ["\\\\", "\\'"], $description);
 
-    return <<<PHP
-<?php
+    return '<?php
 /*
- * Widget Name: {$name}
+ * Widget Name: '
+        . $name
+        . '
  * Author: POSIMYTH
  * Author URI: https://posimyth.com
  *
  * @package wdesignkit
  */
 
-if ( ! defined( 'ABSPATH' ) ) {
+if ( ! defined( \'ABSPATH\' ) ) {
     exit;
 }
 
-class {$class_name}_Bricks extends \\Bricks\\Element {
-    public \$category = '{$category}';
-    public \$name     = 'wdkit-{$slug}';
-    public \$icon     = 'ti-widget';
+class '
+        . $class_name
+        . '_Bricks extends \\Bricks\\Element {
+    public $category = \''
+        . $category
+        . '\';
+    public $name     = \'wdkit-'
+        . $slug
+        . '\';
+    public $icon     = \'ti-widget\';
 
     public function get_label() {
-        return esc_html__( '{$safe_name}', 'wdesignkit' );
+        return esc_html__( \''
+        . $safe_name
+        . '\', \'wdesignkit\' );
     }
 
     public function enqueue_scripts() {
-        \$upload_dir = wp_upload_dir();
-        \$baseurl    = set_url_scheme( \$upload_dir['baseurl'], is_ssl() ? 'https' : 'http' );
+        $upload_dir = wp_upload_dir();
+        $baseurl    = set_url_scheme( $upload_dir[\'baseurl\'], is_ssl() ? \'https\' : \'http\' );
         wp_enqueue_style(
-            'wdkit-{$slug}-style',
-            \$baseurl . '/wdesignkit/bricks/{$folder_name}/{$file_name}.css',
+            \'wdkit-'
+        . $slug
+        . '-style\',
+            $baseurl . \'/wdesignkit/bricks/'
+        . $folder_name
+        . '/'
+        . $file_name
+        . '.css\',
             [],
-            '{$version}'
+            \''
+        . $version
+        . '\'
         );
     }
 
     public function set_controls() {
         // ── Content controls ──────────────────────────────────────────────────
         // "Content" matches the JSON section_data layout section name.
-        \$this->controls['title'] = [
-            'tab'     => 'content',
-            'label'   => esc_html__( 'Title', 'wdesignkit' ),
-            'type'    => 'text',
-            'default' => '{$safe_name}',
+        $this->controls[\'title\'] = [
+            \'tab\'     => \'content\',
+            \'label\'   => esc_html__( \'Title\', \'wdesignkit\' ),
+            \'type\'    => \'text\',
+            \'default\' => \''
+        . $safe_name
+        . '\',
         ];
 
-        \$this->controls['description'] = [
-            'tab'     => 'content',
-            'label'   => esc_html__( 'Description', 'wdesignkit' ),
-            'type'    => 'textarea',
-            'default' => '{$safe_desc}',
+        $this->controls[\'description\'] = [
+            \'tab\'     => \'content\',
+            \'label\'   => esc_html__( \'Description\', \'wdesignkit\' ),
+            \'type\'    => \'textarea\',
+            \'default\' => \''
+        . $safe_desc
+        . '\',
         ];
 
         // ── Style controls ────────────────────────────────────────────────────
         // "Widget Style" matches the JSON section_data style section name.
         // Selectors target the classes output by render() — must stay in sync.
-        \$this->controls['widget_padding'] = [
-            'tab'     => 'style',
-            'label'   => esc_html__( 'Widget Padding', 'wdesignkit' ),
-            'type'    => 'spacing',
-            'css'     => [ [ 'selector' => '', 'property' => 'padding' ] ],
+        $this->controls[\'widget_padding\'] = [
+            \'tab\'     => \'style\',
+            \'label\'   => esc_html__( \'Widget Padding\', \'wdesignkit\' ),
+            \'type\'    => \'spacing\',
+            \'css\'     => [ [ \'selector\' => \'\', \'property\' => \'padding\' ] ],
         ];
 
-        \$this->controls['title_typography'] = [
-            'tab'   => 'style',
-            'label' => esc_html__( 'Title Typography', 'wdesignkit' ),
-            'type'  => 'typography',
-            'css'   => [ [ 'selector' => '.{$widget_class}__title' ] ],
+        $this->controls[\'title_typography\'] = [
+            \'tab\'   => \'style\',
+            \'label\' => esc_html__( \'Title Typography\', \'wdesignkit\' ),
+            \'type\'  => \'typography\',
+            \'css\'   => [ [ \'selector\' => \'.'
+        . $widget_class
+        . '__title\' ] ],
         ];
 
-        \$this->controls['title_color'] = [
-            'tab'     => 'style',
-            'label'   => esc_html__( 'Title Color', 'wdesignkit' ),
-            'type'    => 'color',
-            'default' => [ 'hex' => '#374151' ],
-            'css'     => [ [ 'selector' => '.{$widget_class}__title', 'property' => 'color' ] ],
+        $this->controls[\'title_color\'] = [
+            \'tab\'     => \'style\',
+            \'label\'   => esc_html__( \'Title Color\', \'wdesignkit\' ),
+            \'type\'    => \'color\',
+            \'default\' => [ \'hex\' => \'#374151\' ],
+            \'css\'     => [ [ \'selector\' => \'.'
+        . $widget_class
+        . '__title\', \'property\' => \'color\' ] ],
         ];
 
-        \$this->controls['description_typography'] = [
-            'tab'   => 'style',
-            'label' => esc_html__( 'Description Typography', 'wdesignkit' ),
-            'type'  => 'typography',
-            'css'   => [ [ 'selector' => '.{$widget_class}__desc' ] ],
+        $this->controls[\'description_typography\'] = [
+            \'tab\'   => \'style\',
+            \'label\' => esc_html__( \'Description Typography\', \'wdesignkit\' ),
+            \'type\'  => \'typography\',
+            \'css\'   => [ [ \'selector\' => \'.'
+        . $widget_class
+        . '__desc\' ] ],
         ];
 
-        \$this->controls['description_color'] = [
-            'tab'     => 'style',
-            'label'   => esc_html__( 'Description Color', 'wdesignkit' ),
-            'type'    => 'color',
-            'default' => [ 'hex' => '#6b7280' ],
-            'css'     => [ [ 'selector' => '.{$widget_class}__desc', 'property' => 'color' ] ],
+        $this->controls[\'description_color\'] = [
+            \'tab\'     => \'style\',
+            \'label\'   => esc_html__( \'Description Color\', \'wdesignkit\' ),
+            \'type\'    => \'color\',
+            \'default\' => [ \'hex\' => \'#6b7280\' ],
+            \'css\'     => [ [ \'selector\' => \'.'
+        . $widget_class
+        . '__desc\', \'property\' => \'color\' ] ],
         ];
     }
 
     public function render() {
-        \$title = ! empty( \$this->settings['title'] )       ? \$this->settings['title']       : '';
-        \$desc  = ! empty( \$this->settings['description'] ) ? \$this->settings['description'] : '';
+        $title = ! empty( $this->settings[\'title\'] )       ? $this->settings[\'title\']       : \'\';
+        $desc  = ! empty( $this->settings[\'description\'] ) ? $this->settings[\'description\'] : \'\';
 
-        echo '<div class="{$widget_class} wkit-wb-{$file_name}" data-wdkitunique="{$widget_hash}">';
-        echo '<h3 class="{$widget_class}__title">' . esc_html( \$title ) . '</h3>';
-        echo '<p class="{$widget_class}__desc">' . esc_html( \$desc ) . '</p>';
-        echo '</div>';
+        echo \'<div class="'
+        . $widget_class
+        . ' wkit-wb-'
+        . $file_name
+        . '" data-wdkitunique="'
+        . $widget_hash
+        . '">\';
+        echo \'<h3 class="'
+        . $widget_class
+        . '__title">\' . esc_html( $title ) . \'</h3>\';
+        echo \'<p class="'
+        . $widget_class
+        . '__desc">\' . esc_html( $desc ) . \'</p>\';
+        echo \'</div>\';
     }
-}
-PHP;
+}';
 }
 
 /**
@@ -1396,9 +1534,10 @@ function wdesignkit_mcp_generate_js(
         // installed. Mirrors src/widget-builder/file-creation/gutenberg_file.js.
         $pmgc_id = $widget_hash !== '' ? 'wb-' . $widget_hash : 'wb-' . $slug;
 
-        return <<<JS
-/**
- * {$name} - Nexter Blocks (TPGB) Block
+        return '/**
+ * '
+        . $name
+        . ' - Nexter Blocks (TPGB) Block
  */
 (function(blocks, element, blockEditor, components, i18n) {
     var el = element.createElement;
@@ -1409,22 +1548,34 @@ function wdesignkit_mcp_generate_js(
     var TextareaControl = components.TextareaControl;
     var PanelBody = components.PanelBody;
 
-    // Registered on window.wp by wkit_g_pmgc.js (script handle 'wkit-editor-block-pmgc'),
+    // Registered on window.wp by wkit_g_pmgc.js (script handle \'wkit-editor-block-pmgc\'),
     // which the WDesignKit gutenberg loader enqueues in the block editor.
     var PmgcComponents = window.wp.Pmgc_Components || {};
     var Pmgc_PanelTabs = PmgcComponents.Pmgc_PanelTabs;
     var Pmgc_Tab = PmgcComponents.Pmgc_Tab;
     var Pmgc_CssGenerator = PmgcComponents.Pmgc_CssGenerator;
 
-    blocks.registerBlockType('wdkit/{$slug}', {
-        title: __('{$safe_name}', 'wdesignkit'),
-        description: __('{$safe_desc}', 'wdesignkit'),
-        icon: el('i', { className: 'wdkit-icon tpae-wdkit-logo' }),
-        category: '{$safe_cat}',
+    blocks.registerBlockType(\'wdkit/'
+        . $slug
+        . '\', {
+        title: __(\''
+        . $safe_name
+        . '\', \'wdesignkit\'),
+        description: __(\''
+        . $safe_desc
+        . '\', \'wdesignkit\'),
+        icon: el(\'i\', { className: \'wdkit-icon tpae-wdkit-logo\' }),
+        category: \''
+        . $safe_cat
+        . '\',
         attributes: {
-            block_id: { type: 'string', default: '' },
-            title: { type: 'string', default: '{$safe_name}' },
-            description: { type: 'string', default: '{$safe_desc}' }
+            block_id: { type: \'string\', default: \'\' },
+            title: { type: \'string\', default: \''
+        . $safe_name
+        . '\' },
+            description: { type: \'string\', default: \''
+        . $safe_desc
+        . '\' }
         },
 
         edit: function(props) {
@@ -1437,14 +1588,14 @@ function wdesignkit_mcp_generate_js(
 
             var settings = [
                 el(TextControl, {
-                    key: 'title',
-                    label: __('Title', 'wdesignkit'),
+                    key: \'title\',
+                    label: __(\'Title\', \'wdesignkit\'),
                     value: attributes.title,
                     onChange: function(val) { props.setAttributes({ title: val }); }
                 }),
                 el(TextareaControl, {
-                    key: 'description',
-                    label: __('Description', 'wdesignkit'),
+                    key: \'description\',
+                    label: __(\'Description\', \'wdesignkit\'),
                     value: attributes.description,
                     onChange: function(val) { props.setAttributes({ description: val }); }
                 })
@@ -1454,25 +1605,31 @@ function wdesignkit_mcp_generate_js(
             var inspector = (Pmgc_PanelTabs && Pmgc_Tab)
                 ? el(InspectorControls, null,
                     el(Pmgc_PanelTabs, null,
-                        el(Pmgc_Tab, { tabTitle: __('Layout', 'wdesignkit') }, settings),
-                        el(Pmgc_Tab, { tabTitle: __('Style', 'wdesignkit') })
+                        el(Pmgc_Tab, { tabTitle: __(\'Layout\', \'wdesignkit\') }, settings),
+                        el(Pmgc_Tab, { tabTitle: __(\'Style\', \'wdesignkit\') })
                     )
                 )
                 : el(InspectorControls, null,
-                    el(PanelBody, { title: __('{$safe_name} Settings', 'wdesignkit') }, settings)
+                    el(PanelBody, { title: __(\''
+        . $safe_name
+        . ' Settings\', \'wdesignkit\') }, settings)
                 );
 
             if (attributes.block_id && Pmgc_CssGenerator) {
-                var node = document.getElementsByClassName('tpgb-block-' + block_id);
-                if (null != node && 'undefined' !== typeof node) {
-                    Pmgc_CssGenerator(attributes, 'wdkit', '{$pmgc_id}', block_id, false, props.clientId);
+                var node = document.getElementsByClassName(\'tpgb-block-\' + block_id);
+                if (null != node && \'undefined\' !== typeof node) {
+                    Pmgc_CssGenerator(attributes, \'wdkit\', \''
+        . $pmgc_id
+        . '\', block_id, false, props.clientId);
                 }
             }
 
             return el(Fragment, null, inspector,
-                el('div', { className: 'wkit-wb-Widget_{$widget_hash} wdkit-block-' + block_id },
-                    el('h3', {}, attributes.title),
-                    el('p', {}, attributes.description)
+                el(\'div\', { className: \'wkit-wb-Widget_'
+        . $widget_hash
+        . ' wdkit-block-\' + block_id },
+                    el(\'h3\', {}, attributes.title),
+                    el(\'p\', {}, attributes.description)
                 )
             );
         },
@@ -1481,15 +1638,19 @@ function wdesignkit_mcp_generate_js(
             var attributes = props.attributes;
             var block_id = attributes.block_id;
             var styleCss = Pmgc_CssGenerator
-                ? Pmgc_CssGenerator(attributes, 'wdkit', '{$pmgc_id}', block_id, true)
-                : '';
+                ? Pmgc_CssGenerator(attributes, \'wdkit\', \''
+        . $pmgc_id
+        . '\', block_id, true)
+                : \'\';
 
             return el(Fragment, null,
-                el('div', { className: 'wkit-wb-Widget_{$widget_hash} wdkit-block-' + block_id },
-                    el('h3', {}, attributes.title),
-                    el('p', {}, attributes.description)
+                el(\'div\', { className: \'wkit-wb-Widget_'
+        . $widget_hash
+        . ' wdkit-block-\' + block_id },
+                    el(\'h3\', {}, attributes.title),
+                    el(\'p\', {}, attributes.description)
                 ),
-                el('style', null, styleCss)
+                el(\'style\', null, styleCss)
             );
         }
     });
@@ -1499,14 +1660,14 @@ function wdesignkit_mcp_generate_js(
     window.wp.blockEditor,
     window.wp.components,
     window.wp.i18n
-);
-JS;
+);';
     }
 
     if ($builder === 'gutenberg_core') {
-        return <<<JS
-/**
- * {$name} - Gutenberg Block
+        return '/**
+ * '
+        . $name
+        . ' - Gutenberg Block
  */
 (function(blocks, element, blockEditor, components, i18n) {
     var el = element.createElement;
@@ -1517,46 +1678,64 @@ JS;
     var TextareaControl = components.TextareaControl;
     var PanelBody = components.PanelBody;
 
-    blocks.registerBlockType('wdkit/{$slug}', {
-        title: __('{$safe_name}', 'wdesignkit'),
-        description: __('{$safe_desc}', 'wdesignkit'),
-        icon: 'block-default',
-        category: '{$safe_cat}',
+    blocks.registerBlockType(\'wdkit/'
+        . $slug
+        . '\', {
+        title: __(\''
+        . $safe_name
+        . '\', \'wdesignkit\'),
+        description: __(\''
+        . $safe_desc
+        . '\', \'wdesignkit\'),
+        icon: \'block-default\',
+        category: \''
+        . $safe_cat
+        . '\',
         attributes: {
-            title: { type: 'string', default: '{$safe_name}' },
-            description: { type: 'string', default: '{$safe_desc}' }
+            title: { type: \'string\', default: \''
+        . $safe_name
+        . '\' },
+            description: { type: \'string\', default: \''
+        . $safe_desc
+        . '\' }
         },
 
         edit: function(props) {
             var blockProps = useBlockProps();
-            return el('div', blockProps,
+            return el(\'div\', blockProps,
                 el(InspectorControls, {},
-                    el(PanelBody, { title: __('{$safe_name} Settings', 'wdesignkit') },
+                    el(PanelBody, { title: __(\''
+        . $safe_name
+        . ' Settings\', \'wdesignkit\') },
                         el(TextControl, {
-                            label: __('Title', 'wdesignkit'),
+                            label: __(\'Title\', \'wdesignkit\'),
                             value: props.attributes.title,
                             onChange: function(val) { props.setAttributes({ title: val }); }
                         }),
                         el(TextareaControl, {
-                            label: __('Description', 'wdesignkit'),
+                            label: __(\'Description\', \'wdesignkit\'),
                             value: props.attributes.description,
                             onChange: function(val) { props.setAttributes({ description: val }); }
                         })
                     )
                 ),
-                el('div', { className: 'wdkit-{$slug}-widget' },
-                    el('h3', {}, props.attributes.title),
-                    el('p', {}, props.attributes.description)
+                el(\'div\', { className: \'wdkit-'
+        . $slug
+        . '-widget\' },
+                    el(\'h3\', {}, props.attributes.title),
+                    el(\'p\', {}, props.attributes.description)
                 )
             );
         },
 
         save: function(props) {
             var blockProps = useBlockProps.save();
-            return el('div', blockProps,
-                el('div', { className: 'wdkit-{$slug}-widget' },
-                    el('h3', {}, props.attributes.title),
-                    el('p', {}, props.attributes.description)
+            return el(\'div\', blockProps,
+                el(\'div\', { className: \'wdkit-'
+        . $slug
+        . '-widget\' },
+                    el(\'h3\', {}, props.attributes.title),
+                    el(\'p\', {}, props.attributes.description)
                 )
             );
         }
@@ -1567,22 +1746,23 @@ JS;
     window.wp.blockEditor,
     window.wp.components,
     window.wp.i18n
-);
-JS;
+);';
     }
 
     if ($builder === 'bricks') {
-        return <<<JS
-/**
- * {$name} - Bricks Builder Widget JS
+        return '/**
+ * '
+        . $name
+        . ' - Bricks Builder Widget JS
  */
 (function() {
-    'use strict';
-    document.addEventListener('DOMContentLoaded', function() {
-        // Bricks frontend logic for {$name}
+    \'use strict\';
+    document.addEventListener(\'DOMContentLoaded\', function() {
+        // Bricks frontend logic for '
+        . $name
+        . '
     });
-})();
-JS;
+})();';
     }
 
     return "// Widget JS\n";

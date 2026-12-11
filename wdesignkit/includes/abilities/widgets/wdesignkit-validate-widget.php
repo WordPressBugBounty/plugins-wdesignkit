@@ -9,6 +9,12 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
+// Abilities need the WordPress Abilities API (WordPress 6.9+); the loader only includes this
+// file when it exists, the guard keeps the file safe on its own.
+if (!function_exists('wp_register_ability')) {
+    return;
+}
+
 wp_register_ability('wdesignkit/validate-widget', [
     'label'       => __('Validate WDesignKit Widget Code', 'wdesignkit'),
     'description' => __(
@@ -248,7 +254,6 @@ function wdesignkit_mcp_find_conflicting_block_files(string $block_name, string 
 }
 
 function wdesignkit_mcp_validate_widget(array $input): array {
-    wdesignkit_mcp_set_time_limit(60);
 
     $builder   = sanitize_text_field((string) ($input['builder'] ?? ''));
     $folder    = sanitize_file_name((string) ($input['folder'] ?? ''));

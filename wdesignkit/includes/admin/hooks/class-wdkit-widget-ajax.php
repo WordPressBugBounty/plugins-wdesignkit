@@ -805,7 +805,7 @@ if ( ! class_exists( 'Wdkit_Widget_Ajax' ) ) {
 
 					$uploaded_file = wp_handle_upload( $image, array( 'test_form' => false ) );
 
-					rename( $uploaded_file['file'], $widget_folder_u_r_l . '.' . $img_ext );
+					rename( $uploaded_file['file'], $widget_folder_u_r_l . '.' . $img_ext ); // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- local uploads dir; WP_Filesystem would trigger FTP credential prompts.
 
 					remove_filter( 'upload_dir', array( $this, 'custom_upload_dir' ) );
 
@@ -829,7 +829,7 @@ if ( ! class_exists( 'Wdkit_Widget_Ajax' ) ) {
 						$put_img = "$widget_folder_u_r_l.$img_ext";
 
 						if ( ! empty( $get_img ) && ! empty( $put_img ) ) {
-							rename( $get_img, $put_img );
+							rename( $get_img, $put_img ); // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- local uploads dir; WP_Filesystem would trigger FTP credential prompts.
 						}
 					}
 				}
@@ -875,7 +875,7 @@ if ( ! class_exists( 'Wdkit_Widget_Ajax' ) ) {
 				$new_path = wp_normalize_path( trailingslashit( WDKIT_BUILDER_PATH ) . $widget_type . '/' . $folder_name );
 				
 				if ( is_dir( $old_path ) && ! is_dir( $new_path ) ) {
-					rename( $old_path, $new_path );
+					rename( $old_path, $new_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- local uploads dir; WP_Filesystem would trigger FTP credential prompts.
 				}
 			}
 
@@ -1506,7 +1506,7 @@ if ( ! class_exists( 'Wdkit_Widget_Ajax' ) ) {
 				];
 			}
 			
-			update_post_meta($page_id, '_elementor_data', wp_slash(json_encode($elementor_data)));
+			update_post_meta($page_id, '_elementor_data', wp_slash(wp_json_encode($elementor_data)));
 			update_post_meta($page_id, '_elementor_edit_mode', 'builder');
 			update_post_meta($page_id, '_wp_page_template', 'elementor_canvas');
 			

@@ -54,6 +54,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// Exception messages here are plain text stored in the import job state and returned as JSON
+// to the admin UI; they are never echoed as HTML, so HTML-escaping them would corrupt the text.
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
+
 if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 
 	/**
@@ -352,6 +356,7 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 					 * leave the stage open rather than mark it complete with items missing. */
 					if ( ! empty( $result['failed'] ) || ! empty( $result['pending'] ) || $this->outstanding_failures( $stage ) > 0 ) {
 						$failed_items = ! empty( $result['failed'] ) && is_array( $result['failed'] ) ? $result['failed'] : array();
+						$this->log_stage_incomplete( $stage, $failed_items, $result );
 
 						Wdkit_Import_Session::mark_step_failed(
 							$this->session_id,
@@ -985,6 +990,31 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 		}
 
 		/**
+		 * Debug log of WHY a stage stayed open, so a stalled import can be diagnosed from the log.
+		 *
+		 * @param string $stage  Stage name.
+		 * @param array  $failed Failed items reported by the stage.
+		 * @param array  $result Full stage result.
+		 * @return void
+		 */
+		private function log_stage_incomplete( $stage, $failed, $result ) {
+			if ( ! ( defined( 'WP_DEBUG' ) && WP_DEBUG ) ) {
+				return;
+			}
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- WP_DEBUG only.
+			error_log(
+				sprintf(
+					'WDesignKit import: stage "%s" incomplete (session %s): failed=%s pending=%d outstanding=%d',
+					$stage,
+					$this->session_id,
+					wp_json_encode( array_slice( (array) $failed, 0, 20, true ) ),
+					is_array( $result['pending'] ?? null ) ? count( $result['pending'] ) : (int) ! empty( $result['pending'] ),
+					$this->outstanding_failures( $stage )
+				)
+			);
+		}
+
+		/**
 		 * Item-level failures still outstanding for a stage.
 		 *
 		 * A stage's own return value is not enough to decide whether it finished. Both drivers
@@ -1172,7 +1202,7 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 			$this->free_deadline = 0.0;
 
 			if ( function_exists( 'set_time_limit' ) ) {
-				@set_time_limit( 0 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+				@set_time_limit( 120 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- finite headroom for this one import slice only.
 			}
 
 			do_action( 'wdkit_import_runner_stage', $stage, 'start', array(), $this->session_id );
@@ -1240,6 +1270,7 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 			 * retried, but the stage itself still reports success because the run can go on.
 			 * Asked of the session, so a failure from an earlier slice is not forgotten. */
 			if ( ! empty( $result['failed'] ) || $this->outstanding_failures( $stage ) > 0 ) {
+				$this->log_stage_incomplete( $stage, (array) ( $result['failed'] ?? array() ), $result );
 				Wdkit_Import_Session::mark_step_failed(
 					$this->session_id,
 					$stage,
@@ -1261,7 +1292,9 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 					'stage'    => $stage,
 					'complete' => false,
 					'result'   => $result,
-					'error'    => array(),
+					// The wizard shows stage_error.message under the failed row. Without it a
+					// dependency that could not be installed left only a warning icon.
+					'error'    => $this->stage_incomplete_error( $stage, (array) ( $result['failed'] ?? array() ) ),
 					'session'  => Wdkit_Import_Session::get( $this->session_id ),
 				);
 			}
@@ -1514,6 +1547,47 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 		 * @param array $dependencies From kit_dependencies().
 		 * @return bool
 		 */
+		/**
+		 * A user-facing reason for a stage that ended with failed items.
+		 *
+		 * @param string $stage  Stage id.
+		 * @param array  $failed Failed items from the stage result.
+		 * @return array { code, message, retryable, skippable }
+		 */
+		private function stage_incomplete_error( $stage, $failed ) {
+			$lines = array();
+			if ( self::STAGE_DEPENDENCIES === $stage ) {
+				foreach ( $failed as $item ) {
+					if ( ! is_array( $item ) || empty( $item['slug'] ) ) {
+						continue;
+					}
+					$slug   = (string) $item['slug'];
+					$reason = isset( $item['message'] ) ? trim( wp_strip_all_tags( (string) $item['message'] ) ) : '';
+					if ( 'closed' === strtolower( $reason ) ) {
+						/* translators: %s: plugin or theme slug. */
+						$lines[] = sprintf( __( '%s could not be installed: it is currently unavailable on WordPress.org.', 'wdesignkit' ), $slug );
+					} elseif ( '' !== $reason ) {
+						/* translators: 1: plugin or theme slug, 2: reason. */
+						$lines[] = sprintf( __( '%1$s could not be installed (%2$s).', 'wdesignkit' ), $slug, $reason );
+					} else {
+						/* translators: %s: plugin or theme slug. */
+						$lines[] = sprintf( __( '%s could not be installed.', 'wdesignkit' ), $slug );
+					}
+				}
+			}
+
+			$message = empty( $lines )
+				? __( 'Some items in this stage did not import. Use Retry to try again, or Skip to continue.', 'wdesignkit' )
+				: implode( ' ', array_unique( $lines ) ) . ' ' . __( 'Use Retry to try again, or Skip to continue without it.', 'wdesignkit' );
+
+			return array(
+				'code'      => 'stage_incomplete',
+				'message'   => $message,
+				'retryable' => true,
+				'skippable' => true,
+			);
+		}
+
 		private function kit_needs_tpae( $dependencies ) {
 			if ( isset( $this->context['builder'] ) && 'gutenberg' === $this->context['builder'] ) {
 				return false;

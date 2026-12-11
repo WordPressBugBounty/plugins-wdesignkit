@@ -36,7 +36,7 @@ if ( ! class_exists( 'Wdkit_Php_Guard' ) ) {
 	 * { success, message, description }, the abilities to { success, message } —
 	 * so there is one internal contract and no new wire format.
 	 *
-	 * On the exec() asymmetry: this class shells out (`which php`, `php -l`) while
+	 * On the exec() asymmetry: this class shells out (`php -l`) while
 	 * forbidding widget code from doing the same. That is deliberate, not an
 	 * oversight. The two are different trust levels — the arguments here are a
 	 * binary path this class resolved itself and a temp file it just wrote, both
@@ -729,7 +729,7 @@ if ( ! class_exists( 'Wdkit_Php_Guard' ) ) {
 			 * Persist the answer across requests, not just within one.
 			 *
 			 * Under Apache mod_php PHP_BINARY is an empty string, so every branch
-			 * below fails and resolution always reaches exec( 'which php' ) — on a
+			 * below fails and resolution always reached a `which php` shell-out (since removed) — on a
 			 * host with a long or network-mounted PATH that is milliseconds, paid
 			 * again on every request that lints.
 			 *
@@ -776,16 +776,8 @@ if ( ! class_exists( 'Wdkit_Php_Guard' ) ) {
 				self::$php_binary = $bin;
 			}
 
-			if ( ! self::$php_binary && function_exists( 'exec' ) && ! self::is_function_disabled( 'exec' ) ) {
-				$out  = array();
-				$code = 1;
-
-				@exec( 'which php 2>/dev/null', $out, $code ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.PHP.DiscouragedPHPFunctions.system_calls_exec
-
-				if ( 0 === $code && ! empty( $out[0] ) && is_file( trim( $out[0] ) ) ) {
-					self::$php_binary = trim( $out[0] );
-				}
-			}
+			// No `which php` shell-out: PHP_BINARY (and its CLI sibling above) is the only
+			// source. Without one, lint() falls back to the in-process tokenizer.
 
 			// A negative result is cached too, for a shorter window: without it a
 			// host with no CLI binary shells out on every single lint forever. The

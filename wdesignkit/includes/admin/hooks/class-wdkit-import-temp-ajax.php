@@ -1173,7 +1173,13 @@ if ( ! class_exists( 'Wdkit_Import_temp_Ajax' ) ) {
 				return false;
 			}
 
-			$attachment_id = media_sideload_image($image_url, 0, null, 'id');
+			if ( ! class_exists( 'Wdkit_Import_Images' ) ) { require_once WDKIT_INCLUDES . 'admin/class-wdkit-import-images.php'; }
+			$attachment_id = Wdkit_Import_Images::with_download_cap(
+				$image_url,
+				static function () use ( $image_url ) {
+					return media_sideload_image( $image_url, 0, null, 'id' );
+				}
+			);
 
 			if (is_wp_error($attachment_id)) {
 				return false;

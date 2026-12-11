@@ -9,6 +9,12 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
+// Abilities need the WordPress Abilities API (WordPress 6.9+); the loader only includes this
+// file when it exists, the guard keeps the file safe on its own.
+if (!function_exists('wp_register_ability')) {
+    return;
+}
+
 wp_register_ability('wdesignkit/delete-widget', [
     'label'       => __('Delete WDesignKit Widget', 'wdesignkit'),
     'description' => __(
@@ -162,7 +168,7 @@ function wdesignkit_mcp_delete_widget(array $input): array {
     foreach ($file_list as $filename) {
         $src = $widget_dir . '/' . $filename;
         $dst = $trash_dest . '/' . $filename;
-        if (@rename($src, $dst)) {
+        if (@rename($src, $dst)) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.rename_rename -- local uploads dir; WP_Filesystem would trigger FTP credential prompts.
             $moved[] = $filename;
         } else {
             $failed[] = $filename;
@@ -178,7 +184,7 @@ function wdesignkit_mcp_delete_widget(array $input): array {
     }
 
     // Remove now-empty widget folder.
-    @rmdir($widget_dir);
+    @rmdir($widget_dir); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- local uploads dir; WP_Filesystem would trigger FTP credential prompts.
 
     if (function_exists('wdesignkit_invalidate_widget_registry')) {
         wdesignkit_invalidate_widget_registry($builder);

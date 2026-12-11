@@ -9,6 +9,12 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
+// Abilities need the WordPress Abilities API (WordPress 6.9+); the loader only includes this
+// file when it exists, the guard keeps the file safe on its own.
+if (!function_exists('wp_register_ability')) {
+    return;
+}
+
 wp_register_ability('wdesignkit/set-widget-thumbnail', [
     'label'       => __('Set WDesignKit Widget Thumbnail', 'wdesignkit'),
     'description' => __(
@@ -86,7 +92,6 @@ wp_register_ability('wdesignkit/set-widget-thumbnail', [
 ]);
 
 function wdesignkit_mcp_set_widget_thumbnail(array $input): array {
-    wdesignkit_mcp_set_time_limit(90);
 
     if (!defined('WDKIT_BUILDER_PATH') || !defined('WDKIT_SERVER_PATH')) {
         return ['success' => false, 'message' => 'WDesignKit plugin is not active.'];
@@ -248,7 +253,7 @@ function wdesignkit_mcp_set_widget_thumbnail(array $input): array {
         }
         $img_bytes = $body;
 
-        $url_ext = strtolower(pathinfo((string) parse_url($img_url, PHP_URL_PATH), PATHINFO_EXTENSION));
+        $url_ext = strtolower(pathinfo((string) wp_parse_url($img_url, PHP_URL_PATH), PATHINFO_EXTENSION));
         if (in_array($url_ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
             $ext = ($url_ext === 'jpeg') ? 'jpg' : $url_ext;
         } else {
@@ -277,7 +282,7 @@ function wdesignkit_mcp_set_widget_thumbnail(array $input): array {
     foreach ($files as $f) {
         $f_ext = strtolower(pathinfo($f, PATHINFO_EXTENSION));
         if (in_array($f_ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
-            @unlink($widget_dir . '/' . $f);
+            wp_delete_file($widget_dir . '/' . $f);
         }
     }
 

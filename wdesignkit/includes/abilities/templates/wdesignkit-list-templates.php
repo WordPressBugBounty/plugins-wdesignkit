@@ -11,6 +11,12 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
+// Abilities need the WordPress Abilities API (WordPress 6.9+); the loader only includes this
+// file when it exists, the guard keeps the file safe on its own.
+if (!function_exists('wp_register_ability')) {
+    return;
+}
+
 if (!function_exists('wdesignkit_mcp_collect_global_data')) {
     /**
      * Build the `global_data` payload for a layout, from this site's Elementor kit.
@@ -389,7 +395,7 @@ if (!function_exists('wdesignkit_mcp_template_cloud_call')) {
             // validation. Truncate to a short diagnostic snippet instead.
             $body_summary = is_array($data) ? $data : (
                 is_string($body) && $body !== ''
-                    ? '[non-JSON body, ' . strlen($body) . ' bytes: ' . substr(strip_tags($body), 0, 120) . '…]'
+                    ? '[non-JSON body, ' . strlen($body) . ' bytes: ' . substr(wp_strip_all_tags($body), 0, 120) . '…]'
                     : null
             );
             return [
@@ -410,7 +416,7 @@ if (!function_exists('wdesignkit_mcp_template_cloud_call')) {
             'success' => false,
             'message' => 'Non-JSON response from cloud.',
             'raw'     => is_string($body) && $body !== ''
-                ? '[non-JSON body, ' . strlen($body) . ' bytes: ' . substr(strip_tags($body), 0, 120) . '…]'
+                ? '[non-JSON body, ' . strlen($body) . ' bytes: ' . substr(wp_strip_all_tags($body), 0, 120) . '…]'
                 : '',
         ];
     }
@@ -513,7 +519,6 @@ wp_register_ability('wdesignkit/list-templates', [
 ]);
 
 function wdesignkit_mcp_list_templates(array $input): array {
-    wdesignkit_mcp_set_time_limit(90);
 
     $auth = wdesignkit_mcp_template_get_auth();
     if (empty($auth['logged_in'])) {

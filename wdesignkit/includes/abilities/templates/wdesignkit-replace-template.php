@@ -9,6 +9,12 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
+// Abilities need the WordPress Abilities API (WordPress 6.9+); the loader only includes this
+// file when it exists, the guard keeps the file safe on its own.
+if (!function_exists('wp_register_ability')) {
+    return;
+}
+
 wp_register_ability('wdesignkit/replace-template', [
     'label'       => __('Replace WDesignKit Template', 'wdesignkit'),
     'description' => __(
@@ -76,7 +82,6 @@ wp_register_ability('wdesignkit/replace-template', [
 ]);
 
 function wdesignkit_mcp_replace_template(array $input): array {
-    wdesignkit_mcp_set_time_limit(90);
 
     $auth = wdesignkit_mcp_template_get_auth();
     if (empty($auth['logged_in'])) {

@@ -453,6 +453,11 @@ if ( ! class_exists( 'Posimyth_Tracker_WDK' ) && class_exists( 'Posimyth_Tracker
 				$enabled[ $key ] = ! empty( $settings[ $key ] );
 			}
 
+			// Core builder is on by default, so a settings row saved before the key existed counts as on.
+			if ( ! isset( $settings['gutenberg_core_builder'] ) ) {
+				$enabled['gutenberg_core_builder'] = true;
+			}
+
 			return $enabled;
 		}
 

@@ -9,6 +9,12 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
+// Abilities need the WordPress Abilities API (WordPress 6.9+); the loader only includes this
+// file when it exists, the guard keeps the file safe on its own.
+if (!function_exists('wp_register_ability')) {
+    return;
+}
+
 wp_register_ability('wdesignkit/create-workspace', [
     'label'       => __('Create WDesignKit Workspace', 'wdesignkit'),
     'description' => __(
@@ -270,7 +276,6 @@ wp_register_ability('wdesignkit/get-shared-with-me', [
 
 function wdesignkit_mcp_create_workspace(array $input): array {
     // Timeout guard: cloud create call uses the default timeout.
-    wdesignkit_mcp_set_time_limit(90);
 
     if (!defined('WDKIT_SERVER_API_URL')) {
         return ['success' => false, 'message' => 'WDesignKit plugin is not active.'];
@@ -335,7 +340,6 @@ function wdesignkit_mcp_create_workspace(array $input): array {
 
 function wdesignkit_mcp_delete_workspace(array $input): array {
     // Timeout guard: cloud delete call uses the default timeout.
-    wdesignkit_mcp_set_time_limit(90);
 
     if (!defined('WDKIT_SERVER_API_URL')) {
         return ['success' => false, 'message' => 'WDesignKit plugin is not active.'];
@@ -379,7 +383,6 @@ function wdesignkit_mcp_delete_workspace(array $input): array {
 
 function wdesignkit_mcp_update_workspace(array $input): array {
     // Timeout guard: cloud update call uses the default timeout.
-    wdesignkit_mcp_set_time_limit(90);
 
     if (!defined('WDKIT_SERVER_API_URL')) {
         return ['success' => false, 'message' => 'WDesignKit plugin is not active.'];
@@ -434,7 +437,6 @@ function wdesignkit_mcp_update_workspace(array $input): array {
 
 function wdesignkit_mcp_get_workspace_data(array $input): array {
     // Timeout guard.
-    wdesignkit_mcp_set_time_limit(90);
 
     if (!defined('WDKIT_SERVER_API_URL')) {
         return ['success' => false, 'message' => 'WDesignKit plugin is not active.'];
@@ -500,7 +502,6 @@ function wdesignkit_mcp_get_workspace_data(array $input): array {
 
 function wdesignkit_mcp_get_shared_with_me(array $input): array {
     // Timeout guard: cloud shared-with-me call uses the default timeout.
-    wdesignkit_mcp_set_time_limit(90);
 
     if (!defined('WDKIT_SERVER_API_URL')) {
         return ['success' => false, 'message' => 'WDesignKit plugin is not active.'];

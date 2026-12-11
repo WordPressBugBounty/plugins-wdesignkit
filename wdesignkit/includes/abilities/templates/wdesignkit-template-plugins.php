@@ -13,6 +13,12 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
+// Abilities need the WordPress Abilities API (WordPress 6.9+); the loader only includes this
+// file when it exists, the guard keeps the file safe on its own.
+if (!function_exists('wp_register_ability')) {
+    return;
+}
+
 wp_register_ability('wdesignkit/get-template-plugins', [
     'label'       => __('Get WDesignKit Template Plugin IDs', 'wdesignkit'),
     'description' => __(
@@ -61,7 +67,6 @@ wp_register_ability('wdesignkit/get-template-plugins', [
 
 function wdesignkit_mcp_get_template_plugins(array $input): array {
     // Timeout guard: cloud HTTP call uses the default 60s timeout.
-    wdesignkit_mcp_set_time_limit(90);
 
     if (!defined('WDKIT_SERVER_API_URL')) {
         return ['success' => false, 'message' => 'WDesignKit plugin is not active.'];

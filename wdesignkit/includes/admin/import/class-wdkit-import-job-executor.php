@@ -323,13 +323,6 @@ if ( ! class_exists( 'Wdkit_Import_Job_Executor' ) ) {
 			self::$last_report = 0.0;
 			self::$last_stage  = '';
 
-			/* An import is minutes of work in the worst case and the caller is a cron tick that
-			 * nobody is waiting on. Both are best-effort: a host that forbids them just means
-			 * the run may be cut short, and a cut-short run is recovered by resume. */
-			if ( function_exists( 'set_time_limit' ) ) {
-				@set_time_limit( 0 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- disabled on some hosts; the run still works, it is just bounded.
-			}
-
 			ignore_user_abort( true );
 
 			/* One request per job. Without this, an expired WP-Cron lock lets a second cron
@@ -350,6 +343,15 @@ if ( ! class_exists( 'Wdkit_Import_Job_Executor' ) ) {
 			}
 
 			self::$ran_this_request = true;
+
+			/* Raised only for this import run, after the lock is held, and put back in finally so
+			 * later cron work in the same request keeps the host's own limit. Best-effort: a host
+			 * that forbids it just means the run may be cut short, which resume recovers. */
+			$previous_limit = (int) ini_get( 'max_execution_time' );
+			if ( function_exists( 'set_time_limit' ) ) {
+				@set_time_limit( 900 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- disabled on some hosts.
+			}
+
 			try {
 				$args = self::args( $job );
 
@@ -409,6 +411,9 @@ if ( ! class_exists( 'Wdkit_Import_Job_Executor' ) ) {
 					self::unlock( $job['job_id'] );
 				}
 				wp_set_current_user( $previous_user );
+				if ( function_exists( 'set_time_limit' ) ) {
+					@set_time_limit( $previous_limit ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- disabled on some hosts.
+				}
 			}
 		}
 

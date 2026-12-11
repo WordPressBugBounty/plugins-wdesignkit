@@ -9,6 +9,12 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
+// Abilities need the WordPress Abilities API (WordPress 6.9+); the loader only includes this
+// file when it exists, the guard keeps the file safe on its own.
+if (!function_exists('wp_register_ability')) {
+    return;
+}
+
 wp_register_ability('wdesignkit/save-snippet', [
     'label'       => __('Save / Upload WDesignKit Snippet to Cloud', 'wdesignkit'),
     'description' => __(
@@ -149,7 +155,6 @@ wp_register_ability('wdesignkit/update-snippet-details', [
 
 function wdesignkit_mcp_save_snippet(array $input): array {
     // Timeout guard: cloud snippet upload uses the default 60s HTTP timeout.
-    wdesignkit_mcp_set_time_limit(90);
 
     if (!defined('WDKIT_SERVER_API_URL') || !defined('WDKIT_VERSION')) {
         return ['success' => false, 'message' => 'WDesignKit plugin is not active.'];
@@ -303,7 +308,6 @@ function wdesignkit_mcp_save_snippet(array $input): array {
 
 function wdesignkit_mcp_update_snippet_details(array $input): array {
     // Timeout guard: local file write + optional WP post update.
-    wdesignkit_mcp_set_time_limit(30);
 
     $post_id     = (int) ($input['post_id'] ?? 0);
     $file_id     = sanitize_text_field((string) ($input['file_id'] ?? ''));

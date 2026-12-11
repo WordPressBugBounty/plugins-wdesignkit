@@ -88,7 +88,8 @@ if ( ! class_exists( 'Wdkit_Wdesignkit' ) ) {
 			} elseif ( 'bricks' === $type ) {
 				$b_d_type = ! empty( $wkit_settings_panel['bricks_builder'] ) ? $wkit_settings_panel['bricks_builder'] : false;
 			} elseif ( 'gutenberg_core' === $type ) {
-				$b_d_type = ! empty( $wkit_settings_panel['gutenberg_core_builder'] ) ? $wkit_settings_panel['gutenberg_core_builder'] : false;
+				// Core builder is on by default, so a settings row saved before the key existed counts as on.
+				$b_d_type = isset( $wkit_settings_panel['gutenberg_core_builder'] ) ? $wkit_settings_panel['gutenberg_core_builder'] : true;
 			} elseif ( 'builder' === $type ) {
 				$b_d_type = $builder;
 			} elseif ( 'template' === $type ) {
@@ -385,6 +386,21 @@ if ( ! class_exists( 'Wdkit_Wdesignkit' ) ) {
 			// hook), so wdesignkit_get_widget_registry() has to already be defined by the
 			// time widget-load-files.php requires and instantiates them below.
 			require_once WDKIT_INCLUDES . 'abilities/class-wdk-ability-main.php';
+
+			// Updates (including auto-updates) never fire the activation hook, so the registry sweep
+			// there misses them. Run it once per version on the first admin request after an update.
+			add_action(
+				'admin_init',
+				static function () {
+					if ( WDKIT_VERSION === get_option( 'wdkit_registry_swept_version' ) ) {
+						return;
+					}
+					if ( function_exists( 'wdesignkit_purge_stale_widget_registries' ) ) {
+						wdesignkit_purge_stale_widget_registries();
+					}
+					update_option( 'wdkit_registry_swept_version', WDKIT_VERSION, false );
+				}
+			);
 
 			// WordPress 7.1 ability execution lifecycle hooks. Inert on older versions
 			// (the hook names simply do not exist), so it is loaded unconditionally.

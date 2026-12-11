@@ -9,6 +9,12 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
+// Abilities need the WordPress Abilities API (WordPress 6.9+); the loader only includes this
+// file when it exists, the guard keeps the file safe on its own.
+if (!function_exists('wp_register_ability')) {
+    return;
+}
+
 wp_register_ability('wdesignkit/browse-kit-pages', [
     'label'       => __('Browse WDesignKit Kit Pages', 'wdesignkit'),
     'description' => __(
@@ -71,7 +77,6 @@ wp_register_ability('wdesignkit/browse-kit-pages', [
 ]);
 
 function wdesignkit_mcp_browse_kit_pages(array $input): array {
-    wdesignkit_mcp_set_time_limit(90);
 
     if (!defined('WDKIT_SERVER_API_URL')) {
         return ['success' => false, 'message' => 'WDesignKit plugin is not active.'];

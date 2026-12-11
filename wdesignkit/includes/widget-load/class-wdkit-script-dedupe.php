@@ -257,8 +257,8 @@ if ( ! class_exists( 'Wdkit_Script_Dedupe' ) ) {
 
 		/**
 		 * Kept WDK GSAP plugins (ScrollTrigger, ...) next to another plugin's core would mix versions.
-		 * Use the other plugin's own registered copy of the same plugin, or else load the WDK copy
-		 * from the CDN at the other core's version. Only called when no WDK core prints.
+		 * Use the other plugin's own registered copy of the same plugin when there is one; otherwise
+		 * the WDK copy is left untouched. Only called when no WDK core prints.
 		 *
 		 * @since 2.8.3
 		 *
@@ -281,7 +281,6 @@ if ( ! class_exists( 'Wdkit_Script_Dedupe' ) ) {
 				return $kept;
 			}
 
-			$version = null;
 			foreach ( $kept as $i => $handle ) {
 				$handle = (string) $handle;
 				$key    = self::library_key( $wp_scripts, $handle, $libraries );
@@ -297,20 +296,8 @@ if ( ! class_exists( 'Wdkit_Script_Dedupe' ) ) {
 					continue;
 				}
 
-				// Bonus plugins (SplitText, ...) changed their API in 3.13; leave them as they are.
-				$file = in_array( $key, array( 'scrollsmoother', 'splittext', 'inertiaplugin', 'drawsvgplugin', 'morphsvgplugin' ), true ) ? '' : self::cdn_file( $key );
-				$src  = (string) $wp_scripts->registered[ $handle ]->src;
-				if ( '' === $file || ! preg_match( '#^(https?:)?//(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|unpkg\.com)/.*gsap#i', $src ) ) {
-					continue;
-				}
-
-				if ( null === $version ) {
-					$version = self::core_version( $wp_scripts, $core );
-				}
-				if ( '' !== $version ) {
-					$wp_scripts->registered[ $handle ]->src = 'https://cdn.jsdelivr.net/npm/gsap@' . $version . '/dist/' . $file . '.min.js';
-					$wp_scripts->registered[ $handle ]->ver = null;
-				}
+				// No registered copy to reuse: keep the widget's own script as it is. The plugin does
+				// not point scripts at a remote CDN of its own choosing.
 			}
 
 			return $kept;
@@ -397,35 +384,6 @@ if ( ! class_exists( 'Wdkit_Script_Dedupe' ) ) {
 			}
 
 			return '';
-		}
-
-		/**
-		 * GSAP dist file name of a library key, or ''.
-		 *
-		 * @since 2.8.3
-		 *
-		 * @param string $key Library key.
-		 *
-		 * @return string
-		 */
-		private static function cdn_file( $key ) {
-			$files = array(
-				'scrolltrigger'    => 'ScrollTrigger',
-				'scrollsmoother'   => 'ScrollSmoother',
-				'scrolltoplugin'   => 'ScrollToPlugin',
-				'splittext'        => 'SplitText',
-				'draggable'        => 'Draggable',
-				'flip'             => 'Flip',
-				'observer'         => 'Observer',
-				'motionpathplugin' => 'MotionPathPlugin',
-				'textplugin'       => 'TextPlugin',
-				'customease'       => 'CustomEase',
-				'inertiaplugin'    => 'InertiaPlugin',
-				'drawsvgplugin'    => 'DrawSVGPlugin',
-				'morphsvgplugin'   => 'MorphSVGPlugin',
-			);
-
-			return isset( $files[ $key ] ) ? $files[ $key ] : '';
 		}
 
 		/**

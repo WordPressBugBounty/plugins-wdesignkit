@@ -9,6 +9,12 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
+// Abilities need the WordPress Abilities API (WordPress 6.9+); the loader only includes this
+// file when it exists, the guard keeps the file safe on its own.
+if (!function_exists('wp_register_ability')) {
+    return;
+}
+
 wp_register_ability('wdesignkit/check-widget-versions', [
     'label'       => __('Check WDesignKit Widget Versions', 'wdesignkit'),
     'description' => __(
@@ -61,7 +67,6 @@ wp_register_ability('wdesignkit/check-widget-versions', [
 
 function wdesignkit_mcp_check_widget_versions(array $input): array {
     // Timeout guard: cloud version check uses a 30s HTTP timeout; guard PHP execution with a comfortable buffer.
-    wdesignkit_mcp_set_time_limit(60);
 
     if (!defined('WDKIT_SERVER_API_URL')) {
         return ['success' => false, 'message' => 'WDesignKit plugin is not active.'];

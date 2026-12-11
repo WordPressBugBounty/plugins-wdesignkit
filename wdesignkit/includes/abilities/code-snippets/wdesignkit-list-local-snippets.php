@@ -9,6 +9,12 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
+// Abilities need the WordPress Abilities API (WordPress 6.9+); the loader only includes this
+// file when it exists, the guard keeps the file safe on its own.
+if (!function_exists('wp_register_ability')) {
+    return;
+}
+
 wp_register_ability('wdesignkit/list-local-snippets', [
     'label'       => __('List Local WDesignKit Code Snippets', 'wdesignkit'),
     'description' => __(
@@ -63,7 +69,6 @@ wp_register_ability('wdesignkit/list-local-snippets', [
 ]);
 
 function wdesignkit_mcp_list_local_snippets(array $input): array {
-    wdesignkit_mcp_set_time_limit(30);
 
     $status_filter = sanitize_text_field((string) ($input['status'] ?? ''));
     $search        = strtolower(sanitize_text_field((string) ($input['search'] ?? '')));

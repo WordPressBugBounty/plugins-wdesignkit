@@ -175,10 +175,9 @@ if ( ! class_exists( 'Wdkit_Depends_Installer' ) ) {
         public function wdkit_update_plugin() {
 
             // Include necessary WordPress files
-            include_once ABSPATH . 'wp-admin/includes/file.php';
-            include_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-            include_once ABSPATH . 'wp-admin/includes/class-automatic-upgrader-skin.php';
-            include_once ABSPATH . 'wp-admin/includes/class-plugin-upgrader.php';
+            // class-wp-upgrader.php also loads Plugin_Upgrader and Automatic_Upgrader_Skin.
+            require_once ABSPATH . 'wp-admin/includes/file.php';
+            require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
 
             // Plugin slug and basename
             $plugin_basename = $this->w_d_s_i_g_n_k_i_t_slug;

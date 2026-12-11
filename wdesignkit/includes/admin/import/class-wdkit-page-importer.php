@@ -31,6 +31,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// Exception messages here are plain text stored in the import job state and returned as JSON
+// to the admin UI; they are never echoed as HTML, so HTML-escaping them would corrupt the text.
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
+
 if ( ! class_exists( 'Wdkit_Page_Importer' ) ) {
 
 	/**
@@ -947,7 +951,6 @@ if ( ! class_exists( 'Wdkit_Page_Importer' ) ) {
 					'fields'           => 'ids',
 					'posts_per_page'   => 10,
 					'no_found_rows'    => true,
-					'suppress_filters' => true,
 				)
 			);
 
@@ -982,7 +985,6 @@ if ( ! class_exists( 'Wdkit_Page_Importer' ) ) {
 					'fields'           => 'ids',
 					'posts_per_page'   => 10,
 					'no_found_rows'    => true,
-					'suppress_filters' => true,
 				)
 			);
 

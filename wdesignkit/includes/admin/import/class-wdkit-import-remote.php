@@ -266,6 +266,11 @@ if ( ! class_exists( 'Wdkit_Import_Remote' ) ) {
 				return;
 			}
 
+			// Only an administrator's own admin traffic may move a queued import forward.
+			if ( ! current_user_can( 'manage_options' ) ) {
+				return;
+			}
+
 			/* Without fastcgi_finish_request() the page cannot be released before the poll, and
 			 * a claimed job would run inside it - a page load that spins for the whole import.
 			 * There, only background admin-ajax requests (the dashboard heartbeat) carry it. */

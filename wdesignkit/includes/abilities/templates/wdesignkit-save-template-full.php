@@ -49,6 +49,12 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
+// Abilities need the WordPress Abilities API (WordPress 6.9+); the loader only includes this
+// file when it exists, the guard keeps the file safe on its own.
+if (!function_exists('wp_register_ability')) {
+    return;
+}
+
 wp_register_ability('wdesignkit/save-template-full', [
     'label'       => __('Save WDesignKit Template (Full)', 'wdesignkit'),
     'description' => __(
@@ -97,7 +103,7 @@ wp_register_ability('wdesignkit/save-template-full', [
             ],
             'demo_url' => [
                 'type'        => 'string',
-                'description' => 'Optional live demo / preview URL for the template — normally the public URL of the source page itself. Stored in the cloud\'s post_url column (updatetemplatesid\'s \'url\' param). NOTE: post_url is the only general-purpose URL column this endpoint can write (products_url has no write param; elementor_url/gutenberg_url/figma_url are builder-specific), so this is where a demo link belongs. Must be a publicly reachable URL to be useful — a local dev URL like http://site.local/page/ will be stored but will not resolve for anyone else.',
+                'description' => 'Optional live demo / preview URL for the template — normally the public URL of the source page itself. Stored in the cloud\'s post_url column (updatetemplatesid\'s \'url\' param). NOTE: post_url is the only general-purpose URL column this endpoint can write (products_url has no write param; elementor_url/gutenberg_url/figma_url are builder-specific), so this is where a demo link belongs. Must be a publicly reachable URL to be useful — a local development URL will be stored but will not resolve for anyone else.',
             ],
             'elementor_url' => [
                 'type'        => 'string',

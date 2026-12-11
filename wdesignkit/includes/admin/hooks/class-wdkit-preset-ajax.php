@@ -101,7 +101,7 @@ if ( ! class_exists( 'Wdkit_Preset_Ajax' ) ) {
 				'page'        => isset( $_POST['page'] ) ? (int) $_POST['page'] : 1,
 				'free_pro'    => isset( $_POST['free_pro'] ) ? sanitize_text_field( wp_unslash( $_POST['free_pro'] ) ) : '',
 				'search'      => isset( $_POST['search'] ) ? sanitize_text_field( wp_unslash( $_POST['search'] ) ) : '',
-				'plugin'      => isset( $_POST['plugin'] ) ? wp_unslash($_POST['plugin']) : json_encode(array(1014)),
+				'plugin'      => isset( $_POST['plugin'] ) ? wp_unslash($_POST['plugin']) : wp_json_encode(array(1014)),
 				'key_words'   => isset( $_POST['key_words'] ) ? wp_unslash($_POST['key_words']) : [],
 			);
 

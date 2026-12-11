@@ -2716,7 +2716,7 @@ if ( ! class_exists( 'Wdkit_Ai_Content' ) ) {
 			}
 
 			/** only removes it when empty, which is the behaviour we want */
-			@rmdir( $dir ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+			@rmdir( $dir ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- local uploads dir; WP_Filesystem would trigger FTP credential prompts.
 		}
 	}
 }

@@ -177,7 +177,7 @@ if ( ! class_exists( 'Wdkit_Import_Products' ) ) {
 
 			if ( ! $tmp || ! @copy( $source, $tmp ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 				if ( $tmp ) {
-					@unlink( $tmp ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+					wp_delete_file( $tmp );
 				}
 
 				return $cached;
@@ -193,7 +193,7 @@ if ( ! class_exists( 'Wdkit_Import_Products' ) ) {
 			);
 
 			if ( is_wp_error( $id ) ) {
-				@unlink( $tmp ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+				wp_delete_file( $tmp );
 
 				return $cached;
 			}

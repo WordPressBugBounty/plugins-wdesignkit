@@ -29,6 +29,7 @@ foreach ( array( 'elementor', 'bricks', 'gutenberg', 'gutenberg_core' ) as $wdki
 }
 
 delete_option( 'wdkit_cleanup_version' );
+delete_option( 'wdkit_registry_swept_version' );
 delete_option( 'wdkit_php_write_log' );
 delete_option( 'wdkit_widget_meta_cache' );
 delete_option( 'wdkit_broken_widgets' );
@@ -98,13 +99,13 @@ function wdkit_uninstall_delete_builder_files() {
 
 	foreach ( $items as $item ) {
 		if ( $item->isDir() ) {
-			@rmdir( $item->getPathname() ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.rmdir_rmdir
+			@rmdir( $item->getPathname() ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
 		} else {
 			@unlink( $item->getPathname() ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.unlink_unlink
 		}
 	}
 
-	@rmdir( $real ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.rmdir_rmdir
+	@rmdir( $real ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
 }
 
 // Get the plugin setting and remove entries before unistall plugin.

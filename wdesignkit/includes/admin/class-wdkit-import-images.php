@@ -188,6 +188,15 @@ if ( ! class_exists( 'Wdkit_Import_Images' ) ) {
 		const PREFETCH_MAX_BYTES   = 2097152;
 
 		/**
+		 * The one size limit for any image this plugin downloads (15 MB). The prefetch cap above
+		 * is only a warm-cache budget: a file over it is not refused, it falls through to the
+		 * normal capped download, which enforces this limit while streaming.
+		 *
+		 * @since 2.8.6
+		 */
+		const MAX_IMAGE_BYTES = 15728640;
+
+		/**
 		 * Ceiling on the bodies held in self::$prefetched at once.
 		 *
 		 * The per-file cap alone does not bound this: 250 files x 2 MB is 500 MB of retained
@@ -262,6 +271,14 @@ if ( ! class_exists( 'Wdkit_Import_Images' ) ) {
 					continue;
 				}
 
+				// Honour the HTTP API's short-circuit: a site, test or security plugin that answers
+				// or blocks a request through pre_http_request must not be bypassed by the
+				// concurrent path. Such a URL is left to the sequential wp_safe_remote_get() path.
+				$probe_args = array( 'method' => 'GET', 'timeout' => 30, 'redirection' => 0, 'reject_unsafe_urls' => true );
+				if ( false !== apply_filters( 'pre_http_request', false, $probe_args, $url ) ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core hook.
+					continue;
+				}
+
 				$queue[ $url ] = true;
 
 				if ( count( $queue ) >= self::PREFETCH_MAX_FILES ) {
@@ -275,116 +292,88 @@ if ( ! class_exists( 'Wdkit_Import_Images' ) ) {
 				return;
 			}
 
-			$user_agent   = 'WordPress/' . get_bloginfo( 'version' ) . '; ' . home_url( '/' );
+			// Neutral: the site URL is not sent to third-party image hosts.
+			$user_agent   = 'WordPress/' . get_bloginfo( 'version' );
 			$retained     = self::prefetched_bytes();
-			$has_progress = defined( 'CURLOPT_XFERINFOFUNCTION' );
 
 			foreach ( array_chunk( $queue, self::PREFETCH_CONCURRENCY ) as $chunk ) {
 				if ( $retained >= self::PREFETCH_MAX_TOTAL_BYTES ) {
 					break;
 				}
 
-				$multi = curl_multi_init();
-
-				if ( false === $multi ) {
-					return;
-				}
-
-				$handles = array();
-
-				foreach ( $chunk as $url ) {
-					$handle = curl_init();
-
-					// curl_init() can fail, and every call below would then be handed false.
-					// On PHP 8 that is a TypeError, i.e. a fatal in the middle of an import.
-					if ( false === $handle ) {
-						continue;
-					}
-
-					$options = array(
-						CURLOPT_URL            => $url,
-						CURLOPT_RETURNTRANSFER => true,
-						// See the docblock: following a redirect here would skip the
-						// per-hop validation wp_safe_remote_get() does for us.
-						CURLOPT_FOLLOWLOCATION => false,
-						CURLOPT_CONNECTTIMEOUT => 10,
-						CURLOPT_TIMEOUT        => 30,
-						CURLOPT_SSL_VERIFYPEER => true,
-						CURLOPT_SSL_VERIFYHOST => 2,
-						CURLOPT_USERAGENT      => $user_agent,
-						// Refuses up front when the server declares an oversized body.
-						CURLOPT_MAXFILESIZE    => self::PREFETCH_MAX_BYTES,
-					);
-
-					// And catches the servers that declare nothing: without this a chunked
-					// response of any size is buffered in full before being measured and
-					// thrown away.
-					if ( $has_progress ) {
-						$options[ CURLOPT_NOPROGRESS ]       = false;
-						$options[ CURLOPT_XFERINFOFUNCTION ] = static function ( $handle, $expected, $received ) {
-							unset( $handle, $expected );
-
-							return ( $received > self::PREFETCH_MAX_BYTES ) ? 1 : 0;
-						};
-					}
-
-					curl_setopt_array( $handle, $options );
-
-					curl_multi_add_handle( $multi, $handle );
-					$handles[ $url ] = $handle;
-				}
-
-				if ( empty( $handles ) ) {
-					curl_multi_close( $multi );
-					continue;
-				}
-
-				$running    = null;
-				$iterations = 0;
-
-				// Belt and braces on top of the status check: 30s CURLOPT_TIMEOUT against a
-				// 0.5s select is ~60 turns per handle, so this can only fire if the loop is
-				// not waiting at all - the exact shape of the busy-loop being guarded against.
-				$max_iterations = 2000;
-
-				do {
-					$status = curl_multi_exec( $multi, $running );
-
-					// A handle-level failure leaves $running untouched, so a loop that only
-					// looks at $running spins forever on it - and curl_multi_select() returns
-					// -1 immediately on error, so the 0.5s wait does not apply either.
-					if ( CURLM_OK !== $status && CURLM_CALL_MULTI_PERFORM !== $status ) {
-						break;
-					}
-
-					if ( ++$iterations > $max_iterations ) {
-						break;
-					}
-
-					if ( $running > 0 && CURLM_CALL_MULTI_PERFORM !== $status ) {
-						curl_multi_select( $multi, 0.5 );
-					}
-				} while ( $running > 0 );
-
-				foreach ( $handles as $url => $handle ) {
-					$body = curl_multi_getcontent( $handle );
-					$code = (int) curl_getinfo( $handle, CURLINFO_RESPONSE_CODE );
-
-					if ( 200 === $code && is_string( $body ) && '' !== $body && strlen( $body ) <= self::PREFETCH_MAX_BYTES ) {
-						if ( ( $retained + strlen( $body ) ) <= self::PREFETCH_MAX_TOTAL_BYTES ) {
-							self::$prefetched[ $url ] = $body;
-							$retained                += strlen( $body );
-						}
+				foreach ( self::fetch_concurrently( $chunk, $user_agent ) as $url => $body ) {
+					if ( '' !== $body && ( $retained + strlen( $body ) ) <= self::PREFETCH_MAX_TOTAL_BYTES ) {
+						self::$prefetched[ $url ] = $body;
+						$retained                += strlen( $body );
 					}
 
 					unset( $body );
+				}
+			}
+		}
 
-					curl_multi_remove_handle( $multi, $handle );
-					curl_close( $handle );
+		/**
+		 * Fetches URLs concurrently through the Requests library bundled with WordPress
+		 * (the HTTP API's own transport), so no raw cURL is needed.
+		 *
+		 * Redirects are not followed and every response is capped at PREFETCH_MAX_BYTES bytes; a body
+		 * that reaches the cap is treated as a failure, because Requests stops reading there.
+		 * Failures come back as an empty string and the caller falls back to its normal fetch.
+		 *
+		 * @param string[] $urls       URLs to fetch.
+		 * @param string   $user_agent User-Agent header.
+		 * @return array<string,string> url => body, empty string on failure.
+		 */
+		private static function fetch_concurrently( $urls, $user_agent ) {
+			$out = array_fill_keys( $urls, '' );
+
+			if ( class_exists( '\WpOrg\Requests\Requests' ) ) {
+				$requests_class = '\WpOrg\Requests\Requests';
+			} elseif ( class_exists( '\Requests' ) ) {
+				$requests_class = '\Requests';
+			} else {
+				return $out;
+			}
+
+			$requests = array();
+			foreach ( $urls as $url ) {
+				$requests[ $url ] = array(
+					'url'     => $url,
+					'type'    => 'GET',
+					// Ask for at most cap+1 bytes so an oversized file is not downloaded in full.
+					'headers' => array( 'Range' => 'bytes=0-' . self::PREFETCH_MAX_BYTES ),
+				);
+			}
+
+			$options = array(
+				'timeout'          => 30,
+				'connect_timeout'  => 10,
+				// Not followed: the URL was validated, a Location hop would not be.
+				'follow_redirects' => false,
+				'useragent'        => $user_agent,
+				'verify'           => ABSPATH . WPINC . '/certificates/ca-bundle.crt',
+				'max_bytes'        => self::PREFETCH_MAX_BYTES,
+			);
+
+			try {
+				$responses = call_user_func( array( $requests_class, 'request_multiple' ), $requests, $options );
+			} catch ( \Exception $e ) {
+				return $out;
+			}
+
+			foreach ( (array) $responses as $url => $response ) {
+				if ( ! is_object( $response ) || ! isset( $response->status_code, $response->body ) ) {
+					continue;
 				}
 
-				curl_multi_close( $multi );
+				$body = $response->body;
+
+				if ( in_array( (int) $response->status_code, array( 200, 206 ), true ) && is_string( $body ) && '' !== $body && strlen( $body ) < self::PREFETCH_MAX_BYTES ) {
+					$out[ $url ] = $body;
+				}
 			}
+
+			return $out;
 		}
 
 		/**
@@ -565,14 +554,201 @@ if ( ! class_exists( 'Wdkit_Import_Images' ) ) {
 		 * @param string $file_name Name the file will be stored under.
 		 * @return bool True when the body looks like the image it claims to be.
 		 */
-		private static function is_image_payload( $body, $file_name ) {
+		public static function is_image_payload( $body, $file_name ) {
 
 			if ( preg_match( '/\.svg$/i', $file_name ) ) {
 				// Cheap structural check: an SVG has to contain an <svg> element.
-				return (bool) preg_match( '/<svg[\s>]/i', substr( $body, 0, 4096 ) );
+				if ( ! preg_match( '/<svg[\s>]/i', substr( $body, 0, 4096 ) ) ) {
+					return false;
+				}
+
+				// SVG is markup served from this site's own origin, so refuse any file that carries
+				// active content (scripts, event handlers, javascript: URLs, embedded HTML/entities).
+				// A refused file is simply not imported; kit icons never need any of this.
+				if ( preg_match( '/<\s*(?:script|foreignObject|iframe|embed|object|handler)\b|\bon[a-z]+\s*=|(?:java|vb)script\s*:|<!ENTITY|xlink:href\s*=\s*["\']?\s*data:(?!image\/(?:png|jpe?g|gif|webp);)/i', $body ) ) {
+					return false;
+				}
+
+				// The regex above cannot see through entity-encoded or namespaced payloads
+				// (`&#106;avascript:`, `<x:script xmlns:x=...>`), so the parsed tree is checked
+				// against an allowlist as well: the parser decodes entities and resolves namespaces.
+				return self::is_safe_svg_tree( $body );
 			}
 
 			return false !== @getimagesizefromstring( $body ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- malformed input is the case being detected.
+		}
+
+		/**
+		 * Run a WordPress download with MAX_IMAGE_BYTES enforced while streaming.
+		 *
+		 * Wraps download_url()/media_sideload_image(): the request is capped at the limit + 1
+		 * byte so an oversized file is detected (and refused, never truncated into a corrupt
+		 * image) without being downloaded in full, and the site URL is kept out of the
+		 * User-Agent.
+		 *
+		 * @since 2.8.6
+		 *
+		 * @param string   $url      URL being downloaded (already validated by the caller).
+		 * @param callable $download Performs the download; its return value is passed back.
+		 * @return mixed The callback's return value, or WP_Error when the file is too large.
+		 */
+		public static function with_download_cap( $url, $download ) {
+			$limit    = self::MAX_IMAGE_BYTES;
+			$too_big  = false;
+			$cap_args = static function ( $args, $request_url ) use ( $url, $limit ) {
+				if ( $request_url === $url ) {
+					$args['limit_response_size'] = $limit + 1;
+					$args['user-agent']          = 'WordPress/' . get_bloginfo( 'version' );
+				}
+				return $args;
+			};
+			$cap_file = static function ( $file ) use ( $limit, &$too_big, &$downloaded ) {
+				// Only the file this wrapper downloaded; any other sideload that happens to run
+				// inside the callback (a plugin on add_attachment, say) is left alone.
+				if ( is_array( $file ) && ! empty( $file['tmp_name'] ) && in_array( $file['tmp_name'], $downloaded, true ) && (int) @filesize( $file['tmp_name'] ) > $limit ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+					$too_big       = true;
+					$file['error'] = __( 'The remote file is too large.', 'wdesignkit' );
+				}
+				return $file;
+			};
+
+			// download_url() streams to a temp file named in the request args; remember it so
+			// the size check above applies to this download only.
+			$downloaded = array();
+			$track_file = static function ( $response, $args, $request_url ) use ( $url, &$downloaded ) {
+				if ( $request_url === $url && ! empty( $args['filename'] ) ) {
+					$downloaded[] = $args['filename'];
+				}
+				return $response;
+			};
+
+			add_filter( 'http_request_args', $cap_args, 10, 2 );
+			add_filter( 'http_response', $track_file, 10, 3 );
+			add_filter( 'wp_handle_sideload_prefilter', $cap_file );
+			// Pin every hop to a validated address and refuse internal ones (CGNAT included),
+			// redirects followed by the HTTP API too.
+			if ( function_exists( 'wdesignkit_curl_pin_validated_ip' ) ) {
+				add_action( 'http_api_curl', 'wdesignkit_curl_pin_validated_ip', 10, 3 );
+			}
+			try {
+				$result = call_user_func( $download );
+			} finally {
+				remove_filter( 'http_request_args', $cap_args, 10 );
+				remove_filter( 'http_response', $track_file, 10 );
+				remove_filter( 'wp_handle_sideload_prefilter', $cap_file );
+				remove_action( 'http_api_curl', 'wdesignkit_curl_pin_validated_ip', 10 );
+			}
+
+			if ( $too_big && ! is_wp_error( $result ) ) {
+				return new WP_Error( 'wdkit_file_too_large', __( 'The remote file is too large.', 'wdesignkit' ) );
+			}
+
+			return $result;
+		}
+
+		/**
+		 * Allowlist check of a parsed SVG document.
+		 *
+		 * Refuses the file when it holds any element outside a plain-graphics allowlist, any
+		 * element outside the SVG namespace, any event-handler attribute, any animation that
+		 * targets a link/href, or any URL-bearing attribute whose decoded value is not a local
+		 * reference or an http(s)/raster data URL.
+		 *
+		 * @since 2.8.6
+		 *
+		 * @param string $body SVG markup.
+		 * @return bool
+		 */
+		private static function is_safe_svg_tree( $body ) {
+			if ( ! class_exists( 'DOMDocument' ) ) {
+				return false; // Cannot prove it safe.
+			}
+
+			$allowed = array(
+				'svg', 'g', 'defs', 'symbol', 'use', 'title', 'desc', 'metadata', 'style',
+				'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'text', 'tspan', 'textpath',
+				'lineargradient', 'radialgradient', 'stop', 'pattern', 'clippath', 'mask', 'marker', 'image',
+				'filter', 'feblend', 'fecolormatrix', 'fecomponenttransfer', 'fecomposite', 'feconvolvematrix',
+				'fediffuselighting', 'fedisplacementmap', 'fedistantlight', 'fedropshadow', 'feflood', 'fefunca',
+				'fefuncb', 'fefuncg', 'fefuncr', 'fegaussianblur', 'feimage', 'femerge', 'femergenode',
+				'femorphology', 'feoffset', 'fepointlight', 'fespecularlighting', 'fespotlight', 'fetile',
+				'feturbulence', 'switch', 'view',
+			);
+			$url_attrs = array( 'href', 'xlink:href', 'src', 'from', 'to', 'values', 'by' );
+			$svg_ns    = 'http://www.w3.org/2000/svg';
+
+			$previous = libxml_use_internal_errors( true );
+			$doc      = new DOMDocument();
+			$loaded   = $doc->loadXML( $body, LIBXML_NONET );
+			libxml_clear_errors();
+			libxml_use_internal_errors( $previous );
+
+			if ( ! $loaded || ! $doc->documentElement ) {
+				return false;
+			}
+
+			// A plain public DOCTYPE (Illustrator exports one) is harmless; one that declares an
+			// internal subset or entities is what entity-based bypasses rely on.
+			if ( null !== $doc->doctype && ( '' !== trim( (string) $doc->doctype->internalSubset ) || $doc->doctype->entities->length > 0 ) ) {
+				return false;
+			}
+
+			// Editor metadata namespaces (Inkscape, Sodipodi, RDF/Dublin Core, Adobe). Browsers
+			// treat these as inert unknown elements, so they are allowed but not allowlisted by
+			// name; their attributes are still checked below. Any other namespace - XHTML above
+			// all, where a namespaced <script> would run - is refused.
+			$inert_ns = array(
+				'http://www.inkscape.org/namespaces/inkscape',
+				'http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd',
+				'http://www.w3.org/1999/02/22-rdf-syntax-ns#',
+				'http://purl.org/dc/elements/1.1/',
+				'http://creativecommons.org/ns#',
+				'http://web.resource.org/cc/',
+				'http://ns.adobe.com/AdobeIllustrator/10.0/',
+				'http://ns.adobe.com/AdobeSVGViewerExtensions/3.0/',
+				'http://ns.adobe.com/Extensibility/1.0/',
+				'http://ns.adobe.com/Graphs/1.0/',
+				'http://ns.adobe.com/SaveForWeb/1.0/',
+				'http://ns.adobe.com/Variables/1.0/',
+				'http://ns.adobe.com/ImageReplacement/1.0/',
+				'http://ns.adobe.com/xap/1.0/',
+			);
+
+			foreach ( $doc->getElementsByTagName( '*' ) as $node ) {
+				$ns    = (string) $node->namespaceURI;
+				$inert = in_array( $ns, $inert_ns, true );
+				if ( '' !== $ns && $svg_ns !== $ns && ! $inert ) {
+					return false;
+				}
+				if ( ! $inert && ! in_array( strtolower( $node->localName ), $allowed, true ) ) {
+					return false;
+				}
+				foreach ( $node->attributes as $attr ) {
+					$name = strtolower( $attr->nodeName );
+					if ( 0 === strpos( $attr->localName ? strtolower( $attr->localName ) : $name, 'on' ) ) {
+						return false;
+					}
+					if ( ! in_array( $name, $url_attrs, true ) && 'href' !== strtolower( (string) $attr->localName ) ) {
+						continue;
+					}
+					// Decoded by the parser; strip whitespace/control characters browsers ignore.
+					$value = strtolower( preg_replace( '/[\x00-\x20]+/', '', (string) $attr->value ) );
+					if ( '' === $value || '#' === $value[0] ) {
+						continue;
+					}
+					if ( in_array( $name, array( 'from', 'to', 'values', 'by' ), true ) ) {
+						if ( preg_match( '/(?:java|vb)script:|data:/', $value ) ) {
+							return false;
+						}
+						continue;
+					}
+					if ( ! preg_match( '#^(?:https?://|data:image/(?:png|jpe?g|gif|webp);)#', $value ) ) {
+						return false;
+					}
+				}
+			}
+
+			return true;
 		}
 
 		/**

@@ -67,7 +67,7 @@ if ( ! class_exists( 'Wdkit_Data_Hooks' ) ) {
 					'builder'            => true,
 					'template'           => true,
 					'gutenberg_builder'  => true,
-					'gutenberg_core_builder' => false,
+					'gutenberg_core_builder' => true,
 					'elementor_builder'  => true,
 					// Bricks is a theme, so only default it on when it is the active parent theme.
 					'bricks_builder'     => 'bricks' === get_template(),

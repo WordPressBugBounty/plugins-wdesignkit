@@ -75,7 +75,7 @@ if ( ! class_exists( 'Wdkit_Copy_Paste_Ajax' ) ) {
 		public function wdkit_cp_check_widgets() {
 
 			// Verify nonce.
-			if ( ! check_ajax_referer( 'wdkit_nonce', 'kit_nonce', false ) ) {
+			if ( ! ( check_ajax_referer( 'wdkit_cp_nonce', 'kit_nonce', false ) || check_ajax_referer( 'wdkit_nonce', 'kit_nonce', false ) ) ) {
 				wp_send_json_error( array( 'message' => __( 'Security check failed.', 'wdesignkit' ) ), 403 );
 				return;
 			}
@@ -275,7 +275,7 @@ if ( ! class_exists( 'Wdkit_Copy_Paste_Ajax' ) ) {
 
 			// Verify nonce (do not die on first call so we control the
 			// response shape).
-			if ( ! check_ajax_referer( 'wdkit_nonce', 'kit_nonce', false ) ) {
+			if ( ! ( check_ajax_referer( 'wdkit_cp_nonce', 'kit_nonce', false ) || check_ajax_referer( 'wdkit_nonce', 'kit_nonce', false ) ) ) {
 				wp_send_json_error( array( 'message' => __( 'Security check failed.', 'wdesignkit' ) ), 403 );
 				return;
 			}
@@ -316,9 +316,82 @@ if ( ! class_exists( 'Wdkit_Copy_Paste_Ajax' ) ) {
 
 			$data = array( $decoded );
 			$data = $this->wdkit_replace_element_ids( $data );
-			$data = $this->wdkit_import_media( $data );
+			// Elementor's importer saves whatever the remote URL returns (an HTML page reached via a
+			// redirect lands as "image.png"). Run the same payload check the kit importer uses on
+			// every file written during this paste, and refuse anything that is not a real image.
+			if ( ! class_exists( 'Wdkit_Import_Images' ) ) {
+				require_once WDKIT_INCLUDES . 'admin/class-wdkit-import-images.php';
+			}
+			$rejected      = false;
+			$payload_guard = static function ( $upload ) use ( &$rejected ) {
+				if ( is_array( $upload ) && isset( $upload['bits'], $upload['name'] ) && ! Wdkit_Import_Images::is_image_payload( $upload['bits'], $upload['name'] ) ) {
+					$rejected = true;
+					return __( 'The downloaded file is not a valid image.', 'wdesignkit' );
+				}
+				return $upload;
+			};
+			// Elementor still inserts an attachment row when the file write is refused (no file,
+			// empty MIME, its source-image hash saved), and later pastes of the same URL reuse
+			// it. Collect every attachment created during this paste so broken ones can be removed.
+			$created         = array();
+			$track_attachment = static function ( $attachment_id ) use ( &$created ) {
+				$created[] = (int) $attachment_id;
+			};
+			add_filter( 'wp_upload_bits', $payload_guard );
+			add_action( 'add_attachment', $track_attachment );
+			try {
+				$data = $this->wdkit_import_media( $data );
+			} finally {
+				remove_filter( 'wp_upload_bits', $payload_guard );
+				remove_action( 'add_attachment', $track_attachment );
+			}
+
+			$removed = array();
+			foreach ( $created as $attachment_id ) {
+				$file = get_attached_file( $attachment_id );
+				$mime = (string) get_post_mime_type( $attachment_id );
+				if ( empty( $file ) || ! file_exists( $file ) || 0 !== strpos( $mime, 'image/' ) ) {
+					$removed[ $attachment_id ] = (string) wp_get_attachment_url( $attachment_id );
+					delete_post_meta( $attachment_id, '_elementor_source_image_hash' );
+					wp_delete_attachment( $attachment_id, true );
+				}
+			}
+
+			// One bad image must not sink the whole paste: the rest is pasted, and any media
+			// control that pointed at a removed attachment is emptied instead of left dangling.
+			if ( ! empty( $removed ) ) {
+				$data = self::wdkit_cp_blank_removed_media( $data, $removed );
+			}
 
 			wp_send_json_success( $data );
+		}
+
+		/**
+		 * Empty every `{ id, url }` media value that points at an attachment removed after a
+		 * failed paste download.
+		 *
+		 * @since 2.8.6
+		 *
+		 * @param mixed $node    Pasted element data, walked recursively.
+		 * @param array $removed Removed attachment id => its former URL.
+		 * @return mixed
+		 */
+		private static function wdkit_cp_blank_removed_media( $node, $removed ) {
+			if ( ! is_array( $node ) ) {
+				return $node;
+			}
+
+			if ( isset( $node['id'] ) && isset( $removed[ (int) $node['id'] ] ) && array_key_exists( 'url', $node ) ) {
+				$node['id']  = '';
+				$node['url'] = '';
+				return $node;
+			}
+
+			foreach ( $node as $key => $child ) {
+				$node[ $key ] = self::wdkit_cp_blank_removed_media( $child, $removed );
+			}
+
+			return $node;
 		}
 
 		/**

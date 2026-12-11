@@ -9,6 +9,12 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
+// Abilities need the WordPress Abilities API (WordPress 6.9+); the loader only includes this
+// file when it exists, the guard keeps the file safe on its own.
+if (!function_exists('wp_register_ability')) {
+    return;
+}
+
 wp_register_ability('wdesignkit/import-widget', [
     'label'       => __('Import WDesignKit Widget', 'wdesignkit'),
     'description' => __(
@@ -224,7 +230,7 @@ function wdesignkit_mcp_import_widget(array $input): array {
         $img_resp = wdesignkit_safe_remote_get($image_url, ['timeout' => 30]);
         if (!is_wp_error($img_resp)) {
             $img_bytes    = (string) wp_remote_retrieve_body($img_resp);
-            $img_ext      = pathinfo(parse_url($image_url, PHP_URL_PATH) ?: '', PATHINFO_EXTENSION) ?: 'png';
+            $img_ext      = pathinfo(wp_parse_url($image_url, PHP_URL_PATH) ?: '', PATHINFO_EXTENSION) ?: 'png';
             $image_source = 'downloaded';
         }
     }
@@ -285,8 +291,8 @@ function wdesignkit_mcp_import_widget_rmdir(string $dir): void {
         if (is_dir($path)) {
             wdesignkit_mcp_import_widget_rmdir($path);
         } else {
-            @unlink($path);
+            wp_delete_file($path);
         }
     }
-    @rmdir($dir);
+    @rmdir($dir); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- local uploads dir; WP_Filesystem would trigger FTP credential prompts.
 }

@@ -244,7 +244,7 @@ if ( ! class_exists( 'Posimyth_Consent_Notice' ) ) {
 				<?php
 				printf(
 					/* translators: %s: product name */
-					esc_html__( 'Help make %s faster and more stable. Share basic, non-sensitive info so we can catch conflicts and ship fixes quicker. No personal data, ever.', 'wdesignkit' ),
+					esc_html__( 'Help make %s faster and more stable. Share your site URL, WordPress/PHP versions, active theme, plugins and feature usage so we can catch conflicts and ship fixes quicker. Off unless you allow it.', 'wdesignkit' ),
 					'<strong>' . esc_html( $name ) . '</strong>'
 				);
 				?>

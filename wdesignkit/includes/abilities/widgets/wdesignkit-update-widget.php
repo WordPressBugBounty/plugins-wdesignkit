@@ -9,6 +9,12 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
+// Abilities need the WordPress Abilities API (WordPress 6.9+); the loader only includes this
+// file when it exists, the guard keeps the file safe on its own.
+if (!function_exists('wp_register_ability')) {
+    return;
+}
+
 wp_register_ability('wdesignkit/update-widget', [
     'label'       => __('Update WDesignKit Widget', 'wdesignkit'),
     'description' => __(
@@ -532,7 +538,7 @@ function wdesignkit_mcp_update_widget(array $input): array {
 
     // Bump the directory mtime so list-widgets reflects the change immediately
     if (!empty($files_updated)) {
-        @touch($widget_dir);
+        @touch($widget_dir); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_touch -- local uploads dir; WP_Filesystem would trigger FTP credential prompts.
     }
 
     // Collect current widget identity for the response

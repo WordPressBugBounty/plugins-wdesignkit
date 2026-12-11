@@ -534,7 +534,9 @@ if ( ! class_exists( 'Wdkit_Import_Posts' ) ) {
 					),
 				),
 				'categories' => array(
+					/* translators: %s: business name. */
 					sprintf( __( 'About %s', 'wdesignkit' ), $name ),
+					/* translators: %s: business type, e.g. Bakery. */
 					sprintf( __( '%s Insights', 'wdesignkit' ), $type ),
 					__( 'Process & Quality', 'wdesignkit' ),
 					__( 'Customer Stories', 'wdesignkit' ),

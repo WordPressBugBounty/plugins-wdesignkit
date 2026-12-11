@@ -172,7 +172,7 @@ if ( ! class_exists( 'Wdkit_Review_Form' ) ) {
 				'headers' => [
 					'Content-Type' => 'application/json',
 				],
-				'body'    => json_encode($detail),
+				'body'    => wp_json_encode($detail),
 			]);
 		
 			if (is_wp_error($response)) {

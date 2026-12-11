@@ -9,6 +9,12 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
+// Abilities need the WordPress Abilities API (WordPress 6.9+); the loader only includes this
+// file when it exists, the guard keeps the file safe on its own.
+if (!function_exists('wp_register_ability')) {
+    return;
+}
+
 wp_register_ability('wdesignkit/push-widget', [
     'label'       => __('Push WDesignKit Widget to Cloud', 'wdesignkit'),
     'description' => __(
@@ -69,7 +75,6 @@ wp_register_ability('wdesignkit/push-widget', [
 
 function wdesignkit_mcp_push_widget(array $input): array {
     // Timeout guard: cloud push uses a 60s HTTP timeout; set PHP limit beyond that.
-    wdesignkit_mcp_set_time_limit(90);
 
     if (!defined('WDKIT_BUILDER_PATH') || !defined('WDKIT_SERVER_API_URL')) {
         return ['success' => false, 'message' => 'WDesignKit plugin is not active.'];
@@ -235,7 +240,7 @@ function wdesignkit_mcp_push_widget(array $input): array {
 
     if (200 !== (int) $status || empty($data['success'])) {
         $raw_msg = is_array($data) ? ($data['massage'] ?? $data['message'] ?? null) : null;
-        $msg     = is_string($raw_msg) ? $raw_msg : (is_null($raw_msg) ? "Cloud returned status {$status}." : json_encode($raw_msg));
+        $msg     = is_string($raw_msg) ? $raw_msg : (is_null($raw_msg) ? "Cloud returned status {$status}." : wp_json_encode($raw_msg));
 
         // Enrich version-rejection errors with actionable guidance.
         // The cloud returns "Not allowed version number" when the incoming w_version

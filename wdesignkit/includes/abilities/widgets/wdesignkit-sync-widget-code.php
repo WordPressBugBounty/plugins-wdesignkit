@@ -9,6 +9,12 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
+// Abilities need the WordPress Abilities API (WordPress 6.9+); the loader only includes this
+// file when it exists, the guard keeps the file safe on its own.
+if (!function_exists('wp_register_ability')) {
+    return;
+}
+
 wp_register_ability('wdesignkit/sync-widget-code', [
     'label'       => __('Sync WDesignKit Widget Code', 'wdesignkit'),
     'description' => __(
@@ -86,7 +92,6 @@ wp_register_ability('wdesignkit/sync-widget-code', [
 ]);
 
 function wdesignkit_mcp_sync_widget_code(array $input): array {
-    wdesignkit_mcp_set_time_limit(90);
 
     if (!defined('WDKIT_BUILDER_PATH')) {
         return ['success' => false, 'message' => 'WDesignKit plugin is not active.'];

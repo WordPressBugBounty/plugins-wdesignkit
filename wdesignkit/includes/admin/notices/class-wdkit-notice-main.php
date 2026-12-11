@@ -69,8 +69,11 @@ if ( ! class_exists( 'Wdkit_Notice_Main' ) ) {
 				include WDKIT_PATH . 'includes/admin/notices/class-wdkit-plugin-page.php';
 				include WDKIT_PATH . 'includes/admin/notices/class-wdkit-user-prompts.php';
 
-				/** Black Friday Notice */
-				include WDKIT_PATH . 'includes/admin/notices/class-wdkit-bf-banner.php';
+				/*
+				 * Sale banner (class-wdkit-bf-banner.php) is off: the Cyber Monday 2026 sale has
+				 * ended and the banner has no end date of its own. Include it again, with the next
+				 * campaign's content, when there is a new sale to announce.
+				 */
 			}
 
 			/*
@@ -102,8 +105,8 @@ if ( ! class_exists( 'Wdkit_Notice_Main' ) ) {
 
 			if ( empty( get_option( 'wdkit_unique_id' ) ) ) {
 
-				$year = substr(date('Y'), -2);
-				$number = mt_rand() / mt_getrandmax();
+				$year = substr(gmdate('Y'), -2);
+				$number = wp_rand( 0, 1000000 ) / 1000000;
 				$base36 = base_convert( substr((string)$number, 2), 10, 36 );
 				$uid = substr($base36, 0, 8);
 				$wdkit_unique_id = $year . '-' . $uid;

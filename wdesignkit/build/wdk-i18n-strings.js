@@ -7,7 +7,7 @@
  * is named *.min.js). Also loads the JS translations at runtime via
  * wp_set_script_translations().
  *
- * 1241 strings.
+ * 1244 strings.
  */
 
 ( function () {
@@ -645,7 +645,7 @@
 	__( "Note: Replacing this template will erase your current design. This action is irreversible, and the old design will be permanently lost.", "wdesignkit" );
 	__( "Note: This button will delete all of WDesignKit's settings from Database. You will then need to enter all your settings again. You can also do this before deactivating/deinstalling WDesignKit if you wish.", "wdesignkit" );
 	__( "Note: This new widget will have unique class, So It will work independently from previous widget.", "wdesignkit" );
-	__( "Note: This setup installs the required plugins and theme. It may replace your current settings, so we recommend ", "wdesignkit" );
+	__( "Note: This setup installs the required plugins and theme, and sets your existing published pages to draft (they are not deleted). We recommend ", "wdesignkit" );
 	__( "Note: This will apply universal design elements, including typography, colors, spacing, and component styling, across all projects. Ensure compatibility with existing styles to maintain design consistency.", "wdesignkit" );
 	__( "Notice Type", "wdesignkit" );
 	__( "Now pick the images for your site - choose from the library, or upload your own.", "wdesignkit" );
@@ -1015,6 +1015,7 @@
 	__( "This Widget got disabled until you have more credits to make it active.", "wdesignkit" );
 	__( "This Widget is Deactivated ", "wdesignkit" );
 	__( "This Workspace is Deactivated", "wdesignkit" );
+	__( "This control is not supported inside a Core repeater. Use it outside the repeater instead.", "wdesignkit" );
 	__( "This feature is available for Starter, Professional, Studio, and Agency Bundle in Yearly & Lifetime plans.", "wdesignkit" );
 	__( "This is only a visual preview. The real website will be created with your details in the next step.", "wdesignkit" );
 	__( "This sticky header template is built using Elementor Pro's Navigation Menu widget, which is only available with the Pro version. To use this template and unlock its full potential, you'll need to have Elementor Pro installed and activated.", "wdesignkit" );
@@ -1108,6 +1109,7 @@
 	__( "We couldn’t save your snippet. Please try again.", "wdesignkit" );
 	__( "We have downloaded your selected snippet. Now you can use it in your code snippets.", "wdesignkit" );
 	__( "We save this info so it auto-fills the next time you import a kit.", "wdesignkit" );
+	__( "We're getting everything ready. Please wait while we import your widget.", "wdesignkit" );
 	__( "We're getting everything ready. Please wait while we install the required plugins and import your template.", "wdesignkit" );
 	__( "We're getting everything ready. Please wait while we install the required plugins and import your widget.", "wdesignkit" );
 	__( "We've upgraded the widget from", "wdesignkit" );
@@ -1121,6 +1123,7 @@
 	__( "What next?", "wdesignkit" );
 	__( "What's the best email for customers to reach you at?", "wdesignkit" );
 	__( "What’s New?", "wdesignkit" );
+	__( "When on, the last remaining repeater item can't be removed, so there is always at least one item.", "wdesignkit" );
 	__( "Where can people find you? Share your address so visitors always know right where to go.", "wdesignkit" );
 	__( "Whether to add nofollow attribute.", "wdesignkit" );
 	__( "Whether to allow alpha channel.", "wdesignkit" );
@@ -1133,7 +1136,6 @@
 	__( "Whether to enable the 12 Hours Time.", "wdesignkit" );
 	__( "Whether to open the url in the same tab or in a new one.", "wdesignkit" );
 	__( "Whether to prevent deleting the first notice.", "wdesignkit" );
-	__( "Whether to prevent deleting the first repeater field. To keep at least one repeater field.", "wdesignkit" );
 	__( "Whether to select the parent class.", "wdesignkit" );
 	__( "White Label", "wdesignkit" );
 	__( "Why Do I Need The Plus Addons for Elementor?", "wdesignkit" );
@@ -1148,6 +1150,7 @@
 	__( "Widget Created Successfully", "wdesignkit" );
 	__( "Widget Creation Fail !", "wdesignkit" );
 	__( "Widget Deactivated", "wdesignkit" );
+	__( "Widget Download Failed", "wdesignkit" );
 	__( "Widget Downloaded Successfully", "wdesignkit" );
 	__( "Widget Downloading", "wdesignkit" );
 	__( "Widget Exported Fail", "wdesignkit" );

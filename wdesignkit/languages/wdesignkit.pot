@@ -2,21 +2,21 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: WDesignKit – AI Website Builder for WordPress with MCP & AI Widget Builder 2.8.5\n"
+"Project-Id-Version: WDesignKit – AI Website Builder with MCP & AI Widget Builder 2.8.6\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wdesignkit\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-02T04:27:55+00:00\n"
+"POT-Creation-Date: 2026-12-11T12:06:14+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wdesignkit\n"
 
 #. Plugin Name of the plugin
 #: wdesignkit.php
-msgid "WDesignKit – AI Website Builder for WordPress with MCP & AI Widget Builder"
+msgid "WDesignKit – AI Website Builder with MCP & AI Widget Builder"
 msgstr ""
 
 #. Plugin URI of the plugin
@@ -39,67 +39,67 @@ msgstr ""
 msgid "https://posimyth.com/"
 msgstr ""
 
-#: includes/abilities/auth/wdesignkit-login-status.php:13
+#: includes/abilities/auth/wdesignkit-login-status.php:19
 msgid "Get WDesignKit Login Status"
 msgstr ""
 
-#: includes/abilities/auth/wdesignkit-login-status.php:14
+#: includes/abilities/auth/wdesignkit-login-status.php:20
 msgid "Checks whether the user is logged in to WDesignKit cloud. Returns login status, email, token validity, expiry time, and widget credit limits. Cloud operations like pushing widgets to marketplace require login."
 msgstr ""
 
-#: includes/abilities/auth/wdesignkit-login.php:13
+#: includes/abilities/auth/wdesignkit-login.php:19
 msgid "Login to WDesignKit Cloud"
 msgstr ""
 
-#: includes/abilities/auth/wdesignkit-login.php:14
+#: includes/abilities/auth/wdesignkit-login.php:20
 msgid "Authenticates the user against the WDesignKit cloud using email and password, and stores the session token locally. Use remember_me: true for a 90-day session; false (default) for a 1-day session."
 msgstr ""
 
-#: includes/abilities/auth/wdesignkit-login.php:67
+#: includes/abilities/auth/wdesignkit-login.php:73
 msgid "Login to WDesignKit Cloud with API Key"
 msgstr ""
 
-#: includes/abilities/auth/wdesignkit-login.php:68
+#: includes/abilities/auth/wdesignkit-login.php:74
 msgid "Authenticates the user against the WDesignKit cloud using a personal API token (instead of email and password), and stores the session locally. Useful for automation and CI workflows."
 msgstr ""
 
-#: includes/abilities/auth/wdesignkit-login.php:113
+#: includes/abilities/auth/wdesignkit-login.php:119
 msgid "Login / Sign Up to WDesignKit Cloud via Google or Facebook"
 msgstr ""
 
-#: includes/abilities/auth/wdesignkit-login.php:114
+#: includes/abilities/auth/wdesignkit-login.php:120
 msgid "Completes a WDesignKit Google or Facebook OAuth login/signup using the state code produced after the user authorises in the OAuth browser popup. Covers Login with Google, Login with Facebook, Sign Up with Google, and Sign Up with Facebook — all share the same backend endpoint."
 msgstr ""
 
-#: includes/abilities/auth/wdesignkit-login.php:161
+#: includes/abilities/auth/wdesignkit-login.php:167
 msgid "Sign Up for WDesignKit Cloud"
 msgstr ""
 
-#: includes/abilities/auth/wdesignkit-login.php:162
+#: includes/abilities/auth/wdesignkit-login.php:168
 msgid "Creates a new WDesignKit cloud account with a full name, email address, and password, then stores the session token locally so cloud features are immediately available."
 msgstr ""
 
-#: includes/abilities/auth/wdesignkit-login.php:214
+#: includes/abilities/auth/wdesignkit-login.php:220
 msgid "WDesignKit Cloud Forgot Password"
 msgstr ""
 
-#: includes/abilities/auth/wdesignkit-login.php:215
+#: includes/abilities/auth/wdesignkit-login.php:221
 msgid "Sends a password reset email to the specified WDesignKit cloud account address. This is a read-only operation — no local session is modified."
 msgstr ""
 
-#: includes/abilities/auth/wdesignkit-login.php:258
+#: includes/abilities/auth/wdesignkit-login.php:264
 msgid "Logout from WDesignKit Cloud"
 msgstr ""
 
-#: includes/abilities/auth/wdesignkit-login.php:259
+#: includes/abilities/auth/wdesignkit-login.php:265
 msgid "Logs the currently authenticated user out of WDesignKit cloud. Deletes the local session transient, calls the cloud logout endpoint to invalidate the token, and clears the cached licence data."
 msgstr ""
 
-#: includes/abilities/auth/wdesignkit-login.php:295
+#: includes/abilities/auth/wdesignkit-login.php:301
 msgid "Get WDesignKit Social Login URL"
 msgstr ""
 
-#: includes/abilities/auth/wdesignkit-login.php:296
+#: includes/abilities/auth/wdesignkit-login.php:302
 msgid "Generates a Google or Facebook OAuth authorisation URL and a unique state token. Step 1 of social login: open the returned auth_url in a browser popup for the user to authorise, then pass the state to wdesignkit/social-login (Step 2) once the popup closes."
 msgstr ""
 
@@ -113,748 +113,760 @@ msgstr ""
 msgid "The \"%s\" parameter contains a path segment that is not allowed. Pass a plain name without directory separators or \"..\"."
 msgstr ""
 
-#: includes/abilities/class-wdk-ability-main.php:220
+#: includes/abilities/class-wdk-ability-main.php:281
+#: includes/abilities/class-wdk-ability-main.php:326
 msgid "The requested URL resolves to a disallowed or internal address."
 msgstr ""
 
-#: includes/abilities/class-wdk-ability-main.php:1376
-#: includes/admin/class-wdkit-enqueue.php:535
+#: includes/abilities/class-wdk-ability-main.php:320
+msgid "Too many redirects."
+msgstr ""
+
+#: includes/abilities/class-wdk-ability-main.php:333
+#: includes/admin/class-api.php:4546
+#: includes/admin/class-wdkit-import-images.php:610
+#: includes/admin/class-wdkit-import-images.php:643
+msgid "The remote file is too large."
+msgstr ""
+
+#: includes/abilities/class-wdk-ability-main.php:1483
+#: includes/admin/class-wdkit-enqueue.php:546
 msgid "WDesignKit"
 msgstr ""
 
-#: includes/abilities/class-wdk-ability-main.php:1377
+#: includes/abilities/class-wdk-ability-main.php:1484
 msgid "Abilities for WDesignKit widget management and settings."
 msgstr ""
 
-#: includes/abilities/code-snippets/wdesignkit-browse-snippets.php:15
+#: includes/abilities/code-snippets/wdesignkit-browse-snippets.php:21
 msgid "Browse WDesignKit Code Snippets"
 msgstr ""
 
-#: includes/abilities/code-snippets/wdesignkit-browse-snippets.php:16
+#: includes/abilities/code-snippets/wdesignkit-browse-snippets.php:22
 msgid "Lists code snippets available in the WDesignKit public marketplace. Supports filtering by search keyword, category/term, tags, plugins, free/pro status, and snippet type. All filter operations (Apply, Update, Remove single, Clear all) are different argument combinations on this one call."
 msgstr ""
 
-#: includes/abilities/code-snippets/wdesignkit-delete-snippet-everywhere.php:13
+#: includes/abilities/code-snippets/wdesignkit-delete-snippet-everywhere.php:19
 msgid "Delete WDesignKit Snippet Everywhere"
 msgstr ""
 
-#: includes/abilities/code-snippets/wdesignkit-delete-snippet-everywhere.php:14
+#: includes/abilities/code-snippets/wdesignkit-delete-snippet-everywhere.php:20
 msgid "Atomically deletes a code snippet from both local site storage (file-based or post-based) AND the WDesignKit cloud marketplace in a single call. Requires confirm: true and cloud login for the cloud side. Supports dry_run preview."
 msgstr ""
 
-#: includes/abilities/code-snippets/wdesignkit-delete-snippet.php:13
+#: includes/abilities/code-snippets/wdesignkit-delete-snippet.php:19
 msgid "Delete WDesignKit Cloud Snippet"
 msgstr ""
 
-#: includes/abilities/code-snippets/wdesignkit-delete-snippet.php:14
+#: includes/abilities/code-snippets/wdesignkit-delete-snippet.php:20
 msgid "Deletes a snippet from the WDesignKit cloud marketplace by its cloud snippet ID. This removes the snippet from the cloud only — the local nxt-code-snippet WordPress post (if any) is NOT affected. Requires cloud login and confirm: true."
 msgstr ""
 
-#: includes/abilities/code-snippets/wdesignkit-download-snippet.php:13
+#: includes/abilities/code-snippets/wdesignkit-download-snippet.php:19
 msgid "Download WDesignKit Marketplace Snippet"
 msgstr ""
 
-#: includes/abilities/code-snippets/wdesignkit-download-snippet.php:14
+#: includes/abilities/code-snippets/wdesignkit-download-snippet.php:20
 msgid "Downloads a code snippet from the WDesignKit marketplace and installs it as a local nxt-code-snippet WordPress post. Free snippets do not require login; pro snippets require cloud login and an active licence. Returns the new post ID on success."
 msgstr ""
 
-#: includes/abilities/code-snippets/wdesignkit-get-snippet-filter-options.php:17
+#: includes/abilities/code-snippets/wdesignkit-get-snippet-filter-options.php:23
 msgid "Get WDesignKit Snippet Filter Options"
 msgstr ""
 
-#: includes/abilities/code-snippets/wdesignkit-get-snippet-filter-options.php:18
+#: includes/abilities/code-snippets/wdesignkit-get-snippet-filter-options.php:24
 msgid "Returns the dynamic filter option values used by the code-snippet marketplace browse UI: category/term ids, plugin ids, and tag ids (with their display names). Use this to discover the valid ids to pass to wdesignkit/browse-snippets' category, plugins, and tags filters."
 msgstr ""
 
-#: includes/abilities/code-snippets/wdesignkit-get-snippet.php:13
+#: includes/abilities/code-snippets/wdesignkit-get-snippet.php:19
 msgid "Get WDesignKit Snippet Info"
 msgstr ""
 
-#: includes/abilities/code-snippets/wdesignkit-get-snippet.php:14
+#: includes/abilities/code-snippets/wdesignkit-get-snippet.php:20
 msgid "Returns the title and description of a locally stored code snippet by its WordPress post ID. Works with both post-based and file-based (Nexter Pro) snippet storage. No cloud login required."
 msgstr ""
 
-#: includes/abilities/code-snippets/wdesignkit-get-snippet.php:64
+#: includes/abilities/code-snippets/wdesignkit-get-snippet.php:70
 msgid "Get Existing WDesignKit Cloud Snippets"
 msgstr ""
 
-#: includes/abilities/code-snippets/wdesignkit-get-snippet.php:65
+#: includes/abilities/code-snippets/wdesignkit-get-snippet.php:71
 msgid "Fetches the current user's previously uploaded cloud snippets. Used when saving a snippet to check whether it already exists on the cloud and to obtain the cloud snippet ID for an update. Requires cloud login."
 msgstr ""
 
-#: includes/abilities/code-snippets/wdesignkit-import-snippet.php:13
+#: includes/abilities/code-snippets/wdesignkit-import-snippet.php:19
 msgid "Import WDesignKit Code Snippet"
 msgstr ""
 
-#: includes/abilities/code-snippets/wdesignkit-import-snippet.php:14
+#: includes/abilities/code-snippets/wdesignkit-import-snippet.php:20
 msgid "Imports a code snippet from a payload or file directly into the local site (supports both Nexter Pro file-based storage and legacy post-based storage). No cloud login required. Duplicate snippet names are declined by default unless overwrite: true is passed. Imported PHP snippets start deactivated for safety."
 msgstr ""
 
-#: includes/abilities/code-snippets/wdesignkit-list-local-snippets.php:13
+#: includes/abilities/code-snippets/wdesignkit-list-local-snippets.php:19
 msgid "List Local WDesignKit Code Snippets"
 msgstr ""
 
-#: includes/abilities/code-snippets/wdesignkit-list-local-snippets.php:14
+#: includes/abilities/code-snippets/wdesignkit-list-local-snippets.php:20
 msgid "Lists all locally installed code snippets. Supports both Nexter Pro file-based storage (WP_CONTENT_DIR/nexter-snippet-data/) and legacy WordPress post-based storage. Returns each snippet's ID, name, type, status, and storage type. The returned file_id or post_id can be used with wdesignkit/get-snippet-info, wdesignkit/save-snippet, and wdesignkit/update-snippet-details. No cloud login required."
 msgstr ""
 
-#: includes/abilities/code-snippets/wdesignkit-my-snippets.php:13
+#: includes/abilities/code-snippets/wdesignkit-my-snippets.php:19
 msgid "Get My WDesignKit Snippets"
 msgstr ""
 
-#: includes/abilities/code-snippets/wdesignkit-my-snippets.php:14
+#: includes/abilities/code-snippets/wdesignkit-my-snippets.php:20
 msgid "Lists the code snippets the current user has uploaded to the WDesignKit cloud marketplace. Supports search and pagination. Requires cloud login."
 msgstr ""
 
-#: includes/abilities/code-snippets/wdesignkit-my-snippets.php:67
+#: includes/abilities/code-snippets/wdesignkit-my-snippets.php:73
 msgid "Get My WDesignKit Favourite Snippets"
 msgstr ""
 
-#: includes/abilities/code-snippets/wdesignkit-my-snippets.php:68
+#: includes/abilities/code-snippets/wdesignkit-my-snippets.php:74
 msgid "Lists the code snippets the current user has marked as favourites on the WDesignKit cloud marketplace. Supports search and pagination. Requires cloud login."
 msgstr ""
 
-#: includes/abilities/code-snippets/wdesignkit-my-snippets.php:121
+#: includes/abilities/code-snippets/wdesignkit-my-snippets.php:127
 msgid "Favourite / Unfavourite WDesignKit Snippet"
 msgstr ""
 
-#: includes/abilities/code-snippets/wdesignkit-my-snippets.php:122
+#: includes/abilities/code-snippets/wdesignkit-my-snippets.php:128
 msgid "Marks or unmarks a WDesignKit marketplace snippet as a favourite for the current user. Requires cloud login."
 msgstr ""
 
-#: includes/abilities/code-snippets/wdesignkit-save-snippet.php:13
+#: includes/abilities/code-snippets/wdesignkit-save-snippet.php:19
 msgid "Save / Upload WDesignKit Snippet to Cloud"
 msgstr ""
 
-#: includes/abilities/code-snippets/wdesignkit-save-snippet.php:14
+#: includes/abilities/code-snippets/wdesignkit-save-snippet.php:20
 msgid "Reads a local nxt-code-snippet WordPress post by its post ID, packages all its meta fields, and uploads the snippet to the WDesignKit cloud marketplace. Use stype \"new\" for a first-time upload or \"existing\" with a snippet_id to update a previously uploaded snippet. Requires cloud login."
 msgstr ""
 
-#: includes/abilities/code-snippets/wdesignkit-save-snippet.php:94
+#: includes/abilities/code-snippets/wdesignkit-save-snippet.php:100
 msgid "Update WDesignKit Local Snippet Details"
 msgstr ""
 
-#: includes/abilities/code-snippets/wdesignkit-save-snippet.php:95
+#: includes/abilities/code-snippets/wdesignkit-save-snippet.php:101
 msgid "Updates the title and/or description of a local code snippet. Works with both Nexter Pro file-based storage (provide file_id) and legacy WordPress post-based storage (provide post_id). This is a local-only operation — no cloud call is made. To sync the updated details to the cloud, follow up with wdesignkit/save-snippet using stype \"existing\"."
 msgstr ""
 
-#: includes/abilities/code-snippets/wdesignkit-snippet-kit.php:13
+#: includes/abilities/code-snippets/wdesignkit-snippet-kit.php:19
 msgid "Get WDesignKit Snippet Kit"
 msgstr ""
 
-#: includes/abilities/code-snippets/wdesignkit-snippet-kit.php:14
+#: includes/abilities/code-snippets/wdesignkit-snippet-kit.php:20
 msgid "Fetches individual code snippets inside a WDesignKit snippet kit (bundle). A kit is a collection of related snippets. Returns snippet summaries (id, name, description, type, free_pro) without the raw code body to stay within the 1 MB output limit. Use page/per_page to paginate large kits. No cloud login required."
 msgstr ""
 
-#: includes/abilities/licence/wdesignkit-licence.php:17
+#: includes/abilities/licence/wdesignkit-licence.php:23
 msgid "Activate WDesignKit Licence"
 msgstr ""
 
-#: includes/abilities/licence/wdesignkit-licence.php:18
+#: includes/abilities/licence/wdesignkit-licence.php:24
 msgid "Activates a licence key against the WDesignKit cloud API. On success the returned licence record is stored locally in the wdkit_licence_data option so licence-gated features are immediately available. Requires cloud login."
 msgstr ""
 
-#: includes/abilities/licence/wdesignkit-licence.php:77
+#: includes/abilities/licence/wdesignkit-licence.php:83
 msgid "Delete WDesignKit Licence"
 msgstr ""
 
-#: includes/abilities/licence/wdesignkit-licence.php:78
+#: includes/abilities/licence/wdesignkit-licence.php:84
 msgid "Deactivates and removes a licence key from the WDesignKit cloud. For the \"wdkit\" licence, the local wdkit_licence_data option is also deleted. Requires cloud login and confirm: true."
 msgstr ""
 
-#: includes/abilities/licence/wdesignkit-licence.php:137
+#: includes/abilities/licence/wdesignkit-licence.php:143
 msgid "Sync WDesignKit Licence"
 msgstr ""
 
-#: includes/abilities/licence/wdesignkit-licence.php:138
+#: includes/abilities/licence/wdesignkit-licence.php:144
 msgid "Refreshes a licence record by re-fetching its current status from the WDesignKit cloud API. Useful after a plan upgrade or after renewing an expired licence. Requires cloud login."
 msgstr ""
 
-#: includes/abilities/licence/wdesignkit-licence.php:187
+#: includes/abilities/licence/wdesignkit-licence.php:193
 msgid "WDesignKit Licence Credit & Storage Overview"
 msgstr ""
 
-#: includes/abilities/licence/wdesignkit-licence.php:188
+#: includes/abilities/licence/wdesignkit-licence.php:194
 msgid "Returns a combined overview of the locally stored WDesignKit licence record (plan, expiry, status) plus current AI credit balance fetched from the cloud. Set refresh: true to fetch fresh credit data; omit it to use locally cached licence data only."
 msgstr ""
 
-#: includes/abilities/presets/wdesignkit-browse-presets.php:13
+#: includes/abilities/presets/wdesignkit-browse-presets.php:19
 msgid "Browse WDesignKit Preset Templates"
 msgstr ""
 
-#: includes/abilities/presets/wdesignkit-browse-presets.php:14
+#: includes/abilities/presets/wdesignkit-browse-presets.php:20
 msgid "Fetches a page of preset (marketplace) templates from the WDesignKit cloud. Provide a preset_id (the numeric widget/template category ID) to browse presets for a specific widget — see instructions for the full list of valid IDs. Supports the same filter knobs the WDK UI exposes — builder, free/pro, search keyword, key_words (categories/tags), and plugin id."
 msgstr ""
 
-#: includes/abilities/presets/wdesignkit-download-preset.php:13
+#: includes/abilities/presets/wdesignkit-download-preset.php:19
 msgid "Download WDesignKit Preset Template"
 msgstr ""
 
-#: includes/abilities/presets/wdesignkit-download-preset.php:14
+#: includes/abilities/presets/wdesignkit-download-preset.php:20
 msgid "Downloads a preset template's content from the WDesignKit cloud. For pro presets the corresponding pro plugin (THEPLUS_VERSION for Elementor or TPGBP_VERSION for Gutenberg) must be active. Set custom_meta: true to restore nxt-* post meta onto the current post when the response includes it."
 msgstr ""
 
-#: includes/abilities/settings/wdesignkit-design-templates-toggle.php:13
+#: includes/abilities/settings/wdesignkit-design-templates-toggle.php:19
 msgid "Get WDesignKit Design Template Toggle States"
 msgstr ""
 
-#: includes/abilities/settings/wdesignkit-design-templates-toggle.php:14
+#: includes/abilities/settings/wdesignkit-design-templates-toggle.php:20
 msgid "Returns the current visibility state for the WDesignKit template library and per-builder template sources: Elementor templates and Gutenberg templates."
 msgstr ""
 
-#: includes/abilities/settings/wdesignkit-design-templates-toggle.php:49
+#: includes/abilities/settings/wdesignkit-design-templates-toggle.php:55
 msgid "Toggle WDesignKit Design Template Visibility"
 msgstr ""
 
-#: includes/abilities/settings/wdesignkit-design-templates-toggle.php:50
+#: includes/abilities/settings/wdesignkit-design-templates-toggle.php:56
 msgid "Enables or disables the WDesignKit template library and per-builder template sources. Turning off a builder-specific toggle hides that builder's templates without disabling the builder itself. Only the keys you pass are changed."
 msgstr ""
 
-#: includes/abilities/settings/wdesignkit-features-manager-toggle.php:13
+#: includes/abilities/settings/wdesignkit-features-manager-toggle.php:19
 msgid "Get WDesignKit Feature Manager States"
 msgstr ""
 
-#: includes/abilities/settings/wdesignkit-features-manager-toggle.php:14
+#: includes/abilities/settings/wdesignkit-features-manager-toggle.php:20
 msgid "Returns the current enabled/disabled state for WDesignKit plugin features: widget builder master switch, template library master switch, code-snippet module, and debug/developer mode."
 msgstr ""
 
-#: includes/abilities/settings/wdesignkit-features-manager-toggle.php:49
+#: includes/abilities/settings/wdesignkit-features-manager-toggle.php:55
 msgid "Toggle WDesignKit Plugin Features"
 msgstr ""
 
-#: includes/abilities/settings/wdesignkit-features-manager-toggle.php:50
+#: includes/abilities/settings/wdesignkit-features-manager-toggle.php:56
 msgid "Enables or disables individual WDesignKit plugin features: the widget builder master switch, the template library master switch, the code-snippet module, and debug/developer mode. Only the keys you pass are changed."
 msgstr ""
 
-#: includes/abilities/settings/wdesignkit-remove-database.php:13
+#: includes/abilities/settings/wdesignkit-remove-database.php:19
 msgid "WDesignKit Remove Database"
 msgstr ""
 
-#: includes/abilities/settings/wdesignkit-remove-database.php:14
+#: includes/abilities/settings/wdesignkit-remove-database.php:20
 msgid "Manages the WDesignKit database-cleanup configuration and can execute an immediate cleanup. \"get\" reads the current config; \"configure\" saves which data should be removed on uninstall; \"execute\" runs the cleanup immediately. Destructive execute requires confirm: true; use dry_run: true to preview."
 msgstr ""
 
-#: includes/abilities/settings/wdesignkit-rollback.php:13
+#: includes/abilities/settings/wdesignkit-rollback.php:19
 msgid "List WDesignKit Rollback Versions"
 msgstr ""
 
-#: includes/abilities/settings/wdesignkit-rollback.php:14
+#: includes/abilities/settings/wdesignkit-rollback.php:20
 msgid "Fetches the list of stable previous WDesignKit plugin versions available for rollback from wordpress.org. Excludes beta, RC, trunk, and dev versions, and any version equal to or newer than the currently installed version."
 msgstr ""
 
-#: includes/abilities/settings/wdesignkit-rollback.php:51
+#: includes/abilities/settings/wdesignkit-rollback.php:57
 msgid "Rollback WDesignKit to Previous Version"
 msgstr ""
 
-#: includes/abilities/settings/wdesignkit-rollback.php:52
+#: includes/abilities/settings/wdesignkit-rollback.php:58
 msgid "Downgrades the WDesignKit plugin to a specified previous stable version using the WordPress Plugin Upgrader. The plugin is automatically re-activated after installation. This replaces the current plugin files and cannot be undone without a further rollback or update. Requires confirm: true."
 msgstr ""
 
-#: includes/abilities/settings/wdesignkit-settings.php:13
+#: includes/abilities/settings/wdesignkit-settings.php:19
 msgid "Get WDesignKit Settings"
 msgstr ""
 
-#: includes/abilities/settings/wdesignkit-settings.php:14
+#: includes/abilities/settings/wdesignkit-settings.php:20
 msgid "Gets all WDesignKit plugin settings including builder toggles (Elementor, Gutenberg, Bricks), template visibility, code snippet toggle, and debug mode."
 msgstr ""
 
-#: includes/abilities/settings/wdesignkit-settings.php:63
+#: includes/abilities/settings/wdesignkit-settings.php:69
 msgid "Update WDesignKit Settings"
 msgstr ""
 
-#: includes/abilities/settings/wdesignkit-settings.php:64
+#: includes/abilities/settings/wdesignkit-settings.php:70
 msgid "Updates WDesignKit plugin settings. You can toggle individual features like Elementor builder, Gutenberg builder, template library, code snippets, and debug mode."
 msgstr ""
 
-#: includes/abilities/settings/wdesignkit-white-label.php:13
+#: includes/abilities/settings/wdesignkit-white-label.php:19
 msgid "Get WDesignKit White Label Settings"
 msgstr ""
 
-#: includes/abilities/settings/wdesignkit-white-label.php:14
+#: includes/abilities/settings/wdesignkit-white-label.php:20
 msgid "Returns the current WDesignKit white-label branding configuration: custom plugin name, description, developer name, website URL, logo URL, and visibility toggles for help link, news, license tab, and rollback tab."
 msgstr ""
 
-#: includes/abilities/settings/wdesignkit-white-label.php:50
+#: includes/abilities/settings/wdesignkit-white-label.php:56
 msgid "Set WDesignKit White Label Settings"
 msgstr ""
 
-#: includes/abilities/settings/wdesignkit-white-label.php:51
+#: includes/abilities/settings/wdesignkit-white-label.php:57
 msgid "Configures WDesignKit white-label branding. plugin_name is required. All other fields are optional; provided fields are merged with any existing white label configuration."
 msgstr ""
 
-#: includes/abilities/settings/wdesignkit-white-label.php:132
+#: includes/abilities/settings/wdesignkit-white-label.php:138
 msgid "Reset WDesignKit White Label Settings"
 msgstr ""
 
-#: includes/abilities/settings/wdesignkit-white-label.php:133
+#: includes/abilities/settings/wdesignkit-white-label.php:139
 msgid "Deletes the entire WDesignKit white-label configuration, restoring the default plugin branding. Requires confirm: true."
 msgstr ""
 
-#: includes/abilities/settings/wdesignkit-widget-builders-toggle.php:13
+#: includes/abilities/settings/wdesignkit-widget-builders-toggle.php:19
 msgid "Get WDesignKit Widget Builder States"
 msgstr ""
 
-#: includes/abilities/settings/wdesignkit-widget-builders-toggle.php:14
+#: includes/abilities/settings/wdesignkit-widget-builders-toggle.php:20
 msgid "Returns the current enabled/disabled state for each page builder integration: Elementor, Gutenberg, Gutenberg Core (native blocks), and Bricks. Also returns the master widget builder feature toggle."
 msgstr ""
 
-#: includes/abilities/settings/wdesignkit-widget-builders-toggle.php:49
+#: includes/abilities/settings/wdesignkit-widget-builders-toggle.php:55
 msgid "Toggle WDesignKit Widget Builders"
 msgstr ""
 
-#: includes/abilities/settings/wdesignkit-widget-builders-toggle.php:50
+#: includes/abilities/settings/wdesignkit-widget-builders-toggle.php:56
 msgid "Enables or disables individual page builder integrations (Elementor, Gutenberg, Gutenberg Core, Bricks) and the master widget builder feature toggle. Only the keys you pass are changed; omitted keys retain their current values."
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-ai-import-template.php:13
+#: includes/abilities/templates/wdesignkit-ai-import-template.php:19
 msgid "AI Import WDesignKit Template"
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-ai-import-template.php:14
+#: includes/abilities/templates/wdesignkit-ai-import-template.php:20
 msgid "Calls the WDesignKit \"ai/template_import\" endpoint to generate AI-tailored template content for a given site profile. Returns the AI-rewritten copy that the caller can then feed into a builder. Maps to the \"Import Template — AI Import\" UI flow."
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-browse-kit-pages.php:13
+#: includes/abilities/templates/wdesignkit-browse-kit-pages.php:19
 msgid "Browse WDesignKit Kit Pages"
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-browse-kit-pages.php:14
+#: includes/abilities/templates/wdesignkit-browse-kit-pages.php:20
 msgid "Lists the individual pages contained in a WDesignKit marketplace website kit. Given a kit's container template_id (a type:websitekit record), returns the kit summary and each real page inside the kit with its own importable template id, title, type, builder, free/pro, short description, thumbnail, live demo URL and public wdesignkit.com link — the ids to feed into wdesignkit/import-template. Wraps the same \"kit_template\" cloud route the AI Kit import UI calls before importing."
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-browse-kits.php:21
+#: includes/abilities/templates/wdesignkit-browse-kits.php:27
 msgid "Browse WDesignKit Marketplace Kits"
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-browse-kits.php:22
+#: includes/abilities/templates/wdesignkit-browse-kits.php:28
 msgid "Searches and lists full-site Website Kits available in the WDesignKit public marketplace (the \"AI Kits\" collection). Supports keyword search plus category, builder, free/pro and pagination filters, and returns each kit's id, title, builder, free/pro, short description, thumbnail, live demo URL and public wdesignkit.com kit link. Feed a returned kit id into wdesignkit/browse-kit-pages to list that kit's importable pages."
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-browse-template-images.php:13
+#: includes/abilities/templates/wdesignkit-browse-template-images.php:19
 msgid "Browse WDesignKit Template Images"
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-browse-template-images.php:14
+#: includes/abilities/templates/wdesignkit-browse-template-images.php:20
 msgid "Fetches image options for a template section's image slots from the WDesignKit cloud image library. Returns a list of image URLs that can be passed as the images[] parameter in wdesignkit/ai-import-template. Requires cloud login."
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-find-marketplace-templates.php:473
+#: includes/abilities/templates/wdesignkit-find-marketplace-templates.php:479
 msgid "Find WDesignKit Marketplace Templates"
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-find-marketplace-templates.php:474
+#: includes/abilities/templates/wdesignkit-find-marketplace-templates.php:480
 msgid "Searches the WDesignKit public marketplace for ready-made page and section templates (e.g. \"pricing section\", \"about page\", \"restaurant landing page\"). Returns compact results — id, title, type, builder, free/pro, required plugin IDs/names, plugin license IDs, short description, thumbnail, live demo URL and the public wdesignkit.com template link — so you can show the user a few matches, let them pick one, and import it with wdesignkit/import-template using the returned id. No cloud login required to search. For full-site Website Kits use wdesignkit/browse-kits instead."
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-find-template.php:13
+#: includes/abilities/templates/wdesignkit-find-template.php:19
 msgid "Find WDesignKit Template"
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-find-template.php:14
+#: includes/abilities/templates/wdesignkit-find-template.php:20
 msgid "Searches the user's existing WDesignKit cloud templates by name keyword. Scope is the user's OWN saved templates only — this does NOT search the public marketplace / AI Kits, so marketplace kit names correctly return zero results here. Hits the \"existing_template\" endpoint (the same one update-template targets) so the IDs returned here can be passed straight to update-template, replace-template, remove-template, or import-template."
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-import-full-kit.php:17
+#: includes/abilities/templates/wdesignkit-import-full-kit.php:23
 msgid "Import Full WDesignKit Site Kit"
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-import-full-kit.php:18
+#: includes/abilities/templates/wdesignkit-import-full-kit.php:24
 msgid "Imports an entire website kit in one call: creates a WordPress page for every template in the kit, applies the relevant plugin/theme settings, enables required widgets, and sets the homepage/site name/tagline. DESTRUCTIVE by default — the reset_site step drafts every currently-published page; pass skip:[\"reset_site\"] to keep existing content. Get the kit_id from wdesignkit/browse-kits and the templates list from wdesignkit/browse-kit-pages."
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-import-template.php:13
+#: includes/abilities/templates/wdesignkit-import-template.php:19
 msgid "Import WDesignKit Template"
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-import-template.php:14
+#: includes/abilities/templates/wdesignkit-import-template.php:20
 msgid "Downloads a saved or marketplace template's content from the WDesignKit cloud and returns it for insertion. Set with_dummy_data: true to fetch any post/page/product fixtures bundled with the template. Set custom_meta: true to restore nxt-* post meta onto the current post when the response includes it."
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-list-templates.php:445
+#: includes/abilities/templates/wdesignkit-list-templates.php:451
 msgid "List WDesignKit Templates"
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-list-templates.php:446
+#: includes/abilities/templates/wdesignkit-list-templates.php:452
 msgid "Browses the current user's saved WDesignKit cloud templates with optional filters. Scope is the user's OWN saved templates only — this does NOT list the public marketplace / AI Kits. Supports filtering by builder, search keyword, and template type. Use this for \"Browse Templates\", \"Apply Filter\", \"Update Filter\", \"Remove Single Filter\", and \"Clear All Filters\" — every filter operation is just a different combination of arguments."
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-remove-template.php:13
+#: includes/abilities/templates/wdesignkit-remove-template.php:19
 msgid "Remove WDesignKit Template"
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-remove-template.php:14
+#: includes/abilities/templates/wdesignkit-remove-template.php:20
 msgid "Deletes a user-saved WDesignKit cloud template by ID. Requires confirm: true to execute. Use dry_run: true to preview which template would be deleted."
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-replace-template.php:13
+#: includes/abilities/templates/wdesignkit-replace-template.php:19
 msgid "Replace WDesignKit Template"
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-replace-template.php:14
+#: includes/abilities/templates/wdesignkit-replace-template.php:20
 msgid "Replaces the contents of an existing user-saved cloud template with a new payload. Requires confirm: true. Behind the scenes this is an in-place update, but the ability is split out so it can carry the \"you are about to overwrite saved work\" guardrail. Use dry_run: true to preview the swap."
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-save-template-full.php:53
+#: includes/abilities/templates/wdesignkit-save-template-full.php:59
 msgid "Save WDesignKit Template (Full)"
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-save-template-full.php:54
+#: includes/abilities/templates/wdesignkit-save-template-full.php:60
 msgid "Saves a page builder layout as a new WDesignKit cloud template, resolving category/plugins by name, and optionally sets its public listing metadata (live demo URL, short description, description, features, free/pro) and preview thumbnail in the same call. Everything beyond builder/data/name/template_type/category is optional and only written when you actually supply it — nothing is invented or defaulted. A thumbnail is set only by passing the image's exact bytes as image_base64; no image is ever fetched from a URL or the source page."
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-save-template-image.php:17
+#: includes/abilities/templates/wdesignkit-save-template-image.php:23
 msgid "Set WDesignKit Template Thumbnail"
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-save-template-image.php:18
+#: includes/abilities/templates/wdesignkit-save-template-image.php:24
 msgid "Uploads/sets the preview thumbnail image for a saved WDesignKit cloud template (works for both newly-saved and existing templates). Provide the template_id plus the image either as a URL (fetched and uploaded) or inline base64. Wraps the same save_images cloud endpoint the manual \"Upload image on server\" UI uses. Requires cloud login and a paid plan (the cloud rejects image uploads on free/subscriber accounts)."
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-save-template.php:13
+#: includes/abilities/templates/wdesignkit-save-template.php:19
 msgid "Save WDesignKit Template"
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-save-template.php:14
+#: includes/abilities/templates/wdesignkit-save-template.php:20
 msgid "Saves a page builder layout to the user's WDesignKit cloud library as a new template. Provide the full builder data payload (JSON string for Gutenberg, base64-decoded Elementor export for Elementor) plus the source post_id so any nxt-* custom meta is captured alongside it."
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-set-template-link.php:167
+#: includes/abilities/templates/wdesignkit-set-template-link.php:173
 msgid "Set WDesignKit Template Link"
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-set-template-link.php:168
+#: includes/abilities/templates/wdesignkit-set-template-link.php:174
 msgid "Sets one link field (Live Demo URL, Elementor/Gutenberg cross-link, or Figma URL) on one template, directly. Give the template id, the field, and either an explicit url OR a target_template_id to link to — when you give a target, the URL is built for you and the target is verified to exist and to be the expected builder. Every other field on the template is read and re-sent unchanged so the cloud's whole-row overwrite cannot blank its title, categories, tags, plugins or copy."
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-template-plugins.php:17
+#: includes/abilities/templates/wdesignkit-template-plugins.php:23
 msgid "Get WDesignKit Template Plugin IDs"
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-template-plugins.php:18
+#: includes/abilities/templates/wdesignkit-template-plugins.php:24
 msgid "Lists the plugins and page builders the WDesignKit cloud knows about, with the numeric IDs used to tag a template's dependencies. Feed these IDs into wdesignkit/save-template's \"plugins\" input. Requires cloud login."
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-update-template.php:13
+#: includes/abilities/templates/wdesignkit-update-template.php:19
 msgid "Update WDesignKit Template"
 msgstr ""
 
-#: includes/abilities/templates/wdesignkit-update-template.php:14
+#: includes/abilities/templates/wdesignkit-update-template.php:20
 msgid "Updates an existing user-saved WDesignKit cloud template in place. Pass the template id (from list-templates or find-template) together with the new builder data. Optionally include a source post_id to refresh the nxt-* custom meta captured with the template."
 msgstr ""
 
-#: includes/abilities/utilities/wdesignkit-categories.php:13
+#: includes/abilities/utilities/wdesignkit-categories.php:19
 msgid "List Widget Categories"
 msgstr ""
 
-#: includes/abilities/utilities/wdesignkit-categories.php:14
+#: includes/abilities/utilities/wdesignkit-categories.php:20
 msgid "Lists all WDesignKit widget categories. Categories are used to organize widgets in the page builder panel."
 msgstr ""
 
-#: includes/abilities/utilities/wdesignkit-categories.php:64
+#: includes/abilities/utilities/wdesignkit-categories.php:70
 msgid "Manage Widget Categories"
 msgstr ""
 
-#: includes/abilities/utilities/wdesignkit-categories.php:65
+#: includes/abilities/utilities/wdesignkit-categories.php:71
 msgid "Add or remove widget categories in WDesignKit. Categories help organize widgets in the page builder panel."
 msgstr ""
 
-#: includes/abilities/utilities/wdesignkit-dependencies.php:13
+#: includes/abilities/utilities/wdesignkit-dependencies.php:19
 msgid "Check Widget Dependencies"
 msgstr ""
 
-#: includes/abilities/utilities/wdesignkit-dependencies.php:14
+#: includes/abilities/utilities/wdesignkit-dependencies.php:20
 msgid "Checks if required plugins and themes are installed and active for WDesignKit widgets. Verifies Elementor, The Plus Addons, Nexter, Bricks, and other dependencies."
 msgstr ""
 
-#: includes/abilities/utilities/wdesignkit-dependencies.php:61
+#: includes/abilities/utilities/wdesignkit-dependencies.php:67
 msgid "Install Plugin Dependency"
 msgstr ""
 
-#: includes/abilities/utilities/wdesignkit-dependencies.php:62
+#: includes/abilities/utilities/wdesignkit-dependencies.php:68
 msgid "Installs and activates a WordPress plugin from wordpress.org. Used to install required dependencies for WDesignKit widgets (e.g. Elementor, The Plus Addons)."
 msgstr ""
 
-#: includes/abilities/utilities/wdesignkit-get-abilities-guide.php:15
+#: includes/abilities/utilities/wdesignkit-get-abilities-guide.php:21
 msgid "Get WDesignKit Abilities Guide"
 msgstr ""
 
-#: includes/abilities/utilities/wdesignkit-get-abilities-guide.php:16
+#: includes/abilities/utilities/wdesignkit-get-abilities-guide.php:22
 msgid "Returns the full WDesignKit Abilities Guide (Markdown) — builder mapping, the create-code-verify widget workflow, the Nexter Blocks dedicated-ability rule, and safety rules for irreversible calls (dry_run before confirm, login before cloud, read before write). Call this BEFORE the first wdesignkit/* or nexter-blocks/* call in a session so subsequent calls follow the documented contracts."
 msgstr ""
 
-#: includes/abilities/utilities/wdesignkit-get-abilities-guide.php:67
+#: includes/abilities/utilities/wdesignkit-get-abilities-guide.php:73
 msgid "WDesignKit abilities guide is missing or unreadable."
 msgstr ""
 
-#: includes/abilities/utilities/wdesignkit-list-abilities.php:27
+#: includes/abilities/utilities/wdesignkit-list-abilities.php:33
 msgid "List WDesignKit Abilities"
 msgstr ""
 
-#: includes/abilities/utilities/wdesignkit-list-abilities.php:28
+#: includes/abilities/utilities/wdesignkit-list-abilities.php:34
 msgid "Returns all registered WDesignKit abilities with their slugs, labels, descriptions, and input parameter summaries. Filterable by category, namespace and public-exposure flag. Useful for discovering what operations are available."
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-browse-widgets.php:15
+#: includes/abilities/widgets/wdesignkit-browse-widgets.php:21
 msgid "Browse WDesignKit Marketplace Widgets"
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-browse-widgets.php:16
+#: includes/abilities/widgets/wdesignkit-browse-widgets.php:22
 msgid "Lists widgets available in the WDesignKit public marketplace. Supports the same filter knobs exposed in the WDK UI: builder, sub-builder, category, search keyword, free/pro, and pagination. All filter operations (Apply, Update, Remove single, Clear all) are just different argument combinations on this one call."
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-check-widget-versions.php:13
+#: includes/abilities/widgets/wdesignkit-check-widget-versions.php:19
 msgid "Check WDesignKit Widget Versions"
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-check-widget-versions.php:14
+#: includes/abilities/widgets/wdesignkit-check-widget-versions.php:20
 msgid "Queries the WDesignKit cloud for version information on one or more widgets identified by their marketplace record IDs (r_id). Returns the latest available version per widget so callers can detect which locally installed widgets are out of date."
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-convert-widget.php:13
+#: includes/abilities/widgets/wdesignkit-convert-widget.php:19
 msgid "Convert WDesignKit Widget Builder"
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-convert-widget.php:14
+#: includes/abilities/widgets/wdesignkit-convert-widget.php:20
 msgid "Converts a widget authored for one builder (e.g. Elementor) into a different builder (e.g. Gutenberg). NOTE: Automatic cross-builder conversion is not currently supported by the WDesignKit plugin. This ability returns a structured explanation and suggests the recommended manual workflow instead."
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-create-widget.php:13
+#: includes/abilities/widgets/wdesignkit-create-widget.php:19
 msgid "Create WDesignKit Widget"
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-create-widget.php:14
+#: includes/abilities/widgets/wdesignkit-create-widget.php:20
 msgid "Creates a new widget for Elementor, Gutenberg, Gutenberg Core, or Bricks builder. Generates all required files (PHP, JSON config, CSS, JS) with proper boilerplate code. You can provide custom code for each file or use defaults."
 msgstr ""
 
 #. translators: %s: reason the PHP was rejected
-#: includes/abilities/widgets/wdesignkit-create-widget.php:583
+#: includes/abilities/widgets/wdesignkit-create-widget.php:589
 #, php-format
 msgid "Widget not created — the PHP was rejected: %s"
 msgstr ""
 
 #. translators: %s: reason the PHP was rejected
-#: includes/abilities/widgets/wdesignkit-create-widget.php:599
+#: includes/abilities/widgets/wdesignkit-create-widget.php:605
 #, php-format
 msgid "Widget not created — the generated PHP was rejected: %s"
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-delete-widget.php:13
+#: includes/abilities/widgets/wdesignkit-delete-widget.php:19
 msgid "Delete WDesignKit Widget"
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-delete-widget.php:14
+#: includes/abilities/widgets/wdesignkit-delete-widget.php:20
 msgid "Soft-deletes a local WDesignKit widget by moving all its files to a recoverable trash folder. Requires confirm: true to execute. Use dry_run: true to preview what will be moved without making any changes."
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-download-plugin.php:25
+#: includes/abilities/widgets/wdesignkit-download-plugin.php:31
 msgid "Download Widget as WordPress Plugin"
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-download-plugin.php:26
+#: includes/abilities/widgets/wdesignkit-download-plugin.php:32
 msgid "Packages a local WDesignKit widget into a standalone, installable WordPress plugin ZIP and returns the download URL. Equivalent to the WP-admin \"Download WP Plugin\" popup. Requires cloud login."
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-download-widget.php:13
+#: includes/abilities/widgets/wdesignkit-download-widget.php:19
 msgid "Download WDesignKit Marketplace Widget"
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-download-widget.php:14
+#: includes/abilities/widgets/wdesignkit-download-widget.php:20
 msgid "Downloads a widget by its numeric cloud ID and installs it in the local widget library — either a public marketplace widget, or one of the current user's own cloud widgets (including private, unpublished ones) when logged in. After a successful download the widget appears in wdesignkit/list-widgets. Maps to the \"Import Widget — Browse (Public Download)\" ability."
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-duplicate-widget.php:13
+#: includes/abilities/widgets/wdesignkit-duplicate-widget.php:19
 msgid "Duplicate WDesignKit Widget"
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-duplicate-widget.php:14
+#: includes/abilities/widgets/wdesignkit-duplicate-widget.php:20
 msgid "Creates a copy of a local widget under a new name. All files (JSON, PHP, CSS, JS, image) are duplicated into a new folder. The JSON config is updated with a freshly generated widget_id and the new name. The duplicate is immediately visible in wdesignkit/list-widgets. Cloud records are NOT duplicated — the copy starts as a local-only widget."
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-export-widget.php:13
+#: includes/abilities/widgets/wdesignkit-export-widget.php:19
 msgid "Export WDesignKit Widget"
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-export-widget.php:14
+#: includes/abilities/widgets/wdesignkit-export-widget.php:20
 msgid "Packages a local widget's JSON config (and thumbnail image if present) into a ZIP archive inside the widget's own folder and returns the download URL. The resulting .zip can be imported on another site via wdesignkit/import-widget."
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-get-widget.php:13
+#: includes/abilities/widgets/wdesignkit-get-widget.php:19
 msgid "Get WDesignKit Widget Details"
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-get-widget.php:14
+#: includes/abilities/widgets/wdesignkit-get-widget.php:20
 msgid "Gets full details of a specific widget including its JSON config, PHP code, CSS styles, and JS scripts. Use list-widgets first to find the folder name and builder type."
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-import-widget.php:13
+#: includes/abilities/widgets/wdesignkit-import-widget.php:19
 msgid "Import WDesignKit Widget"
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-import-widget.php:14
+#: includes/abilities/widgets/wdesignkit-import-widget.php:20
 msgid "Imports a widget into the local WDesignKit library from its JSON config object. Provide the full widget_data JSON (same structure as the .json file inside a .wdk ZIP export). The ability creates the correct builder folder, writes the JSON, and optionally downloads the widget thumbnail. Rejects imports when a widget with the same widget_id already exists."
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-list-widgets.php:13
+#: includes/abilities/widgets/wdesignkit-list-widgets.php:19
 msgid "List WDesignKit Widgets"
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-list-widgets.php:14
+#: includes/abilities/widgets/wdesignkit-list-widgets.php:20
 msgid "Lists all locally created widgets across all page builders (Elementor, Gutenberg, Gutenberg Core, Bricks). Shows widget name, builder type, version, status, and folder path."
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-my-cloud-widgets.php:13
+#: includes/abilities/widgets/wdesignkit-my-cloud-widgets.php:19
 msgid "Get My WDesignKit Cloud Widgets"
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-my-cloud-widgets.php:14
+#: includes/abilities/widgets/wdesignkit-my-cloud-widgets.php:20
 msgid "Lists the widgets the current user has pushed to their WDesignKit cloud account, including private ones that were never published to the public marketplace. Returns each widget's cloud id for use with wdesignkit/download-widget and wdesignkit/manage-workspace-widget. Supports search, builder filter, and pagination. Requires cloud login."
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-pull-widget.php:13
+#: includes/abilities/widgets/wdesignkit-pull-widget.php:19
 msgid "Pull WDesignKit Widget from Cloud"
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-pull-widget.php:14
+#: includes/abilities/widgets/wdesignkit-pull-widget.php:20
 msgid "Re-downloads a widget from the caller's cloud account (by cloud record ID r_id) and overwrites the local widget files. Inverse of push-widget. Requires cloud login. Overwrite is guarded with confirm: true and dry_run: true."
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-push-widget.php:13
+#: includes/abilities/widgets/wdesignkit-push-widget.php:19
 msgid "Push WDesignKit Widget to Cloud"
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-push-widget.php:14
+#: includes/abilities/widgets/wdesignkit-push-widget.php:20
 msgid "Uploads a local widget to the WDesignKit cloud marketplace. Reads the widget files from disk, packages them, and posts to the save_widget endpoint. Requires cloud login. After a successful push the cloud returns a marketplace record ID (r_id) which is written back to the local JSON so future version checks work correctly."
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-set-widget-thumbnail.php:13
+#: includes/abilities/widgets/wdesignkit-set-widget-thumbnail.php:19
 msgid "Set WDesignKit Widget Thumbnail"
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-set-widget-thumbnail.php:14
+#: includes/abilities/widgets/wdesignkit-set-widget-thumbnail.php:20
 msgid "Attaches or replaces the preview thumbnail image for a local WDesignKit widget. Accepts a Media Library attachment ID, an image URL (sideload), or base64 data. Saves the thumbnail image into the widget folder and updates the thumbnail reference in the widget JSON config so wdesignkit/push-widget can validate and upload the thumbnail."
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-sync-widget-code.php:13
+#: includes/abilities/widgets/wdesignkit-sync-widget-code.php:19
 msgid "Sync WDesignKit Widget Code"
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-sync-widget-code.php:14
+#: includes/abilities/widgets/wdesignkit-sync-widget-code.php:20
 msgid "Reports whether a widget's PHP register_controls() and JSON section_data are in sync, and on request regenerates section_data from PHP (code_to_section) or PHP register_controls() from section_data (section_to_code). Supports dry_run preview."
 msgstr ""
 
 #. translators: %s: reason the PHP was rejected
-#: includes/abilities/widgets/wdesignkit-sync-widget-code.php:515
+#: includes/abilities/widgets/wdesignkit-sync-widget-code.php:520
 #, php-format
 msgid "Sync aborted — the regenerated PHP was rejected: %s"
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-toggle-widget.php:13
+#: includes/abilities/widgets/wdesignkit-toggle-widget.php:19
 msgid "Activate WDesignKit Widget"
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-toggle-widget.php:14
+#: includes/abilities/widgets/wdesignkit-toggle-widget.php:20
 msgid "Activates a deactivated widget so it gets loaded by the page builder. The widget files remain unchanged; this only updates the activation status."
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-toggle-widget.php:61
+#: includes/abilities/widgets/wdesignkit-toggle-widget.php:67
 msgid "Deactivate WDesignKit Widget"
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-toggle-widget.php:62
+#: includes/abilities/widgets/wdesignkit-toggle-widget.php:68
 msgid "Deactivates a widget so it stops loading on the frontend. The widget files are preserved; this only updates the activation status. Useful for temporarily disabling a widget without deleting it."
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-update-widget.php:13
+#: includes/abilities/widgets/wdesignkit-update-widget.php:19
 msgid "Update WDesignKit Widget"
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-update-widget.php:14
+#: includes/abilities/widgets/wdesignkit-update-widget.php:20
 msgid "Updates an existing widget's PHP code, CSS styles, JS scripts, or JSON config metadata. Each code field is a FULL file replacement. Always use get-widget first to read the current code, then provide the complete updated content."
 msgstr ""
 
 #. translators: %s: reason the PHP was rejected
-#: includes/abilities/widgets/wdesignkit-update-widget.php:315
+#: includes/abilities/widgets/wdesignkit-update-widget.php:321
 #, php-format
 msgid "Widget not updated — the PHP was rejected: %s"
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-validate-widget.php:13
+#: includes/abilities/widgets/wdesignkit-validate-widget.php:19
 msgid "Validate WDesignKit Widget Code"
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-validate-widget.php:14
+#: includes/abilities/widgets/wdesignkit-validate-widget.php:20
 msgid "Performs pre-write validation of WDesignKit widget PHP, CSS, and JS code without modifying any files. Checks PHP syntax, forbidden top-level namespace declarations, and builder-appropriate structure: Wdkit_ class names plus get_name() unique handles for Elementor, \\Bricks\\Element subclasses for Bricks, and register_block_type() presence plus a well-formed unique block name for Gutenberg and Gutenberg Core. Also checks asset wiring. Returns a pass/fail check list and optional auto-fixed PHP code."
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-widget-preview.php:13
+#: includes/abilities/widgets/wdesignkit-widget-preview.php:19
 msgid "WDesignKit Widget Preview"
 msgstr ""
 
-#: includes/abilities/widgets/wdesignkit-widget-preview.php:14
+#: includes/abilities/widgets/wdesignkit-widget-preview.php:20
 msgid "Creates (or reuses) a temporary WordPress page to preview a widget and returns its editor URL. For Elementor widgets the page opens in the Elementor canvas editor. For Gutenberg/gutenberg_core widgets the page opens in the block editor. No page is created for builder types other than those two."
 msgstr ""
 
-#: includes/abilities/workspace/wdesignkit-workspace-items.php:13
+#: includes/abilities/workspace/wdesignkit-workspace-items.php:19
 msgid "Manage Template in WDesignKit Workspace"
 msgstr ""
 
-#: includes/abilities/workspace/wdesignkit-workspace-items.php:14
+#: includes/abilities/workspace/wdesignkit-workspace-items.php:20
 msgid "Adds, removes, copies, or moves a cloud template within WDesignKit workspaces. Covers \"Add Template to Workspace\", \"Remove Template from Workspace\", \"Copy / Move Template in Workspace\", and \"Delete Template from Workspace\". Requires cloud login."
 msgstr ""
 
-#: includes/abilities/workspace/wdesignkit-workspace-items.php:74
+#: includes/abilities/workspace/wdesignkit-workspace-items.php:80
 msgid "Manage Widget in WDesignKit Workspace"
 msgstr ""
 
-#: includes/abilities/workspace/wdesignkit-workspace-items.php:75
+#: includes/abilities/workspace/wdesignkit-workspace-items.php:81
 msgid "Adds, removes, copies, or moves a cloud widget within WDesignKit workspaces. Covers \"Copy / Move Widget in Workspace\" and \"Delete Widget from Workspace\". Requires cloud login."
 msgstr ""
 
-#: includes/abilities/workspace/wdesignkit-workspace-items.php:135
+#: includes/abilities/workspace/wdesignkit-workspace-items.php:141
 msgid "Manage Code Snippet in WDesignKit Workspace"
 msgstr ""
 
-#: includes/abilities/workspace/wdesignkit-workspace-items.php:136
+#: includes/abilities/workspace/wdesignkit-workspace-items.php:142
 msgid "Adds, removes, copies, or moves a cloud code snippet within WDesignKit workspaces. Covers \"Copy / Move Code Snippet in Workspace\". Requires cloud login."
 msgstr ""
 
-#: includes/abilities/workspace/wdesignkit-workspace.php:13
+#: includes/abilities/workspace/wdesignkit-workspace.php:19
 msgid "Create WDesignKit Workspace"
 msgstr ""
 
-#: includes/abilities/workspace/wdesignkit-workspace.php:14
+#: includes/abilities/workspace/wdesignkit-workspace.php:20
 msgid "Creates a new cloud workspace in WDesignKit. A workspace is a shared environment for organising templates, widgets, and code snippets for team collaboration. Requires cloud login."
 msgstr ""
 
-#: includes/abilities/workspace/wdesignkit-workspace.php:64
+#: includes/abilities/workspace/wdesignkit-workspace.php:70
 msgid "Delete WDesignKit Workspace"
 msgstr ""
 
-#: includes/abilities/workspace/wdesignkit-workspace.php:65
+#: includes/abilities/workspace/wdesignkit-workspace.php:71
 msgid "Permanently deletes a WDesignKit cloud workspace by its workspace ID. Only the workspace container is removed — cloud templates, widgets, and snippets inside it are not deleted. Requires cloud login and confirm: true."
 msgstr ""
 
-#: includes/abilities/workspace/wdesignkit-workspace.php:114
+#: includes/abilities/workspace/wdesignkit-workspace.php:120
 msgid "Update WDesignKit Workspace"
 msgstr ""
 
-#: includes/abilities/workspace/wdesignkit-workspace.php:115
+#: includes/abilities/workspace/wdesignkit-workspace.php:121
 msgid "Updates the title and/or primary builder of an existing WDesignKit cloud workspace. Covers both \"Rename Workspace\" and \"Update Workspace Details\". Requires cloud login."
 msgstr ""
 
-#: includes/abilities/workspace/wdesignkit-workspace.php:167
+#: includes/abilities/workspace/wdesignkit-workspace.php:173
 msgid "Get WDesignKit Workspace Data"
 msgstr ""
 
-#: includes/abilities/workspace/wdesignkit-workspace.php:168
+#: includes/abilities/workspace/wdesignkit-workspace.php:174
 msgid "Retrieves full data for a specific WDesignKit cloud workspace including its templates, widgets, code snippets, member list, roles, and totals. Uses the v2 API. Requires cloud login."
 msgstr ""
 
-#: includes/abilities/workspace/wdesignkit-workspace.php:213
+#: includes/abilities/workspace/wdesignkit-workspace.php:219
 msgid "Get WDesignKit Shared With Me"
 msgstr ""
 
-#: includes/abilities/workspace/wdesignkit-workspace.php:214
+#: includes/abilities/workspace/wdesignkit-workspace.php:220
 msgid "Lists templates and/or widgets that have been shared with the current user through WDesignKit cloud workspace collaboration. Supports type and builder filtering with pagination. Requires cloud login."
 msgstr ""
 
@@ -865,7 +877,7 @@ msgstr ""
 #: includes/admin/class-wdkit-enqueue.php:60
 #: includes/admin/hooks/class-wdkit-copy-paste-ajax.php:87
 #: includes/admin/hooks/class-wdkit-copy-paste-ajax.php:286
-#: includes/admin/hooks/class-wdkit-copy-paste-ajax.php:339
+#: includes/admin/hooks/class-wdkit-copy-paste-ajax.php:412
 #: includes/admin/hooks/class-wdkit-import-temp-ajax.php:76
 #: includes/admin/hooks/class-wdkit-login-ajax.php:70
 #: includes/admin/hooks/class-wdkit-preset-ajax.php:70
@@ -911,8 +923,8 @@ msgid "Failed to delete snippet."
 msgstr ""
 
 #: includes/admin/api/class-wdkit-code-snippet.php:392
-#: includes/admin/class-api.php:10089
-#: includes/admin/class-api.php:10948
+#: includes/admin/class-api.php:10291
+#: includes/admin/class-api.php:11200
 #: includes/admin/hooks/class-wdkit-import-temp-ajax.php:194
 #: includes/admin/hooks/class-wdkit-import-temp-ajax.php:230
 #: includes/admin/hooks/class-wdkit-import-temp-ajax.php:776
@@ -974,8 +986,8 @@ msgstr ""
 #: includes/admin/api/class-wdkit-code-snippet.php:859
 #: includes/admin/api/class-wdkit-empty-search-handling.php:120
 #: includes/admin/api/class-wdkit-theme-builder.php:169
-#: includes/admin/class-api.php:573
-#: includes/admin/hooks/class-wdkit-import-temp-ajax.php:1204
+#: includes/admin/class-api.php:576
+#: includes/admin/hooks/class-wdkit-import-temp-ajax.php:1210
 #: includes/admin/hooks/class-wdkit-login-ajax.php:385
 #: includes/admin/hooks/class-wdkit-preset-ajax.php:278
 #: includes/admin/hooks/class-wdkit-widget-ajax.php:1530
@@ -986,7 +998,7 @@ msgstr ""
 #: includes/admin/api/class-wdkit-code-snippet.php:875
 #: includes/admin/api/class-wdkit-empty-search-handling.php:136
 #: includes/admin/api/class-wdkit-theme-builder.php:186
-#: includes/admin/class-api.php:589
+#: includes/admin/class-api.php:592
 #: includes/admin/hooks/class-wdkit-login-ajax.php:401
 #: includes/admin/hooks/class-wdkit-preset-ajax.php:294
 #: includes/admin/hooks/class-wdkit-widget-ajax.php:1546
@@ -1022,16 +1034,16 @@ msgstr ""
 msgid "Failed to fetch theme builder data."
 msgstr ""
 
-#: includes/admin/class-api.php:442
+#: includes/admin/class-api.php:445
 msgid "No block names received or filter not found."
 msgstr ""
 
-#: includes/admin/class-api.php:550
+#: includes/admin/class-api.php:553
 msgid "Unknown request type."
 msgstr ""
 
-#: includes/admin/class-api.php:602
-#: includes/admin/hooks/class-wdkit-import-temp-ajax.php:1233
+#: includes/admin/class-api.php:605
+#: includes/admin/hooks/class-wdkit-import-temp-ajax.php:1239
 #: includes/admin/hooks/class-wdkit-login-ajax.php:414
 #: includes/admin/hooks/class-wdkit-preset-ajax.php:307
 #: includes/admin/hooks/class-wdkit-widget-ajax.php:1559
@@ -1039,422 +1051,435 @@ msgstr ""
 msgid "Success"
 msgstr ""
 
-#: includes/admin/class-api.php:769
+#: includes/admin/class-api.php:794
 msgid "Server Error"
 msgstr ""
 
-#: includes/admin/class-api.php:770
+#: includes/admin/class-api.php:795
 msgid "Server Error, Data Not Found"
 msgstr ""
 
-#: includes/admin/class-api.php:868
-#: includes/admin/class-api.php:1251
-#: includes/admin/class-api.php:1252
+#: includes/admin/class-api.php:893
+#: includes/admin/class-api.php:1276
+#: includes/admin/class-api.php:1277
 #: build/wdk-i18n-strings.js:47
 msgid "API Error"
 msgstr ""
 
-#: includes/admin/class-api.php:1197
+#: includes/admin/class-api.php:1222
 msgid "Template Not Saved !"
 msgstr ""
 
-#: includes/admin/class-api.php:1198
+#: includes/admin/class-api.php:1223
 msgid "Could not reach the WDesignKit server. Please try again."
 msgstr ""
 
-#: includes/admin/class-api.php:1222
-#: includes/admin/class-api.php:1223
+#: includes/admin/class-api.php:1247
+#: includes/admin/class-api.php:1248
 msgid "Data not found"
 msgstr ""
 
-#: includes/admin/class-api.php:1318
+#: includes/admin/class-api.php:1343
 #: includes/admin/import/class-wdkit-import-media.php:682
 msgid "No Image Provided"
 msgstr ""
 
-#: includes/admin/class-api.php:1319
+#: includes/admin/class-api.php:1344
 msgid "No Image URL provided for save."
 msgstr ""
 
-#: includes/admin/class-api.php:1340
-#: includes/admin/class-api.php:1361
+#: includes/admin/class-api.php:1365
+#: includes/admin/class-api.php:1392
 msgid "Upload Failed"
 msgstr ""
 
-#: includes/admin/class-api.php:1341
+#: includes/admin/class-api.php:1366
 msgid "That image URL was rejected."
 msgstr ""
 
-#: includes/admin/class-api.php:1381
+#: includes/admin/class-api.php:1412
 msgid "Image Saved"
 msgstr ""
 
-#: includes/admin/class-api.php:1382
+#: includes/admin/class-api.php:1413
 msgid "Image successfully saved to Media Library."
 msgstr ""
 
-#: includes/admin/class-api.php:1450
+#: includes/admin/class-api.php:1481
 msgid "Import engine is not available."
 msgstr ""
 
-#: includes/admin/class-api.php:1497
+#: includes/admin/class-api.php:1528
 msgid "No pages to sync."
 msgstr ""
 
-#: includes/admin/class-api.php:1590
+#: includes/admin/class-api.php:1621
 msgid "Media sync scheduled."
 msgstr ""
 
-#: includes/admin/class-api.php:1635
+#: includes/admin/class-api.php:1666
 msgid "Nothing to sync for this page."
 msgstr ""
 
-#: includes/admin/class-api.php:1646
+#: includes/admin/class-api.php:1677
 msgid "Media synced."
 msgstr ""
 
-#: includes/admin/class-api.php:2939
+#: includes/admin/class-api.php:2976
 msgid "Unknown builder"
 msgstr ""
 
-#: includes/admin/class-api.php:2940
+#: includes/admin/class-api.php:2977
 msgid "The builder must be elementor or gutenberg."
 msgstr ""
 
-#: includes/admin/class-api.php:2956
-#: includes/admin/class-api.php:3143
-#: includes/admin/class-api.php:3220
-#: includes/admin/class-api.php:3338
+#: includes/admin/class-api.php:2993
+#: includes/admin/class-api.php:3180
+#: includes/admin/class-api.php:3257
+#: includes/admin/class-api.php:3375
 msgid "Elementor kit not found"
 msgstr ""
 
-#: includes/admin/class-api.php:2957
-#: includes/admin/class-api.php:3144
-#: includes/admin/class-api.php:3221
-#: includes/admin/class-api.php:3339
+#: includes/admin/class-api.php:2994
+#: includes/admin/class-api.php:3181
+#: includes/admin/class-api.php:3258
+#: includes/admin/class-api.php:3376
 msgid "No active Elementor kit found"
 msgstr ""
 
-#: includes/admin/class-api.php:3078
 #: includes/admin/class-api.php:3115
-#: includes/admin/class-api.php:3165
+#: includes/admin/class-api.php:3152
+#: includes/admin/class-api.php:3202
 msgid "Global data Found"
 msgstr ""
 
-#: includes/admin/class-api.php:3079
 #: includes/admin/class-api.php:3116
-#: includes/admin/class-api.php:3166
+#: includes/admin/class-api.php:3153
+#: includes/admin/class-api.php:3203
 msgid "Global Color and Typography found"
 msgstr ""
 
-#: includes/admin/class-api.php:3247
-#: includes/admin/class-api.php:3261
+#: includes/admin/class-api.php:3284
+#: includes/admin/class-api.php:3298
 msgid "Site data Updated"
 msgstr ""
 
-#: includes/admin/class-api.php:3248
-#: includes/admin/class-api.php:3262
+#: includes/admin/class-api.php:3285
+#: includes/admin/class-api.php:3299
 msgid "Site Globals Updated"
 msgstr ""
 
-#: includes/admin/class-api.php:3268
-#: includes/admin/class-api.php:3388
+#: includes/admin/class-api.php:3305
+#: includes/admin/class-api.php:3425
 msgid "Builder Not Found !"
 msgstr ""
 
-#: includes/admin/class-api.php:3269
-#: includes/admin/class-api.php:3389
+#: includes/admin/class-api.php:3306
+#: includes/admin/class-api.php:3426
 msgid "Template Builder not Found"
 msgstr ""
 
-#: includes/admin/class-api.php:3364
-#: includes/admin/class-api.php:3381
+#: includes/admin/class-api.php:3401
+#: includes/admin/class-api.php:3418
 msgid "Global data Updated"
 msgstr ""
 
-#: includes/admin/class-api.php:3365
-#: includes/admin/class-api.php:3382
+#: includes/admin/class-api.php:3402
+#: includes/admin/class-api.php:3419
 msgid "Global Color and Typography Updated"
 msgstr ""
 
-#: includes/admin/class-api.php:3447
-#: includes/admin/class-api.php:3448
+#: includes/admin/class-api.php:3484
+#: includes/admin/class-api.php:3485
 #: includes/admin/hooks/class-wdkit-widget-ajax.php:1350
 #: includes/admin/hooks/class-wdkit-widget-ajax.php:1351
 msgid "Page Not Found!"
 msgstr ""
 
-#: includes/admin/class-api.php:3464
-#: includes/admin/class-api.php:3465
+#: includes/admin/class-api.php:3501
+#: includes/admin/class-api.php:3502
 msgid "Page Created"
 msgstr ""
 
-#: includes/admin/class-api.php:3479
-#: includes/admin/class-api.php:3480
+#: includes/admin/class-api.php:3516
+#: includes/admin/class-api.php:3517
 msgid "post deleted"
 msgstr ""
 
-#: includes/admin/class-api.php:3716
-#: includes/admin/class-api.php:3829
-#: includes/admin/class-api.php:4008
+#: includes/admin/class-api.php:3753
+#: includes/admin/class-api.php:3866
+#: includes/admin/class-api.php:4082
 msgid "Theme activated successfully"
 msgstr ""
 
-#: includes/admin/class-api.php:3717
-#: includes/admin/class-api.php:4009
+#: includes/admin/class-api.php:3754
+#: includes/admin/class-api.php:4083
 msgid "Theme successfully activated"
 msgstr ""
 
-#: includes/admin/class-api.php:3725
-#: includes/admin/class-api.php:3969
-#: includes/admin/class-api.php:3997
-#: includes/admin/class-api.php:4015
+#: includes/admin/class-api.php:3762
+#: includes/admin/class-api.php:4030
+#: includes/admin/class-api.php:4043
+#: includes/admin/class-api.php:4071
+#: includes/admin/class-api.php:4089
 msgid "Theme Not Activated !"
 msgstr ""
 
-#: includes/admin/class-api.php:3735
+#: includes/admin/class-api.php:3772
 msgid "Somthing Wrong"
 msgstr ""
 
-#: includes/admin/class-api.php:3736
+#: includes/admin/class-api.php:3773
 msgid "Error Somthing Wrong"
 msgstr ""
 
-#: includes/admin/class-api.php:3737
+#: includes/admin/class-api.php:3774
 msgid "inactive"
 msgstr ""
 
-#: includes/admin/class-api.php:3750
+#: includes/admin/class-api.php:3787
 msgid "Theme Name not Found"
 msgstr ""
 
-#: includes/admin/class-api.php:3751
+#: includes/admin/class-api.php:3788
 msgid "Can Not Found Theme Name you Enterd."
 msgstr ""
 
-#: includes/admin/class-api.php:3780
+#: includes/admin/class-api.php:3817
 msgid "No plugins supplied"
 msgstr ""
 
-#: includes/admin/class-api.php:3808
+#: includes/admin/class-api.php:3845
 msgid "Theme name not found"
 msgstr ""
 
-#: includes/admin/class-api.php:3837
-#: includes/admin/class-api.php:8321
-#: includes/admin/class-api.php:9367
+#: includes/admin/class-api.php:3874
+#: includes/admin/class-api.php:8523
+#: includes/admin/class-api.php:9569
 #: build/wdk-i18n-strings.js:916
 msgid "Something went wrong"
 msgstr ""
 
-#: includes/admin/class-api.php:3970
+#: includes/admin/class-api.php:3912
+msgid "You do not have permission to activate themes."
+msgstr ""
+
+#: includes/admin/class-api.php:3917
+msgid "This theme is not available for this site."
+msgstr ""
+
+#: includes/admin/class-api.php:4031
+msgid "The theme could not be found on WordPress.org."
+msgstr ""
+
+#: includes/admin/class-api.php:4044
 msgid "The theme package URL is not allowed."
 msgstr ""
 
-#: includes/admin/class-api.php:3998
+#: includes/admin/class-api.php:4072
 msgid "Theme could not be installed."
 msgstr ""
 
-#: includes/admin/class-api.php:4067
+#: includes/admin/class-api.php:4141
 msgid "Container Activated Successfully"
 msgstr ""
 
-#: includes/admin/class-api.php:4068
+#: includes/admin/class-api.php:4142
 msgid "Elementor Container Activated Successfully."
 msgstr ""
 
-#: includes/admin/class-api.php:4201
-#: includes/admin/class-api.php:6611
-#: includes/admin/class-api.php:6725
-#: includes/admin/class-api.php:6743
-#: includes/admin/class-api.php:8690
+#: includes/admin/class-api.php:4275
+#: includes/admin/class-api.php:6813
+#: includes/admin/class-api.php:6927
+#: includes/admin/class-api.php:6945
+#: includes/admin/class-api.php:8892
 msgid "Invalid import"
 msgstr ""
 
-#: includes/admin/class-api.php:4202
-#: includes/admin/class-api.php:6612
-#: includes/admin/class-api.php:6726
-#: includes/admin/class-api.php:8691
+#: includes/admin/class-api.php:4276
+#: includes/admin/class-api.php:6814
+#: includes/admin/class-api.php:6928
+#: includes/admin/class-api.php:8893
 msgid "Invalid import: Check your details and try again."
 msgstr ""
 
-#: includes/admin/class-api.php:6768
+#: includes/admin/class-api.php:6970
 msgid "Batch import failed"
 msgstr ""
 
-#: includes/admin/class-api.php:6787
+#: includes/admin/class-api.php:6989
 msgid "Template not found in batch response"
 msgstr ""
 
-#: includes/admin/class-api.php:7013
-#: includes/admin/class-api.php:7040
+#: includes/admin/class-api.php:7215
+#: includes/admin/class-api.php:7242
 msgid "Invalid bundle"
 msgstr ""
 
-#: includes/admin/class-api.php:7014
+#: includes/admin/class-api.php:7216
 msgid "Invalid bundle payload: nothing to import."
 msgstr ""
 
-#: includes/admin/class-api.php:7041
+#: includes/admin/class-api.php:7243
 msgid "The bundle contained no templates to import."
 msgstr ""
 
-#: includes/admin/class-api.php:7098
+#: includes/admin/class-api.php:7300
 msgid "Template could not be imported."
 msgstr ""
 
 #. translators: %s: comma-separated list of widget type slugs.
-#: includes/admin/class-api.php:7114
+#: includes/admin/class-api.php:7316
 #, php-format
 msgid "Imported without these widgets, which are not registered on this site: %s"
 msgstr ""
 
-#: includes/admin/class-api.php:7184
+#: includes/admin/class-api.php:7386
 msgid "Bundle chunk imported."
 msgstr ""
 
-#: includes/admin/class-api.php:7198
+#: includes/admin/class-api.php:7400
 msgid "Import failed"
 msgstr ""
 
-#: includes/admin/class-api.php:7199
+#: includes/admin/class-api.php:7401
 msgid "No template in the bundle could be imported."
 msgstr ""
 
-#: includes/admin/class-api.php:7350
-#: includes/admin/class-api.php:9182
-#: includes/admin/class-api.php:9340
+#: includes/admin/class-api.php:7552
+#: includes/admin/class-api.php:9384
+#: includes/admin/class-api.php:9542
 msgid "Successfully Imported."
 msgstr ""
 
-#: includes/admin/class-api.php:7351
+#: includes/admin/class-api.php:7553
 msgid "Yay! Your site has been successfully imported."
 msgstr ""
 
-#: includes/admin/class-api.php:7399
+#: includes/admin/class-api.php:7601
 msgid "No templates supplied for the site bundle."
 msgstr ""
 
-#: includes/admin/class-api.php:7425
+#: includes/admin/class-api.php:7627
 msgid "No usable templates supplied for the site bundle."
 msgstr ""
 
-#: includes/admin/class-api.php:7537
+#: includes/admin/class-api.php:7739
 msgid "Could not assemble the site bundle."
 msgstr ""
 
-#: includes/admin/class-api.php:8089
+#: includes/admin/class-api.php:8291
 msgid "Template content could not be read."
 msgstr ""
 
-#: includes/admin/class-api.php:8144
-#: includes/admin/class-api.php:9038
-#: includes/admin/class-api.php:9199
+#: includes/admin/class-api.php:8346
+#: includes/admin/class-api.php:9240
+#: includes/admin/class-api.php:9401
 msgid "Content is Empty."
 msgstr ""
 
-#: includes/admin/class-api.php:8236
-#: includes/admin/class-api.php:9356
+#: includes/admin/class-api.php:8438
+#: includes/admin/class-api.php:9558
 msgid "Relevant Page Builder not installed or activated"
 msgstr ""
 
-#: includes/admin/class-api.php:8558
-#: includes/admin/class-api.php:8559
+#: includes/admin/class-api.php:8760
+#: includes/admin/class-api.php:8761
 msgid "Widget array not found"
 msgstr ""
 
-#: includes/admin/class-api.php:8652
+#: includes/admin/class-api.php:8854
 msgid "Enabled widgets successfully"
 msgstr ""
 
-#: includes/admin/class-api.php:8653
+#: includes/admin/class-api.php:8855
 msgid "Used widgets have been enabled successfully"
 msgstr ""
 
-#: includes/admin/class-api.php:8658
-#: includes/admin/class-api.php:8659
+#: includes/admin/class-api.php:8860
+#: includes/admin/class-api.php:8861
 msgid "Failed to enable widgets"
 msgstr ""
 
-#: includes/admin/class-api.php:8842
+#: includes/admin/class-api.php:9044
 msgid "Invalid page or insufficient permission"
 msgstr ""
 
-#: includes/admin/class-api.php:8899
+#: includes/admin/class-api.php:9101
 msgid "Elementor not available"
 msgstr ""
 
-#: includes/admin/class-api.php:8907
+#: includes/admin/class-api.php:9109
 msgid "Elementor document not found"
 msgstr ""
 
-#: includes/admin/class-api.php:8926
+#: includes/admin/class-api.php:9128
 msgid "Page content updated"
 msgstr ""
 
-#: includes/admin/class-api.php:9468
-#: includes/admin/class-api.php:9469
+#: includes/admin/class-api.php:9670
+#: includes/admin/class-api.php:9671
 msgid "Plugin Setting updated"
 msgstr ""
 
-#: includes/admin/class-api.php:9474
-#: includes/admin/class-api.php:9475
+#: includes/admin/class-api.php:9676
+#: includes/admin/class-api.php:9677
 msgid "Plugin not found"
 msgstr ""
 
-#: includes/admin/class-api.php:9760
-#: includes/admin/class-api.php:9761
+#: includes/admin/class-api.php:9962
+#: includes/admin/class-api.php:9963
 msgid "Theme Setting updated"
 msgstr ""
 
-#: includes/admin/class-api.php:9914
-#: includes/admin/class-api.php:9915
+#: includes/admin/class-api.php:10116
+#: includes/admin/class-api.php:10117
 msgid "Site link updated"
 msgstr ""
 
-#: includes/admin/class-api.php:9921
-#: includes/admin/class-api.php:9922
+#: includes/admin/class-api.php:10123
+#: includes/admin/class-api.php:10124
 msgid "Site not found"
 msgstr ""
 
-#: includes/admin/class-api.php:10059
+#: includes/admin/class-api.php:10261
 msgid "Not signed into WDesignKit on this site."
 msgstr ""
 
-#: includes/admin/class-api.php:10088
+#: includes/admin/class-api.php:10290
 msgid "Could not reach WDesignKit."
 msgstr ""
 
-#: includes/admin/class-api.php:10435
+#: includes/admin/class-api.php:10637
 msgid "Workspace ID Not Found"
 msgstr ""
 
-#: includes/admin/class-api.php:10436
+#: includes/admin/class-api.php:10638
 msgid "Workspace ID is required"
 msgstr ""
 
-#: includes/admin/class-api.php:10443
+#: includes/admin/class-api.php:10645
 msgid "Token Not Found"
 msgstr ""
 
-#: includes/admin/class-api.php:10444
+#: includes/admin/class-api.php:10646
 msgid "Token is required"
 msgstr ""
 
-#: includes/admin/class-api.php:10498
-#: includes/admin/class-api.php:10513
-#: includes/admin/class-api.php:10525
+#: includes/admin/class-api.php:10700
+#: includes/admin/class-api.php:10715
+#: includes/admin/class-api.php:10727
 msgid "Widget JSON not found"
 msgstr ""
 
-#: includes/admin/class-api.php:10499
-#: includes/admin/class-api.php:10526
+#: includes/admin/class-api.php:10701
+#: includes/admin/class-api.php:10728
 msgid "widget JSON file not found."
 msgstr ""
 
-#: includes/admin/class-api.php:10514
-#: includes/admin/class-api.php:10639
-#: includes/admin/class-api.php:10782
+#: includes/admin/class-api.php:10716
+#: includes/admin/class-api.php:10841
+#: includes/admin/class-api.php:10984
 #: includes/admin/hooks/class-wdkit-widget-ajax.php:231
 #: includes/admin/hooks/class-wdkit-widget-ajax.php:257
 #: includes/admin/hooks/class-wdkit-widget-ajax.php:551
@@ -1468,25 +1493,25 @@ msgstr ""
 msgid "Invalid widget path."
 msgstr ""
 
-#: includes/admin/class-api.php:10535
+#: includes/admin/class-api.php:10737
 msgid "Widget get Successfully"
 msgstr ""
 
-#: includes/admin/class-api.php:10536
+#: includes/admin/class-api.php:10738
 msgid "Widget JSON get Successfully"
 msgstr ""
 
-#: includes/admin/class-api.php:10541
+#: includes/admin/class-api.php:10743
 msgid "Widget not get"
 msgstr ""
 
-#: includes/admin/class-api.php:10542
+#: includes/admin/class-api.php:10744
 msgid "Widget JSON not get"
 msgstr ""
 
-#: includes/admin/class-api.php:10572
-#: includes/admin/class-api.php:10738
-#: includes/admin/class-api.php:10824
+#: includes/admin/class-api.php:10774
+#: includes/admin/class-api.php:10940
+#: includes/admin/class-api.php:11026
 #: includes/admin/hooks/class-wdkit-widget-ajax.php:196
 #: includes/admin/hooks/class-wdkit-widget-ajax.php:315
 #: includes/admin/hooks/class-wdkit-widget-ajax.php:411
@@ -1494,21 +1519,21 @@ msgstr ""
 msgid "server error"
 msgstr ""
 
-#: includes/admin/class-api.php:10576
+#: includes/admin/class-api.php:10778
 msgid " Widget not Downloaded"
 msgstr ""
 
-#: includes/admin/class-api.php:10611
+#: includes/admin/class-api.php:10813
 msgid "No Response Found"
 msgstr ""
 
-#: includes/admin/class-api.php:10612
+#: includes/admin/class-api.php:10814
 #: includes/admin/hooks/class-wdkit-widget-ajax.php:201
 msgid "Widget not Downloaded"
 msgstr ""
 
-#: includes/admin/class-api.php:10638
-#: includes/admin/class-api.php:10781
+#: includes/admin/class-api.php:10840
+#: includes/admin/class-api.php:10983
 #: includes/admin/hooks/class-wdkit-widget-ajax.php:550
 #: includes/admin/hooks/class-wdkit-widget-ajax.php:567
 #: includes/admin/hooks/class-wdkit-widget-ajax.php:674
@@ -1519,56 +1544,60 @@ msgstr ""
 msgid "Operation Failed!"
 msgstr ""
 
-#: includes/admin/class-api.php:10686
+#: includes/admin/class-api.php:10888
 msgid "no message"
 msgstr ""
 
-#: includes/admin/class-api.php:10743
+#: includes/admin/class-api.php:10945
 msgid "Widget Not Added"
 msgstr ""
 
-#: includes/admin/class-api.php:10965
+#: includes/admin/class-api.php:11217
 msgid "Plugin Name Not Found"
 msgstr ""
 
-#: includes/admin/class-api.php:10974
+#: includes/admin/class-api.php:11226
 msgid "Data Added successfully"
 msgstr ""
 
-#: includes/admin/class-api.php:10995
+#: includes/admin/class-api.php:11247
 msgid "Reset White Label Successfully"
 msgstr ""
 
-#: includes/admin/class-api.php:11163
+#: includes/admin/class-api.php:11413
+msgid "You do not have permission to update plugins."
+msgstr ""
+
+#: includes/admin/class-api.php:11424
 msgid "Invalid Nonce or version not found"
 msgstr ""
 
-#: includes/admin/class-api.php:11199
+#: includes/admin/class-api.php:11460
 msgid "Rollback to Previous Version"
 msgstr ""
 
-#: includes/admin/class-api.php:11208
+#: includes/admin/class-api.php:11469
 msgid "Rollback Successful, Plugin Re-activated"
 msgstr ""
 
-#: includes/admin/class-api.php:11455
+#: includes/admin/class-api.php:11716
 msgid "Dark Mode Updated"
 msgstr ""
 
-#: includes/admin/class-api.php:12041
+#: includes/admin/class-api.php:12302
 msgid "Insufficient permissions to validate PHP code."
 msgstr ""
 
-#: includes/admin/class-api.php:12062
-#: includes/admin/class-api.php:12083
+#: includes/admin/class-api.php:12323
+#: includes/admin/class-api.php:12344
 msgid "Expected PHP code as a string."
 msgstr ""
 
-#: includes/admin/class-api.php:12093
+#: includes/admin/class-api.php:12354
 msgid "No PHP code to validate."
 msgstr ""
 
-#: includes/admin/class-api.php:12106
+#: includes/admin/class-api.php:12367
 msgid "PHP syntax is valid"
 msgstr ""
 
@@ -1584,34 +1613,34 @@ msgstr ""
 msgid "Unable to connect to the filesystem. Please confirm your credentials."
 msgstr ""
 
-#: includes/admin/class-wdkit-depends-installer.php:189
+#: includes/admin/class-wdkit-depends-installer.php:188
 msgid "Plugin not installed."
 msgstr ""
 
+#: includes/admin/class-wdkit-depends-installer.php:202
 #: includes/admin/class-wdkit-depends-installer.php:203
-#: includes/admin/class-wdkit-depends-installer.php:204
+#: includes/admin/class-wdkit-depends-installer.php:215
 #: includes/admin/class-wdkit-depends-installer.php:216
-#: includes/admin/class-wdkit-depends-installer.php:217
 msgid "Failed to retrieve plugin information."
 msgstr ""
 
+#: includes/admin/class-wdkit-depends-installer.php:225
 #: includes/admin/class-wdkit-depends-installer.php:226
-#: includes/admin/class-wdkit-depends-installer.php:227
 msgid "Plugin is already up to date."
 msgstr ""
 
+#: includes/admin/class-wdkit-depends-installer.php:240
 #: includes/admin/class-wdkit-depends-installer.php:241
-#: includes/admin/class-wdkit-depends-installer.php:242
 msgid "Failed to install the plugin update."
 msgstr ""
 
+#: includes/admin/class-wdkit-depends-installer.php:255
 #: includes/admin/class-wdkit-depends-installer.php:256
-#: includes/admin/class-wdkit-depends-installer.php:257
 msgid "Successfully updated WDesignKit"
 msgstr ""
 
+#: includes/admin/class-wdkit-depends-installer.php:259
 #: includes/admin/class-wdkit-depends-installer.php:260
-#: includes/admin/class-wdkit-depends-installer.php:261
 msgid "Failed to activate WDesignKit"
 msgstr ""
 
@@ -1627,131 +1656,131 @@ msgstr ""
 msgid "Widget PHP editing is disabled because this site sets DISALLOW_FILE_EDIT. A site owner can re-enable it with the wdkit_allow_php_when_file_edit_disabled filter."
 msgstr ""
 
-#: includes/admin/class-wdkit-php-guard.php:1154
+#: includes/admin/class-wdkit-php-guard.php:1146
 msgid "PHP validation is unavailable on this server."
 msgstr ""
 
 #. translators: 1: error message, 2: line number
-#: includes/admin/class-wdkit-php-guard.php:1168
+#: includes/admin/class-wdkit-php-guard.php:1160
 #, php-format
 msgid "%1$s on line %2$d"
 msgstr ""
 
 #. translators: %s: parse error message including its line number
-#: includes/admin/class-wdkit-php-guard.php:1174
+#: includes/admin/class-wdkit-php-guard.php:1166
 #, php-format
 msgid "Parse error: %s"
 msgstr ""
 
 #. translators: 1: error message, 2: line number
-#: includes/admin/class-wdkit-php-guard.php:1229
+#: includes/admin/class-wdkit-php-guard.php:1221
 #, php-format
 msgid "Parse error: %1$s on line %2$d"
 msgstr ""
 
-#: includes/admin/class-wdkit-php-guard.php:1241
+#: includes/admin/class-wdkit-php-guard.php:1233
 msgid "PHP could not be validated."
 msgstr ""
 
-#: includes/admin/class-wdkit-php-guard.php:1270
+#: includes/admin/class-wdkit-php-guard.php:1262
 msgid "PHP could not be checked because the PHP tokenizer extension is not available."
 msgstr ""
 
-#: includes/admin/class-wdkit-php-guard.php:1324
+#: includes/admin/class-wdkit-php-guard.php:1316
 msgid "Shell execution with backticks is not permitted in widget code."
 msgstr ""
 
-#: includes/admin/class-wdkit-php-guard.php:1328
+#: includes/admin/class-wdkit-php-guard.php:1320
 msgid "eval() is not permitted in widget code."
 msgstr ""
 
-#: includes/admin/class-wdkit-php-guard.php:1334
+#: includes/admin/class-wdkit-php-guard.php:1326
 msgid "exit and die are not permitted in widget code — they stop the rest of the page from rendering. Use return instead."
 msgstr ""
 
-#: includes/admin/class-wdkit-php-guard.php:1338
+#: includes/admin/class-wdkit-php-guard.php:1330
 msgid "include/require is not permitted in widget code."
 msgstr ""
 
-#: includes/admin/class-wdkit-php-guard.php:1343
+#: includes/admin/class-wdkit-php-guard.php:1335
 msgid "Calling a function through a variable is not permitted in widget code."
 msgstr ""
 
-#: includes/admin/class-wdkit-php-guard.php:1348
+#: includes/admin/class-wdkit-php-guard.php:1340
 msgid "Variable variables are not permitted in widget code."
 msgstr ""
 
-#: includes/admin/class-wdkit-php-guard.php:1357
+#: includes/admin/class-wdkit-php-guard.php:1349
 msgid "Calling the result of an expression is not permitted in widget code."
 msgstr ""
 
 #. translators: %s: PHP class, method or variable name
-#: includes/admin/class-wdkit-php-guard.php:1381
+#: includes/admin/class-wdkit-php-guard.php:1373
 #, php-format
 msgid "%s is not permitted in widget code for security reasons."
 msgstr ""
 
 #. translators: %s: PHP function name
-#: includes/admin/class-wdkit-php-guard.php:1413
+#: includes/admin/class-wdkit-php-guard.php:1405
 #, php-format
 msgid "%s() is not permitted in widget code — widget code must not write files."
 msgstr ""
 
 #. translators: %s: PHP function name
-#: includes/admin/class-wdkit-php-guard.php:1424
+#: includes/admin/class-wdkit-php-guard.php:1416
 #, php-format
 msgid "%s() is not permitted in widget code for security reasons."
 msgstr ""
 
-#: includes/admin/class-wdkit-php-guard.php:1437
+#: includes/admin/class-wdkit-php-guard.php:1429
 msgid "error_log() may only be called with a message in widget code — widget code must not write files."
 msgstr ""
 
 #. translators: %s: PHP function name
-#: includes/admin/class-wdkit-php-guard.php:1454
+#: includes/admin/class-wdkit-php-guard.php:1446
 #, php-format
 msgid "Passing a dynamically built callable to %s() is not permitted in widget code. Use a closure or a plain function name."
 msgstr ""
 
 #. translators: %s: PHP function name
-#: includes/admin/class-wdkit-php-guard.php:1495
-#: includes/admin/class-wdkit-php-guard.php:1506
+#: includes/admin/class-wdkit-php-guard.php:1487
+#: includes/admin/class-wdkit-php-guard.php:1498
 #, php-format
 msgid "Referencing %s as a callable is not permitted in widget code."
 msgstr ""
 
-#: includes/admin/class-wdkit-php-guard.php:1709
+#: includes/admin/class-wdkit-php-guard.php:1701
 msgid "Parse error: a block in your code is not closed — check that every { has a matching }."
 msgstr ""
 
-#: includes/admin/class-wdkit-php-guard.php:1783
+#: includes/admin/class-wdkit-php-guard.php:1775
 msgid "Classes, interfaces and traits cannot be declared in the PHP Editor, because the code runs inside the widget's render method. Use functions guarded with function_exists(), closures or arrays instead."
 msgstr ""
 
 #. translators: %s: function name
-#: includes/admin/class-wdkit-php-guard.php:1812
+#: includes/admin/class-wdkit-php-guard.php:1804
 #, php-format
 msgid "Function %1$s() would be declared again when this widget is used twice on a page, which stops the page with a fatal error. Wrap it in if ( ! function_exists( '%1$s' ) ) { ... }."
 msgstr ""
 
-#: includes/admin/class-wdkit-php-guard.php:1843
+#: includes/admin/class-wdkit-php-guard.php:1835
 msgid "You do not have permission to import PHP snippets."
 msgstr ""
 
-#: includes/admin/class-wdkit-php-guard.php:1848
+#: includes/admin/class-wdkit-php-guard.php:1840
 msgid "Only network administrators can import PHP snippets on a multisite installation."
 msgstr ""
 
-#: includes/admin/class-wdkit-php-guard.php:1862
+#: includes/admin/class-wdkit-php-guard.php:1854
 msgid "PHP snippet import is disabled on this site."
 msgstr ""
 
-#: includes/admin/class-wdkit-php-guard.php:1865
+#: includes/admin/class-wdkit-php-guard.php:1857
 msgid "PHP snippet import is not permitted."
 msgstr ""
 
 #. translators: %s: comma-separated PHP names
-#: includes/admin/class-wdkit-php-guard.php:2072
+#: includes/admin/class-wdkit-php-guard.php:2064
 #, php-format
 msgid "This widget declares no custom PHP, but its generated file uses: %s."
 msgstr ""
@@ -1782,15 +1811,19 @@ msgstr ""
 msgid "Elementor not active."
 msgstr ""
 
-#: includes/admin/hooks/class-wdkit-copy-paste-ajax.php:332
+#: includes/admin/hooks/class-wdkit-copy-paste-ajax.php:329
+msgid "The downloaded file is not a valid image."
+msgstr ""
+
+#: includes/admin/hooks/class-wdkit-copy-paste-ajax.php:405
 msgid "Invalid nonce."
 msgstr ""
 
-#: includes/admin/hooks/class-wdkit-copy-paste-ajax.php:332
+#: includes/admin/hooks/class-wdkit-copy-paste-ajax.php:405
 msgid "Security check failed. Please refresh and try again."
 msgstr ""
 
-#: includes/admin/hooks/class-wdkit-copy-paste-ajax.php:339
+#: includes/admin/hooks/class-wdkit-copy-paste-ajax.php:412
 msgid "You do not have permission to perform this action."
 msgstr ""
 
@@ -1823,7 +1856,7 @@ msgstr ""
 #: includes/admin/hooks/class-wdkit-import-temp-ajax.php:757
 #: includes/admin/hooks/class-wdkit-import-temp-ajax.php:766
 #: includes/admin/hooks/class-wdkit-import-temp-ajax.php:777
-#: includes/admin/import/class-wdkit-page-importer.php:2324
+#: includes/admin/import/class-wdkit-page-importer.php:2326
 msgid "Ai data not found"
 msgstr ""
 
@@ -1877,7 +1910,7 @@ msgid "Post count retrieved successfully"
 msgstr ""
 
 #. Translators: %s is a placeholder for the error message
-#: includes/admin/hooks/class-wdkit-import-temp-ajax.php:1220
+#: includes/admin/hooks/class-wdkit-import-temp-ajax.php:1226
 msgid "API request error: "
 msgstr ""
 
@@ -1995,12 +2028,12 @@ msgid "PHP error — widget not saved"
 msgstr ""
 
 #: includes/admin/hooks/class-wdkit-widget-ajax.php:907
-#: build/wdk-i18n-strings.js:1064
+#: build/wdk-i18n-strings.js:1065
 msgid "Updates Saved!"
 msgstr ""
 
 #: includes/admin/hooks/class-wdkit-widget-ajax.php:908
-#: build/wdk-i18n-strings.js:1204
+#: build/wdk-i18n-strings.js:1207
 msgid "Your changes have been saved successfully."
 msgstr ""
 
@@ -2035,17 +2068,17 @@ msgstr ""
 
 #: includes/admin/hooks/class-wdkit-widget-ajax.php:1105
 #: includes/admin/hooks/class-wdkit-widget-ajax.php:1157
-#: build/wdk-i18n-strings.js:1153
+#: build/wdk-i18n-strings.js:1156
 msgid "Widget Exported Fail"
 msgstr ""
 
 #: includes/admin/hooks/class-wdkit-widget-ajax.php:1148
-#: build/wdk-i18n-strings.js:1154
+#: build/wdk-i18n-strings.js:1157
 msgid "Widget Exported"
 msgstr ""
 
 #: includes/admin/hooks/class-wdkit-widget-ajax.php:1149
-#: build/wdk-i18n-strings.js:1212
+#: build/wdk-i18n-strings.js:1215
 msgid "Your widget has been exported successfully."
 msgstr ""
 
@@ -2127,7 +2160,7 @@ msgid "a required plugin"
 msgstr ""
 
 #: includes/admin/import/class-wdkit-import-bridge.php:531
-#: includes/admin/import/class-wdkit-import-runner.php:2536
+#: includes/admin/import/class-wdkit-import-runner.php:2610
 msgid "This user is not allowed to install it on this site."
 msgstr ""
 
@@ -2149,11 +2182,11 @@ msgstr ""
 msgid "An AI import needs both a site type and a description."
 msgstr ""
 
-#: includes/admin/import/class-wdkit-import-dependencies.php:321
+#: includes/admin/import/class-wdkit-import-dependencies.php:325
 msgid "Dependency installer is unavailable."
 msgstr ""
 
-#: includes/admin/import/class-wdkit-import-dependencies.php:411
+#: includes/admin/import/class-wdkit-import-dependencies.php:415
 msgid "It was installed but could not be activated."
 msgstr ""
 
@@ -2183,7 +2216,7 @@ msgstr ""
 
 #. translators: %s: business name.
 #: includes/admin/import/class-wdkit-import-posts.php:496
-#: includes/admin/import/class-wdkit-import-posts.php:537
+#: includes/admin/import/class-wdkit-import-posts.php:538
 #, php-format
 msgid "About %s"
 msgstr ""
@@ -2196,7 +2229,7 @@ msgstr ""
 
 #. translators: %s: business type, e.g. Bakery.
 #: includes/admin/import/class-wdkit-import-posts.php:504
-#: includes/admin/import/class-wdkit-import-posts.php:538
+#: includes/admin/import/class-wdkit-import-posts.php:540
 #, php-format
 msgid "%s Insights"
 msgstr ""
@@ -2208,7 +2241,7 @@ msgid "Our Quality Process: What Makes %s Stand Out"
 msgstr ""
 
 #: includes/admin/import/class-wdkit-import-posts.php:511
-#: includes/admin/import/class-wdkit-import-posts.php:539
+#: includes/admin/import/class-wdkit-import-posts.php:541
 msgid "Process & Quality"
 msgstr ""
 
@@ -2219,7 +2252,7 @@ msgid "Celebrating Our Community: Customer Stories at %s"
 msgstr ""
 
 #: includes/admin/import/class-wdkit-import-posts.php:518
-#: includes/admin/import/class-wdkit-import-posts.php:540
+#: includes/admin/import/class-wdkit-import-posts.php:542
 msgid "Customer Stories"
 msgstr ""
 
@@ -2230,7 +2263,7 @@ msgid "Choosing the Best %s Solutions for Your Needs"
 msgstr ""
 
 #: includes/admin/import/class-wdkit-import-posts.php:525
-#: includes/admin/import/class-wdkit-import-posts.php:541
+#: includes/admin/import/class-wdkit-import-posts.php:543
 msgid "Tips & Advice"
 msgstr ""
 
@@ -2241,7 +2274,7 @@ msgid "Meet the Dedicated Team Behind %s"
 msgstr ""
 
 #: includes/admin/import/class-wdkit-import-posts.php:532
-#: includes/admin/import/class-wdkit-import-posts.php:542
+#: includes/admin/import/class-wdkit-import-posts.php:544
 msgid "Team & Culture"
 msgstr ""
 
@@ -2253,47 +2286,73 @@ msgstr ""
 msgid "Product creation failed."
 msgstr ""
 
-#: includes/admin/import/class-wdkit-import-remote.php:598
+#: includes/admin/import/class-wdkit-import-remote.php:603
 msgid "Every 30 seconds (WDesignKit imports)"
 msgstr ""
 
-#: includes/admin/import/class-wdkit-import-runner.php:361
-#: includes/admin/import/class-wdkit-import-runner.php:1248
+#: includes/admin/import/class-wdkit-import-runner.php:366
+#: includes/admin/import/class-wdkit-import-runner.php:1279
 msgid "Some items in this stage did not import."
 msgstr ""
 
-#: includes/admin/import/class-wdkit-import-runner.php:1114
+#: includes/admin/import/class-wdkit-import-runner.php:1144
 msgid "Unknown import stage."
 msgstr ""
 
 #. translators: %s: comma-separated plugin slugs.
-#: includes/admin/import/class-wdkit-import-runner.php:1374
+#: includes/admin/import/class-wdkit-import-runner.php:1407
 #, php-format
 msgid "This site does not allow installing plugins. Please install and activate these manually, then run the import again: %s"
 msgstr ""
 
 #. translators: %s: comma-separated plugin slugs.
-#: includes/admin/import/class-wdkit-import-runner.php:1376
+#: includes/admin/import/class-wdkit-import-runner.php:1409
 #, php-format
 msgid "Your user account is not allowed to install plugins. Ask a site administrator to install and activate these, then run the import again: %s"
 msgstr ""
 
 #. translators: %s: comma-separated plugin slugs.
-#: includes/admin/import/class-wdkit-import-runner.php:1380
+#: includes/admin/import/class-wdkit-import-runner.php:1413
 #, php-format
 msgid "These plugins are installed but could not be activated. Please activate them from Plugins > Installed Plugins, then run the import again: %s"
 msgstr ""
 
 #. translators: %s: theme slug(s).
-#: includes/admin/import/class-wdkit-import-runner.php:1399
+#: includes/admin/import/class-wdkit-import-runner.php:1432
 #, php-format
 msgid "The kit's theme could not be installed or activated on this site, so the pages use your current theme. Install and activate it manually for the intended design: %s"
 msgstr ""
 
 #. translators: 1: installed Elementor version, 2: minimum version.
-#: includes/admin/import/class-wdkit-import-runner.php:1424
+#: includes/admin/import/class-wdkit-import-runner.php:1457
 #, php-format
 msgid "Elementor %1$s is too old for this kit: The Plus Addons for Elementor needs Elementor %2$s or newer. Update Elementor from Plugins > Installed Plugins, then run the import again."
+msgstr ""
+
+#. translators: %s: plugin or theme slug.
+#: includes/admin/import/class-wdkit-import-runner.php:1568
+#, php-format
+msgid "%s could not be installed: it is currently unavailable on WordPress.org."
+msgstr ""
+
+#. translators: 1: plugin or theme slug, 2: reason.
+#: includes/admin/import/class-wdkit-import-runner.php:1571
+#, php-format
+msgid "%1$s could not be installed (%2$s)."
+msgstr ""
+
+#. translators: %s: plugin or theme slug.
+#: includes/admin/import/class-wdkit-import-runner.php:1574
+#, php-format
+msgid "%s could not be installed."
+msgstr ""
+
+#: includes/admin/import/class-wdkit-import-runner.php:1580
+msgid "Some items in this stage did not import. Use Retry to try again, or Skip to continue."
+msgstr ""
+
+#: includes/admin/import/class-wdkit-import-runner.php:1581
+msgid "Use Retry to try again, or Skip to continue without it."
 msgstr ""
 
 #: includes/admin/import/class-wdkit-import-session.php:1718
@@ -2335,35 +2394,35 @@ msgstr ""
 msgid "Import stage did not complete."
 msgstr ""
 
-#: includes/admin/import/class-wdkit-page-importer.php:288
+#: includes/admin/import/class-wdkit-page-importer.php:292
 msgid "Another request took over this template."
 msgstr ""
 
-#: includes/admin/import/class-wdkit-page-importer.php:308
+#: includes/admin/import/class-wdkit-page-importer.php:312
 msgid "Another request is still importing this template."
 msgstr ""
 
-#: includes/admin/import/class-wdkit-page-importer.php:1239
-#: includes/admin/import/class-wdkit-page-importer.php:1251
-#: includes/admin/import/class-wdkit-page-importer.php:2986
+#: includes/admin/import/class-wdkit-page-importer.php:1241
+#: includes/admin/import/class-wdkit-page-importer.php:1253
+#: includes/admin/import/class-wdkit-page-importer.php:2988
 msgid "The importer could not store this template."
 msgstr ""
 
-#: includes/admin/import/class-wdkit-page-importer.php:1830
+#: includes/admin/import/class-wdkit-page-importer.php:1832
 msgid "Failed to fetch template from cloud."
 msgstr ""
 
-#: includes/admin/import/class-wdkit-page-importer.php:1856
+#: includes/admin/import/class-wdkit-page-importer.php:1858
 msgid "Cloud returned invalid JSON content."
 msgstr ""
 
 #. translators: 1: builder being imported, 2: content type the cloud returned.
-#: includes/admin/import/class-wdkit-page-importer.php:2504
+#: includes/admin/import/class-wdkit-page-importer.php:2506
 #, php-format
 msgid "Template content is %2$s but the import is running as %1$s. Skipped, because it would produce an empty page."
 msgstr ""
 
-#: includes/admin/import/class-wdkit-page-importer.php:2908
+#: includes/admin/import/class-wdkit-page-importer.php:2910
 msgid "Imported Page"
 msgstr ""
 
@@ -2549,7 +2608,7 @@ msgstr ""
 #. translators: %s: product name
 #: includes/posimyth-sdk/class-posimyth-consent-notice.php:247
 #, php-format
-msgid "Help make %s faster and more stable. Share basic, non-sensitive info so we can catch conflicts and ship fixes quicker. No personal data, ever."
+msgid "Help make %s faster and more stable. Share your site URL, WordPress/PHP versions, active theme, plugins and feature usage so we can catch conflicts and ship fixes quicker. Off unless you allow it."
 msgstr ""
 
 #: includes/posimyth-sdk/class-posimyth-consent-notice.php:251
@@ -2602,31 +2661,47 @@ msgstr ""
 msgid "Please share more details…"
 msgstr ""
 
-#: includes/posimyth-sdk/class-posimyth-deactivation-survey.php:439
+#: includes/posimyth-sdk/class-posimyth-deactivation-survey.php:444
+msgid "Also share my site URL, WordPress/PHP versions, active theme and plugins to help diagnose the issue."
+msgstr ""
+
+#: includes/posimyth-sdk/class-posimyth-deactivation-survey.php:449
 msgid "I agree to be contacted via email for support with this plugin."
 msgstr ""
 
-#: includes/posimyth-sdk/class-posimyth-deactivation-survey.php:445
+#: includes/posimyth-sdk/class-posimyth-deactivation-survey.php:455
 msgid "Skip & Deactivate"
 msgstr ""
 
-#: includes/posimyth-sdk/class-posimyth-deactivation-survey.php:446
+#: includes/posimyth-sdk/class-posimyth-deactivation-survey.php:456
 msgid "Submit & Deactivate"
 msgstr ""
 
 #. translators: %s: product name
-#: includes/posimyth-sdk/class-posimyth-deactivation-survey.php:451
+#: includes/posimyth-sdk/class-posimyth-deactivation-survey.php:461
 #, php-format
-msgid "Submitting shares non-sensitive info so we can improve %s. No personal data."
+msgid "Submitting sends only the reason you selected so we can improve %s."
 msgstr ""
 
 #. translators: %s: product name
-#: includes/posimyth-sdk/class-posimyth-deactivation-survey.php:453
+#: includes/posimyth-sdk/class-posimyth-deactivation-survey.php:463
 #, php-format
-msgid "Submitting shares non-sensitive info so we can improve %s, plus your admin email so we can reply."
+msgid "Submitting sends the reason you selected so we can improve %s, plus your email address so we can reply."
 msgstr ""
 
-#: includes/posimyth-sdk/class-posimyth-deactivation-survey.php:602
+#. translators: %s: product name
+#: includes/posimyth-sdk/class-posimyth-deactivation-survey.php:467
+#, php-format
+msgid "Submitting sends the reason you selected, plus the site details you agreed to share, so we can improve %s."
+msgstr ""
+
+#. translators: %s: product name
+#: includes/posimyth-sdk/class-posimyth-deactivation-survey.php:469
+#, php-format
+msgid "Submitting sends the reason you selected and the site details you agreed to share so we can improve %s, plus your email address so we can reply."
+msgstr ""
+
+#: includes/posimyth-sdk/class-posimyth-deactivation-survey.php:620
 msgid "Submitting…"
 msgstr ""
 
@@ -5385,7 +5460,7 @@ msgid "Note: This new widget will have unique class, So It will work independent
 msgstr ""
 
 #: build/wdk-i18n-strings.js:648
-msgid "Note: This setup installs the required plugins and theme. It may replace your current settings, so we recommend "
+msgid "Note: This setup installs the required plugins and theme, and sets your existing published pages to draft (they are not deleted). We recommend "
 msgstr ""
 
 #: build/wdk-i18n-strings.js:649
@@ -6825,953 +6900,965 @@ msgid "This Workspace is Deactivated"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1018
-msgid "This feature is available for Starter, Professional, Studio, and Agency Bundle in Yearly & Lifetime plans."
+msgid "This control is not supported inside a Core repeater. Use it outside the repeater instead."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1019
-msgid "This is only a visual preview. The real website will be created with your details in the next step."
+msgid "This feature is available for Starter, Professional, Studio, and Agency Bundle in Yearly & Lifetime plans."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1020
-msgid "This sticky header template is built using Elementor Pro's Navigation Menu widget, which is only available with the Pro version. To use this template and unlock its full potential, you'll need to have Elementor Pro installed and activated."
+msgid "This is only a visual preview. The real website will be created with your details in the next step."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1021
-msgid "This template is deactivated or unavailable and could not be imported."
+msgid "This sticky header template is built using Elementor Pro's Navigation Menu widget, which is only available with the Pro version. To use this template and unlock its full potential, you'll need to have Elementor Pro installed and activated."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1022
-msgid "This template works best with the following plugins. Please install them to continue."
+msgid "This template is deactivated or unavailable and could not be imported."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1023
-msgid "This widget uses PHP editor, which is not supported by Nexter Widget Builder. Please enable Elementor or Bricks builder to convert this widget."
+msgid "This template works best with the following plugins. Please install them to continue."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1024
-msgid "This will remove your Widget from your current website. If you need to use it in the future, you can simply download it again from the server."
+msgid "This widget uses PHP editor, which is not supported by Nexter Widget Builder. Please enable Elementor or Bricks builder to convert this widget."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1025
-msgid "This will remove your widget from cloud and local system both. Make sure you download it as a ZIP as then you will not be able to get access of it."
+msgid "This will remove your Widget from your current website. If you need to use it in the future, you can simply download it again from the server."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1026
-msgid "Time"
+msgid "This will remove your widget from cloud and local system both. Make sure you download it as a ZIP as then you will not be able to get access of it."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1027
-msgid "Title can not be empty!"
+msgid "Time"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1028
-msgid "Title field"
+msgid "Title can not be empty!"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1029
-msgid "To Edit fully visit WdesignKit admin and make it live."
+msgid "Title field"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1030
-msgid "To download this snippet bundle, you will need to install below listed plugin"
+msgid "To Edit fully visit WdesignKit admin and make it live."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1031
-msgid "To download this snippet, you will need to install below listed plugin"
+msgid "To download this snippet bundle, you will need to install below listed plugin"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1032
-msgid "To download this widget, you will need to install below listed requirements."
+msgid "To download this snippet, you will need to install below listed plugin"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1033
-msgid "To use live preview, install the required plugin and publish the widget."
+msgid "To download this widget, you will need to install below listed requirements."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1034
-msgid "Too many requests, the host is rate limiting"
+msgid "To use live preview, install the required plugin and publish the widget."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1035
-msgid "Transferring all your HTML + PHP, CSS and JS to New one"
+msgid "Too many requests, the host is rate limiting"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1036
-msgid "Transferring all your HTML, CSS and JS to New one"
+msgid "Transferring all your HTML + PHP, CSS and JS to New one"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1037
-msgid "Transparent Header Background"
+msgid "Transferring all your HTML, CSS and JS to New one"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1038
-msgid "Trusted by 150K+ Users"
+msgid "Transparent Header Background"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1039
-msgid "Try the AI widget builder"
+msgid "Trusted by 150K+ Users"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1040
-msgid "Turn on for dynamic value"
+msgid "Try the AI widget builder"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1041
-msgid "Turn on for url_options value."
+msgid "Turn on for dynamic value"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1042
-msgid "Turn your widget into a ready-to-use WordPress plugin in just a few clicks."
+msgid "Turn on for url_options value."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1043
-msgid "Twitter"
+msgid "Turn your widget into a ready-to-use WordPress plugin in just a few clicks."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1044
-msgid "Type your answer…"
+msgid "Twitter"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1045
-msgid "Type"
+msgid "Type your answer…"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1046
-msgid "Types"
+msgid "Type"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1047
-msgid "Unable to connect to the Internet !"
+msgid "Types"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1048
-msgid "Unable to load WDesignKit"
+msgid "Unable to connect to the Internet !"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1049
-msgid "Unable to load your credit balance."
+msgid "Unable to load WDesignKit"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1050
-msgid "Unfavorite"
+msgid "Unable to load your credit balance."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1051
-msgid "Unlock This Sticky Header Template with Elementor Pro!"
+msgid "Unfavorite"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1052
-msgid "Unlock all Premium Block Designs with Nexter Blocks Pro"
+msgid "Unlock This Sticky Header Template with Elementor Pro!"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1053
-msgid "Unlock all Premium Widget Designs with The Plus Addons for Elementor Pro"
+msgid "Unlock all Premium Block Designs with Nexter Blocks Pro"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1054
-msgid "Unsupported widget builder."
+msgid "Unlock all Premium Widget Designs with The Plus Addons for Elementor Pro"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1055
-msgid "Untitled Snippet"
+msgid "Unsupported widget builder."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1056
-msgid "Up-Arrow"
+msgid "Untitled Snippet"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1057
-msgid "Update Available"
+msgid "Up-Arrow"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1058
-msgid "Update Failed"
+msgid "Update Available"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1059
-msgid "Update Settings"
+msgid "Update Failed"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1060
-msgid "Update changes to page"
+msgid "Update Settings"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1061
-msgid "Update to"
+msgid "Update changes to page"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1062
-msgid "Update your widget details and click Save when done."
+msgid "Update to"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1063
+msgid "Update your widget details and click Save when done."
+msgstr ""
+
+#: build/wdk-i18n-strings.js:1064
 msgid "Update"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1065
+#: build/wdk-i18n-strings.js:1066
 msgid "Updating..."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1066
+#: build/wdk-i18n-strings.js:1067
 msgid "Upgrade Pro"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1067
+#: build/wdk-i18n-strings.js:1068
 msgid "Upgrade to WDesignKit Pro for Premium Blocks Access"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1068
+#: build/wdk-i18n-strings.js:1069
 msgid "Upgrade to WDesignKit Pro for Premium Widgets Access"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1069
+#: build/wdk-i18n-strings.js:1070
 msgid "Upload Icon File (Only .PNG, .JPG, and .SVG are supported)"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1070
+#: build/wdk-i18n-strings.js:1071
 msgid "Upload Image on Server"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1071
+#: build/wdk-i18n-strings.js:1072
 msgid "Upload Logo (Recommended size: 512 × 512 px, PNG with transparent background for best results in WordPress)"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1072
+#: build/wdk-i18n-strings.js:1073
 msgid "Upload Widget's featured image to show in widget listing. Only .jpg and .png images allowed."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1073
+#: build/wdk-i18n-strings.js:1074
 msgid "Upload Your Images"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1074
+#: build/wdk-i18n-strings.js:1075
 msgid "Upload Your images"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1075
+#: build/wdk-i18n-strings.js:1076
 msgid "Uploading Processing..."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1076
+#: build/wdk-i18n-strings.js:1077
 msgid "Use a unique prefix to avoid conflicts with other plugins."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1077
+#: build/wdk-i18n-strings.js:1078
 msgid "Use client inputs to draft on‑brand website copy and sections using AI."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1078
+#: build/wdk-i18n-strings.js:1079
 msgid "Use only letters & numbers. Max 50 characters First letter can't be a digit."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1079
+#: build/wdk-i18n-strings.js:1080
 msgid "Use these images"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1080
+#: build/wdk-i18n-strings.js:1081
 msgid "Use this image"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1081
+#: build/wdk-i18n-strings.js:1082
 msgid "Use this media"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1082
+#: build/wdk-i18n-strings.js:1083
 msgid "Used to change the appearance of the control. There are two options: media or inline. The inline skin's design is based on the Choose Control."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1083
+#: build/wdk-i18n-strings.js:1084
 msgid "Used with the inline skin only, to hide an option (Icon Library/SVG) from the inline icon control's buttons."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1084
+#: build/wdk-i18n-strings.js:1085
 msgid "User"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1085
+#: build/wdk-i18n-strings.js:1086
 msgid "Users"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1086
+#: build/wdk-i18n-strings.js:1087
 msgid "Value"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1087
+#: build/wdk-i18n-strings.js:1088
 msgid "Variable"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1088
+#: build/wdk-i18n-strings.js:1089
 msgid "Variables"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1089
+#: build/wdk-i18n-strings.js:1090
 msgid "Version"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1090
+#: build/wdk-i18n-strings.js:1091
 msgid "Vertical"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1091
+#: build/wdk-i18n-strings.js:1092
 msgid "Video"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1092
+#: build/wdk-i18n-strings.js:1093
 msgid "View Change Log"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1093
+#: build/wdk-i18n-strings.js:1094
 msgid "View Demo"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1094
+#: build/wdk-i18n-strings.js:1095
 msgid "View"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1095
+#: build/wdk-i18n-strings.js:1096
 msgid "WDK Sanitize"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1096
+#: build/wdk-i18n-strings.js:1097
 msgid "WDesignKit Logo"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1097
+#: build/wdk-i18n-strings.js:1098
 msgid "WDesignKit and Nexter Blocks are two distinct products. nexter Blocks is entirely focused on Gutenberg, offering essential and advanced blocks specifically designed for gutenberg users. WDesignKit, on the other hand, focuses on unique custom blocks created with its easy-to-use Drag and Drop block Builder, Cloud Workspace, and many other added benefits."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1098
+#: build/wdk-i18n-strings.js:1099
 msgid "WDesignKit and The Plus Addons for Elementor are two distinct products. The Plus Addons is entirely focused on Elementor, offering essential and advanced widgets specifically designed for Elementor users."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1099
+#: build/wdk-i18n-strings.js:1100
 msgid "WDesignKit is Ready to Power your WordPress Website"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1100
+#: build/wdk-i18n-strings.js:1101
 msgid "WDesignKit, on the other hand, focuses on unique custom widgets created with its easy-to-use Drag and Drop Widget Builder, Cloud Workspace, and many other added benefits."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1101
+#: build/wdk-i18n-strings.js:1102
 msgid "Want AI Support or not."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1102
+#: build/wdk-i18n-strings.js:1103
 msgid "Want me to generate a few AI blog posts for your new site too?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1103
+#: build/wdk-i18n-strings.js:1104
 msgid "Want to know more?"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1104
+#: build/wdk-i18n-strings.js:1105
 msgid "Warning"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1105
+#: build/wdk-i18n-strings.js:1106
 msgid "Watch Video Tutorials"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1106
+#: build/wdk-i18n-strings.js:1107
 msgid "Watch Video"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1107
+#: build/wdk-i18n-strings.js:1108
 msgid "We collect :"
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1108
+#: build/wdk-i18n-strings.js:1109
 msgid "We couldn’t save your snippet. Please try again."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1109
+#: build/wdk-i18n-strings.js:1110
 msgid "We have downloaded your selected snippet. Now you can use it in your code snippets."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1110
+#: build/wdk-i18n-strings.js:1111
 msgid "We save this info so it auto-fills the next time you import a kit."
 msgstr ""
 
-#: build/wdk-i18n-strings.js:1111
-msgid "We're getting everything ready. Please wait while we install the required plugins and import your template."
-msgstr ""
-
 #: build/wdk-i18n-strings.js:1112
-msgid "We're getting everything ready. Please wait while we install the required plugins and import your widget."
+msgid "We're getting everything ready. Please wait while we import your widget."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1113
-msgid "We've upgraded the widget from"
+msgid "We're getting everything ready. Please wait while we install the required plugins and import your template."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1114
-msgid "Website URL"
+msgid "We're getting everything ready. Please wait while we install the required plugins and import your widget."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1115
-msgid "Website Upgrade in Progress."
+msgid "We've upgraded the widget from"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1116
-msgid "Week"
+msgid "Website URL"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1117
-msgid "Welcome Back! Log in to continue"
+msgid "Website Upgrade in Progress."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1118
-msgid "Welcome to WDesignKit"
+msgid "Week"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1119
-msgid "We’re Setting Up Your Website"
+msgid "Welcome Back! Log in to continue"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1120
-msgid "We’re getting everything ready. Please wait while we install the required plugins and import your template."
+msgid "Welcome to WDesignKit"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1121
-msgid "What next?"
+msgid "We’re Setting Up Your Website"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1122
-msgid "What's the best email for customers to reach you at?"
+msgid "We’re getting everything ready. Please wait while we install the required plugins and import your template."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1123
-msgid "What’s New?"
+msgid "What next?"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1124
-msgid "Where can people find you? Share your address so visitors always know right where to go."
+msgid "What's the best email for customers to reach you at?"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1125
-msgid "Whether to add nofollow attribute."
+msgid "What’s New?"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1126
-msgid "Whether to allow alpha channel."
+msgid "When on, the last remaining repeater item can't be removed, so there is always at least one item."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1127
-msgid "Whether to allow multiple value selection."
+msgid "Where can people find you? Share your address so visitors always know right where to go."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1128
-msgid "Whether to apply the Sanitization."
+msgid "Whether to add nofollow attribute."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1129
-msgid "Whether to apply the conditions."
+msgid "Whether to allow alpha channel."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1130
-msgid "Whether to display the NHA type."
+msgid "Whether to allow multiple value selection."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1131
-msgid "Whether to display the label in a separate line."
+msgid "Whether to apply the Sanitization."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1132
-msgid "Whether to display the label."
+msgid "Whether to apply the conditions."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1133
-msgid "Whether to enable the 12 Hours Time."
+msgid "Whether to display the NHA type."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1134
-msgid "Whether to open the url in the same tab or in a new one."
+msgid "Whether to display the label in a separate line."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1135
-msgid "Whether to prevent deleting the first notice."
+msgid "Whether to display the label."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1136
-msgid "Whether to prevent deleting the first repeater field. To keep at least one repeater field."
+msgid "Whether to enable the 12 Hours Time."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1137
-msgid "Whether to select the parent class."
+msgid "Whether to open the url in the same tab or in a new one."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1138
-msgid "White Label"
+msgid "Whether to prevent deleting the first notice."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1139
-msgid "Why Do I Need The Plus Addons for Elementor?"
+msgid "Whether to select the parent class."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1140
-msgid "Why Do I Need WDesignKit Pro if I Have Nexter Blocks Pro?"
+msgid "White Label"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1141
-msgid "Why Do I Need WDesignKit Pro if I Have The Plus Addons for Elementor Pro?"
+msgid "Why Do I Need The Plus Addons for Elementor?"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1142
-msgid "Why Do I Need to Upgrade to Nexter Blocks Pro?"
+msgid "Why Do I Need WDesignKit Pro if I Have Nexter Blocks Pro?"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1143
-msgid "Why Do I Need to Upgrade to The Plus Addons for Elementor Pro?"
+msgid "Why Do I Need WDesignKit Pro if I Have The Plus Addons for Elementor Pro?"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1144
-msgid "Why do I need Elementor Pro for this Template?"
+msgid "Why Do I Need to Upgrade to Nexter Blocks Pro?"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1145
-msgid "Widget Builder"
+msgid "Why Do I Need to Upgrade to The Plus Addons for Elementor Pro?"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1146
-msgid "Widget Builders"
+msgid "Why do I need Elementor Pro for this Template?"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1147
-msgid "Widget Conversion Failed!"
+msgid "Widget Builder"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1148
-msgid "Widget Created Successfully"
+msgid "Widget Builders"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1149
-msgid "Widget Creation Fail !"
+msgid "Widget Conversion Failed!"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1150
-msgid "Widget Deactivated"
+msgid "Widget Created Successfully"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1151
-msgid "Widget Downloaded Successfully"
+msgid "Widget Creation Fail !"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1152
-msgid "Widget Downloading"
+msgid "Widget Deactivated"
+msgstr ""
+
+#: build/wdk-i18n-strings.js:1153
+msgid "Widget Download Failed"
+msgstr ""
+
+#: build/wdk-i18n-strings.js:1154
+msgid "Widget Downloaded Successfully"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1155
-msgid "Widget Icon"
-msgstr ""
-
-#: build/wdk-i18n-strings.js:1156
-msgid "Widget Imported"
-msgstr ""
-
-#: build/wdk-i18n-strings.js:1157
-msgid "Widget Library"
+msgid "Widget Downloading"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1158
-msgid "Widget Name"
+msgid "Widget Icon"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1159
-msgid "Widget Not Found"
+msgid "Widget Imported"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1160
-msgid "Widget Pushed"
+msgid "Widget Library"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1161
-msgid "Widget Successfully Retrieved."
+msgid "Widget Name"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1162
-msgid "Widget controllers remain unchanged after scanning"
+msgid "Widget Not Found"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1163
-msgid "Widget files could not be created."
+msgid "Widget Pushed"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1164
-msgid "Widget import fail! data not get "
+msgid "Widget Successfully Retrieved."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1165
-msgid "Widget import fail"
+msgid "Widget controllers remain unchanged after scanning"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1166
-msgid "Widget is not created."
+msgid "Widget files could not be created."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1167
-msgid "Widget not converted successfully."
+msgid "Widget import fail! data not get "
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1168
-msgid "Widget not found try again later"
+msgid "Widget import fail"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1169
-msgid "Widget"
+msgid "Widget is not created."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1170
-msgid "Widgets"
+msgid "Widget not converted successfully."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1171
-msgid "Wipe Settings before Uninstall"
+msgid "Widget not found try again later"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1172
-msgid "WordPress Version"
+msgid "Widget"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1173
-msgid "WordPress Version: "
+msgid "Widgets"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1174
-msgid "Workspace Deactivated"
+msgid "Wipe Settings before Uninstall"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1175
-msgid "Workspace Deleted"
+msgid "WordPress Version"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1176
-msgid "Workspace Name Required"
+msgid "WordPress Version: "
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1177
-msgid "Workspace Name"
+msgid "Workspace Deactivated"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1178
-msgid "Workspace"
+msgid "Workspace Deleted"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1179
-msgid "Would you like to add a phone number too, in case someone wants to call?"
+msgid "Workspace Name Required"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1180
-msgid "Write Using AI"
+msgid "Workspace Name"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1181
-msgid "Write Your Note here...."
+msgid "Workspace"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1182
-msgid "Write a brief summary describing the plugin's functionality."
+msgid "Would you like to add a phone number too, in case someone wants to call?"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1183
-msgid "Wrong or Expired Login Key"
+msgid "Write Using AI"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1184
-msgid "X"
+msgid "Write Your Note here...."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1185
-msgid "Y"
+msgid "Write a brief summary describing the plugin's functionality."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1186
-msgid "Yay! Snippet Successfully Downloaded"
+msgid "Wrong or Expired Login Key"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1187
-msgid "Yay! Snippets Downloaded Successfully"
+msgid "X"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1188
-msgid "Yay! Widget is Successfully Converted"
+msgid "Y"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1189
-msgid "Yay! Widget is Successfully Updated"
+msgid "Yay! Snippet Successfully Downloaded"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1190
-msgid "Yes"
+msgid "Yay! Snippets Downloaded Successfully"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1191
-msgid "Yes, Delete it"
+msgid "Yay! Widget is Successfully Converted"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1192
-msgid "Yes, I’m new"
+msgid "Yay! Widget is Successfully Updated"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1193
-msgid "Yes, Update It"
+msgid "Yes"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1194
-msgid "You Can Not put this controller here"
+msgid "Yes, Delete it"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1195
-msgid "You don't have any active workspace yet."
+msgid "Yes, I’m new"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1196
-msgid "You have Used Free Credit"
+msgid "Yes, Update It"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1197
-msgid "You need to purchase now to add more workspace"
+msgid "You Can Not put this controller here"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1198
-msgid "You need to signup for "
+msgid "You don't have any active workspace yet."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1199
-msgid "You need to write or perform any of your activity inside the loop"
+msgid "You have Used Free Credit"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1200
-msgid "YouTube"
+msgid "You need to purchase now to add more workspace"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1201
-msgid "Your AI smart content import quota. Limits reset daily based on your plan. Check the pricing page for details."
+msgid "You need to signup for "
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1202
-msgid "Your AI smart content import quota. Limits reset monthly based on your plan. Check the pricing page for details."
+msgid "You need to write or perform any of your activity inside the loop"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1203
-msgid "Your WDesignKit login has expired on this site, so the import paused. Log in again to continue."
+msgid "YouTube"
+msgstr ""
+
+#: build/wdk-i18n-strings.js:1204
+msgid "Your AI smart content import quota. Limits reset daily based on your plan. Check the pricing page for details."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1205
-msgid "Your downloaded snippets are now ready to use in your code snippets."
+msgid "Your AI smart content import quota. Limits reset monthly based on your plan. Check the pricing page for details."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1206
-msgid "Your selected template is ready. Start customizing and building your page right away."
-msgstr ""
-
-#: build/wdk-i18n-strings.js:1207
-msgid "Your selected widget is ready. Start customizing and building your page right away."
+msgid "Your WDesignKit login has expired on this site, so the import paused. Log in again to continue."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1208
-msgid "Your session expired. Reload the page."
+msgid "Your downloaded snippets are now ready to use in your code snippets."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1209
-msgid "Your site limit for this month has been reached."
+msgid "Your selected template is ready. Start customizing and building your page right away."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1210
-msgid "Your site limit for today has been reached."
+msgid "Your selected widget is ready. Start customizing and building your page right away."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1211
-msgid "Your widget Downloaded Successfully"
+msgid "Your session expired. Reload the page."
+msgstr ""
+
+#: build/wdk-i18n-strings.js:1212
+msgid "Your site limit for this month has been reached."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1213
-msgid "Your widget has been imported successfully."
+msgid "Your site limit for today has been reached."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1214
-msgid "Your"
-msgstr ""
-
-#: build/wdk-i18n-strings.js:1215
-msgid "You’ve been signed out. Remember your credentials for your next login."
+msgid "Your widget Downloaded Successfully"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1216
-msgid "Zip file invalid or Missing. Upload Again!"
+msgid "Your widget has been imported successfully."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1217
-msgid "align-items"
+msgid "Your"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1218
-msgid "and"
+msgid "You’ve been signed out. Remember your credentials for your next login."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1219
-msgid "by "
+msgid "Zip file invalid or Missing. Upload Again!"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1220
-msgid "by WDesignKit"
+msgid "align-items"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1221
-msgid "carousel_img"
+msgid "and"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1222
-msgid "click here"
+msgid "by "
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1223
-msgid "conic"
+msgid "by WDesignKit"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1224
-msgid "default Count of Repeater item."
+msgid "carousel_img"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1225
-msgid "facebook"
+msgid "click here"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1226
-msgid "facebook-logo"
+msgid "conic"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1227
-msgid "flex-direction"
+msgid "default Count of Repeater item."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1228
-msgid "font-1"
+msgid "facebook"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1229
-msgid "font-2"
+msgid "facebook-logo"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1230
-msgid "font-3"
+msgid "flex-direction"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1231
-msgid "g"
+msgid "font-1"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1232
-msgid "google-logo"
+msgid "font-2"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1233
-msgid "grediant"
+msgid "font-3"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1234
-msgid "info"
+msgid "g"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1235
-msgid "instagram"
+msgid "google-logo"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1236
-msgid "justify-content"
+msgid "grediant"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1237
-msgid "linkedin"
+msgid "info"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1238
-msgid "making a backup first."
+msgid "instagram"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1239
-msgid "of"
+msgid "justify-content"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1240
-msgid "only \".png\", \".jpg\", \".jpeg\" images are allowed."
+msgid "linkedin"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1241
-msgid "pro snippets require pro plugin:"
+msgid "making a backup first."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1242
-msgid "radial"
+msgid "of"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1243
-msgid "selected Template is Not Found"
+msgid "only \".png\", \".jpg\", \".jpeg\" images are allowed."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1244
-msgid "snippets downloaded successfully."
+msgid "pro snippets require pro plugin:"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1245
-msgid "snippets failed to download:"
+msgid "radial"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1246
-msgid "text-align"
+msgid "selected Template is Not Found"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1247
-msgid "to enhance performance and improve your experience."
+msgid "snippets downloaded successfully."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1248
-msgid "to open the dashboard."
+msgid "snippets failed to download:"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1249
-msgid "to"
+msgid "text-align"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1250
-msgid "twitter"
+msgid "to enhance performance and improve your experience."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1251
-msgid "view snippet"
+msgid "to open the dashboard."
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1252
-msgid "view snippets"
+msgid "to"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1253
-msgid "view template"
+msgid "twitter"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1254
-msgid "view widget"
+msgid "view snippet"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1255
-msgid "widget has been successfully converted to"
+msgid "view snippets"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1256
-msgid "widget has been updated. You can now customise the new version as you like!"
+msgid "view template"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1257
-msgid "your site"
+msgid "view widget"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1258
-msgid "youtube"
+msgid "widget has been successfully converted to"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1259
-msgid "•"
+msgid "widget has been updated. You can now customise the new version as you like!"
 msgstr ""
 
 #: build/wdk-i18n-strings.js:1260
+msgid "your site"
+msgstr ""
+
+#: build/wdk-i18n-strings.js:1261
+msgid "youtube"
+msgstr ""
+
+#: build/wdk-i18n-strings.js:1262
+msgid "•"
+msgstr ""
+
+#: build/wdk-i18n-strings.js:1263
 msgid "🎉 Success! Your Website is Ready"
 msgstr ""

@@ -434,6 +434,16 @@ if ( ! class_exists( 'Posimyth_Deactivation_Survey' ) ) {
 							 * sent.
 							 */
 							?>
+							<?php
+							// Optional, off by default: share setup details with this one submission. Hidden when
+							// the site already opted in through the sharing notice — consent was given there.
+							if ( ! $this->has_sharing_consent() ) :
+								?>
+							<label class="posi-deact-opt">
+								<input type="checkbox" class="posi-deact-share" name="posi_share_ok" value="1">
+								<span><?php esc_html_e( 'Also share my site URL, WordPress/PHP versions, active theme and plugins to help diagnose the issue.', 'wdesignkit' ); ?></span>
+							</label>
+							<?php endif; ?>
 							<label class="posi-deact-opt">
 								<input type="checkbox" class="posi-deact-contact" name="posi_contact_ok" value="1">
 								<span><?php esc_html_e( 'I agree to be contacted via email for support with this plugin.', 'wdesignkit' ); ?></span>
@@ -448,9 +458,16 @@ if ( ! class_exists( 'Posimyth_Deactivation_Survey' ) ) {
 
 						<?php
 						/* translators: %s: product name */
-						$consent_default = sprintf( __( 'Submitting shares non-sensitive info so we can improve %s. No personal data.', 'wdesignkit' ), $name );
+						$consent_default = sprintf( __( 'Submitting sends only the reason you selected so we can improve %s.', 'wdesignkit' ), $name );
 						/* translators: %s: product name */
-						$consent_contact = sprintf( __( 'Submitting shares non-sensitive info so we can improve %s, plus your admin email so we can reply.', 'wdesignkit' ), $name );
+						$consent_contact = sprintf( __( 'Submitting sends the reason you selected so we can improve %s, plus your email address so we can reply.', 'wdesignkit' ), $name );
+						if ( $this->has_sharing_consent() ) {
+							// This site already opted in to usage data, so the setup details go with the reason.
+							/* translators: %s: product name */
+							$consent_default = sprintf( __( 'Submitting sends the reason you selected, plus the site details you agreed to share, so we can improve %s.', 'wdesignkit' ), $name );
+							/* translators: %s: product name */
+							$consent_contact = sprintf( __( 'Submitting sends the reason you selected and the site details you agreed to share so we can improve %s, plus your email address so we can reply.', 'wdesignkit' ), $name );
+						}
 						?>
 						<p class="posi-deact-consent"
 							data-default="<?php echo esc_attr( $consent_default ); ?>"
@@ -591,13 +608,14 @@ if ( ! class_exists( 'Posimyth_Deactivation_Survey' ) ) {
 					$modal.find('.posi-deact-dialog').trigger('focus');
 
 					$modal.find('input[name="posi_reason"]').off('change.posi').on('change.posi', function(){
-						// Only the "Other" textarea is derived from the choice; Submit is always available,
-						// and an unanswered dialog submits as reason "no-reason", which the handler accepts.
+						// Only the "Other" textarea is derived from the choice. Submit with no reason picked
+						// behaves like Skip: nothing is sent.
 						$other.toggle( $(this).val() === 'other' );
 					});
 
 					function send(){
-						var reason = $modal.find('input[name="posi_reason"]:checked').val() || 'no-reason';
+						var reason = $modal.find('input[name="posi_reason"]:checked').val();
+						if ( ! reason ) { window.location.href = deactUrl; return; }
 						var other  = $other.val() || '';
 						$submit.prop('disabled', true).text(<?php echo wp_json_encode( __( 'Submitting…', 'wdesignkit' ) ); ?>);
 						$.post(ajaxurl, {
@@ -607,12 +625,13 @@ if ( ! class_exists( 'Posimyth_Deactivation_Survey' ) ) {
 							other_text: other,
 							// Only ever 1 when the user ticked the contact box; the server reads the email
 							// from the site itself, so no address is posted from the browser.
-							contact_ok: $contact.is(':checked') ? 1 : 0
+							contact_ok: $contact.is(':checked') ? 1 : 0,
+							share_ok: $modal.find('.posi-deact-share').is(':checked') ? 1 : 0
 						}).always(function(){ window.location.href = deactUrl; });
 					}
 
-					// One primary action. Submitting IS the consent: it sends the reason plus the
-					// non-sensitive setup payload, and the admin email only if the contact box is ticked.
+					// Submitting sends the reason. Setup details go only with the share box (or prior
+					// opt-in), and the email only if the contact box is ticked.
 					$form.off('submit.posi').on('submit.posi', function(ev){
 						ev.preventDefault();
 						send();
@@ -669,6 +688,11 @@ if ( ! class_exists( 'Posimyth_Deactivation_Survey' ) ) {
 				$reason = 'no-reason';
 			}
 
+			// No reason picked means nothing to report: send nothing, exactly like Skip.
+			if ( 'no-reason' === $reason ) {
+				wp_send_json_success();
+			}
+
 			// Capped to the dialog's visible maxlength (A7): without this, a hand-crafted request
 			// could push a multi-megabyte body through to the hub.
 			$other_text = substr( sanitize_textarea_field( wp_unslash( $_POST['other_text'] ?? '' ) ), 0, self::OTHER_TEXT_MAX );
@@ -711,10 +735,12 @@ if ( ! class_exists( 'Posimyth_Deactivation_Survey' ) ) {
 				}
 			}
 
-			// The click itself is consent, so this sends regardless of the persistent
-			// Share-Non-Sensitive-Details toggle. Prefer the tracker's do_request(), which attaches the
-			// full non-sensitive environment payload plus the reason.
-			if ( is_callable( $this->config['tracker_cb'] ) ) {
+			// Site/environment details are sent ONLY with explicit consent: the persistent analytics
+			// opt-in, or the off-by-default "also share" box ticked in this dialog. Otherwise the
+			// submission carries just the selected reason (and the email if the contact box was ticked).
+			$share_ok = $this->has_sharing_consent() || ! empty( $_POST['share_ok'] );
+
+			if ( $share_ok && is_callable( $this->config['tracker_cb'] ) ) {
 				call_user_func(
 					$this->config['tracker_cb'],
 					'deactivate',
@@ -734,12 +760,11 @@ if ( ! class_exists( 'Posimyth_Deactivation_Survey' ) ) {
 				wp_send_json_success();
 			}
 
-			// Fallback (no tracker wired): minimal reason payload with site context.
+			// Reason-only payload: no site URL or environment data without consent.
 			$this->send_raw(
 				array_merge(
 					array(
 						'plugin_slug' => $this->config['plugin_slug'],
-						'site_url'    => home_url(),
 						'event'       => 'deactivate',
 						'reason'      => $reason,
 						'other_text'  => $other_text,
@@ -749,6 +774,16 @@ if ( ! class_exists( 'Posimyth_Deactivation_Survey' ) ) {
 			);
 
 			wp_send_json_success();
+		}
+
+		/**
+		 * Whether the site already opted in to sharing through the persistent analytics consent.
+		 *
+		 * @return bool
+		 */
+		private function has_sharing_consent(): bool {
+			$option = (string) ( $this->config['opt_in_option'] ?? '' );
+			return '' !== $option && (bool) get_site_option( $option, false );
 		}
 
 		/**
@@ -769,6 +804,10 @@ if ( ! class_exists( 'Posimyth_Deactivation_Survey' ) ) {
 				'Content-Type' => 'application/json',
 			);
 
+			// Neutral User-Agent: WordPress's default one carries the site URL, which this
+			// reason-only payload must not disclose.
+			$user_agent = 'POSIMYTH-Feedback/1.0';
+
 			// Same fix as Posimyth_Tracker_Base::do_request(): a 0.01s timeout aborted long before a
 			// real round trip to the hub could finish (~4s measured), so submitted feedback was
 			// silently lost. Send on shutdown — after wp_send_json_success() has already returned the
@@ -776,7 +815,7 @@ if ( ! class_exists( 'Posimyth_Deactivation_Survey' ) ) {
 			// timeout that lets the request actually land. Deactivation is never delayed or blocked.
 			$timeout = (int) apply_filters( 'posimyth_analytics_request_timeout', 15 );
 
-			$dispatch = static function () use ( $endpoint, $headers, $json, $timeout ) {
+			$dispatch = static function () use ( $endpoint, $headers, $json, $timeout, $user_agent ) {
 				if ( function_exists( 'fastcgi_finish_request' ) ) {
 					fastcgi_finish_request();
 				}
@@ -789,6 +828,7 @@ if ( ! class_exists( 'Posimyth_Deactivation_Survey' ) ) {
 						'blocking'    => true,
 						'data_format' => 'body',
 						'sslverify'   => true,
+						'user-agent'  => $user_agent,
 					)
 				);
 			};

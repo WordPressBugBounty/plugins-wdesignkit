@@ -9,6 +9,12 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
+// Abilities need the WordPress Abilities API (WordPress 6.9+); the loader only includes this
+// file when it exists, the guard keeps the file safe on its own.
+if (!function_exists('wp_register_ability')) {
+    return;
+}
+
 wp_register_ability('wdesignkit/export-widget', [
     'label'       => __('Export WDesignKit Widget', 'wdesignkit'),
     'description' => __(
@@ -63,7 +69,6 @@ wp_register_ability('wdesignkit/export-widget', [
 
 function wdesignkit_mcp_export_widget(array $input): array {
     // Timeout guard: local ZipArchive creation — purely filesystem, should be fast.
-    wdesignkit_mcp_set_time_limit(30);
 
     if (!defined('WDKIT_BUILDER_PATH') || !defined('WDKIT_SERVER_PATH')) {
         return ['success' => false, 'message' => 'WDesignKit plugin is not active.'];

@@ -9,6 +9,12 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
+// Abilities need the WordPress Abilities API (WordPress 6.9+); the loader only includes this
+// file when it exists, the guard keeps the file safe on its own.
+if (!function_exists('wp_register_ability')) {
+    return;
+}
+
 wp_register_ability('wdesignkit/login', [
     'label'       => __('Login to WDesignKit Cloud', 'wdesignkit'),
     'description' => __(
@@ -644,7 +650,7 @@ function wdesignkit_mcp_get_social_login_url(array $input): array {
 
     // Generate a state token matching the JS keyUniqueID() format:
     // 6 base-36 alphanumeric chars + 2-digit year suffix (e.g. "ab3f2x26").
-    $year  = substr(date('Y'), -2);
+    $year  = substr(gmdate('Y'), -2);
     $state = substr(base_convert(bin2hex(random_bytes(5)), 16, 36), 0, 6) . $year;
 
     $api_base   = rtrim(WDKIT_SERVER_API_URL, '/');
@@ -652,7 +658,7 @@ function wdesignkit_mcp_get_social_login_url(array $input): array {
 
     if ($provider === 'google') {
         $auth_url = add_query_arg([
-            'client_id'     => '428406150181-7rui8lmg2m9nkqqahreida3j02apfnim.apps.googleusercontent.com',
+            'client_id'     => '428406150181-7rui8lmg2m9nkqqahreida3j02apfnim.apps.googleusercontent.com', // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- public OAuth client id for the sign-in link, no asset is loaded.
             'redirect_uri'  => $api_base . '/api/auth/google/callback-plugin',
             'response_type' => 'code',
             'scope'         => 'email profile',

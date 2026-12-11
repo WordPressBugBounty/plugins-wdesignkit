@@ -11,6 +11,12 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
+// Abilities need the WordPress Abilities API (WordPress 6.9+); the loader only includes this
+// file when it exists, the guard keeps the file safe on its own.
+if (!function_exists('wp_register_ability')) {
+    return;
+}
+
 wp_register_ability('wdesignkit/browse-snippets', [
     'label'       => __('Browse WDesignKit Code Snippets', 'wdesignkit'),
     'description' => __(

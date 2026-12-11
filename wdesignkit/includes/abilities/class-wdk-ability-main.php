@@ -142,7 +142,15 @@ if ( ! function_exists( 'wdesignkit_validate_external_url' ) ) {
 			if ( ! filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) {
 				return false;
 			}
+			// 100.64.0.0/10 (carrier-grade NAT, RFC 6598) is not covered by the flags above.
+			if ( filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 ) && ( ip2long( $ip ) & 0xFFC00000 ) === ( ip2long( '100.64.0.0' ) & 0xFFC00000 ) ) {
+				return false;
+			}
 		}
+
+		// Remember the addresses that were validated so the fetch can be pinned to them
+		// (see wdesignkit_safe_remote_get); a second lookup could otherwise be rebound.
+		$GLOBALS['wdesignkit_validated_ips'][ strtolower( $host ) ] = $ips;
 
 		return true;
 	}
@@ -198,6 +206,59 @@ if ( ! function_exists( 'wdesignkit_image_ext_from_bytes' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wdesignkit_curl_pin_validated_ip' ) ) {
+	/**
+	 * http_api_curl callback: connect only to an address wdesignkit_validate_external_url()
+	 * approved for this host.
+	 *
+	 * Every hop is covered, including redirects the HTTP API follows itself: a host not yet
+	 * validated is validated here, and a host that fails is aborted before curl connects.
+	 * The connection is then pinned to the validated IP (CURLOPT_RESOLVE), so a DNS answer
+	 * that changes between the check and the connect cannot point the request inward.
+	 * Register it only around a request that must be guarded, and remove it afterwards.
+	 *
+	 * @since 2.8.6
+	 *
+	 * @param resource|\CurlHandle $handle      cURL handle.
+	 * @param array                $request     Request args (unused).
+	 * @param string               $request_url URL of this hop.
+	 * @return void
+	 */
+	function wdesignkit_curl_pin_validated_ip( $handle, $request, $request_url ) {
+		$parts = wp_parse_url( (string) $request_url );
+		if ( empty( $parts['host'] ) ) {
+			return;
+		}
+		$host = strtolower( trim( $parts['host'], '[]' ) );
+
+		if ( empty( $GLOBALS['wdesignkit_validated_ips'][ $host ] ) && ! filter_var( $host, FILTER_VALIDATE_IP ) ) {
+			if ( ! function_exists( 'wdesignkit_validate_external_url' ) || ! wdesignkit_validate_external_url( (string) $request_url ) ) {
+				// Unsupported scheme: curl fails the request without connecting anywhere.
+				curl_setopt( $handle, CURLOPT_URL, 'wdkit-blocked://' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt
+				return;
+			}
+		}
+
+		if ( filter_var( $host, FILTER_VALIDATE_IP ) || empty( $GLOBALS['wdesignkit_validated_ips'][ $host ] ) || ! defined( 'CURLOPT_RESOLVE' ) ) {
+			return;
+		}
+
+		$ip = '';
+		foreach ( (array) $GLOBALS['wdesignkit_validated_ips'][ $host ] as $candidate ) {
+			if ( filter_var( $candidate, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 ) ) {
+				$ip = $candidate;
+				break;
+			}
+		}
+		if ( '' === $ip ) {
+			// IPv6 needs libcurl 7.57+; older versions ignore the entry and resolve normally.
+			$ip = '[' . reset( $GLOBALS['wdesignkit_validated_ips'][ $host ] ) . ']';
+		}
+		$port = ! empty( $parts['port'] ) ? (int) $parts['port'] : ( ( isset( $parts['scheme'] ) && 'http' === strtolower( $parts['scheme'] ) ) ? 80 : 443 );
+		curl_setopt( $handle, CURLOPT_RESOLVE, array( $host . ':' . $port . ':' . $ip ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt
+	}
+}
+
 if ( ! function_exists( 'wdesignkit_safe_remote_get' ) ) {
 	/**
 	 * SSRF-safe wrapper around wp_safe_remote_get().
@@ -223,11 +284,57 @@ if ( ! function_exists( 'wdesignkit_safe_remote_get' ) ) {
 
 		$defaults = array(
 			'timeout'             => 30,
-			'redirection'         => 2,
-			'limit_response_size' => 15 * MB_IN_BYTES,
+			'limit_response_size' => class_exists( 'Wdkit_Import_Images' ) ? Wdkit_Import_Images::MAX_IMAGE_BYTES : 15 * MB_IN_BYTES,
 		);
+		$args = wp_parse_args( $args, $defaults );
 
-		return wp_safe_remote_get( $url, wp_parse_args( $args, $defaults ) );
+		// Follow redirects by hand so EVERY hop is re-validated: letting the HTTP API follow them
+		// would only have checked the first URL.
+		$max_hops               = 2;
+		$limit                  = (int) $args['limit_response_size'];
+		$args['redirection']    = 0;
+		// Fetch one byte past the limit so an oversized file is detected and rejected,
+		// rather than silently truncated into a corrupt image.
+		if ( $limit > 0 ) {
+			$args['limit_response_size'] = $limit + 1;
+		}
+
+		for ( $hop = 0; ; $hop++ ) {
+			// Pin the connection to the IP that was just validated (CURLOPT_RESOLVE), so a DNS
+			// answer that changes between the check and the fetch cannot redirect it inward.
+			$pin = 'wdesignkit_curl_pin_validated_ip';
+			add_action( 'http_api_curl', $pin, 10, 3 );
+			try {
+				$response = wp_safe_remote_get( $url, $args );
+			} finally {
+				remove_action( 'http_api_curl', $pin, 10 );
+			}
+			if ( is_wp_error( $response ) ) {
+				return $response;
+			}
+
+			$code     = (int) wp_remote_retrieve_response_code( $response );
+			$location = wp_remote_retrieve_header( $response, 'location' );
+			if ( $code >= 300 && $code < 400 && '' !== $location ) {
+				if ( $hop >= $max_hops ) {
+					return new \WP_Error( 'wdkit_too_many_redirects', __( 'Too many redirects.', 'wdesignkit' ) );
+				}
+				$url = \WP_Http::make_absolute_url( is_array( $location ) ? end( $location ) : $location, $url );
+				if ( ! wdesignkit_validate_external_url( $url ) ) {
+					return new \WP_Error(
+						'wdkit_blocked_url',
+						__( 'The requested URL resolves to a disallowed or internal address.', 'wdesignkit' )
+					);
+				}
+				continue;
+			}
+
+			if ( $limit > 0 && strlen( (string) wp_remote_retrieve_body( $response ) ) > $limit ) {
+				return new \WP_Error( 'wdkit_file_too_large', __( 'The remote file is too large.', 'wdesignkit' ) );
+			}
+
+			return $response;
+		}
 	}
 }
 

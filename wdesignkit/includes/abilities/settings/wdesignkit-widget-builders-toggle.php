@@ -9,6 +9,12 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
+// Abilities need the WordPress Abilities API (WordPress 6.9+); the loader only includes this
+// file when it exists, the guard keeps the file safe on its own.
+if (!function_exists('wp_register_ability')) {
+    return;
+}
+
 wp_register_ability('wdesignkit/get-widget-builders', [
     'label'       => __('Get WDesignKit Widget Builder States', 'wdesignkit'),
     'description' => __(
@@ -115,7 +121,7 @@ function wdesignkit_mcp_get_widget_builders(array $input): array {
         'builder'                => true,
         'elementor_builder'      => true,
         'gutenberg_builder'      => true,
-        'gutenberg_core_builder' => false,
+        'gutenberg_core_builder' => true,
         'bricks_builder'         => false,
     ];
 
@@ -151,7 +157,7 @@ function wdesignkit_mcp_toggle_widget_builders(array $input): array {
             'builder'                => true,
             'elementor_builder'      => true,
             'gutenberg_builder'      => true,
-            'gutenberg_core_builder' => false,
+            'gutenberg_core_builder' => true,
             'bricks_builder'         => false,
         ];
         $builders = [];
@@ -171,7 +177,7 @@ function wdesignkit_mcp_toggle_widget_builders(array $input): array {
         'builder'                => true,
         'elementor_builder'      => true,
         'gutenberg_builder'      => true,
-        'gutenberg_core_builder' => false,
+        'gutenberg_core_builder' => true,
         'bricks_builder'         => false,
     ];
     $builders = [];

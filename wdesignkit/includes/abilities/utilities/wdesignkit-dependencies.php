@@ -9,6 +9,12 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
+// Abilities need the WordPress Abilities API (WordPress 6.9+); the loader only includes this
+// file when it exists, the guard keeps the file safe on its own.
+if (!function_exists('wp_register_ability')) {
+    return;
+}
+
 wp_register_ability('wdesignkit/check-dependencies', [
     'label'       => __('Check Widget Dependencies', 'wdesignkit'),
     'description' => __(
@@ -47,7 +53,7 @@ wp_register_ability('wdesignkit/check-dependencies', [
                 '"installed_inactive" means the plugin/theme exists on disk but is not currently enabled.',
                 'Each entry includes version (installed version string), minimum_required_version (minimum needed), and is_version_compatible (bool or null when not installed).',
                 'is_version_compatible is null when the dependency is not installed (no version to compare).',
-                'Use wdesignkit/install-dependency to install missing free plugins from wordpress.org.',
+                'Missing plugins and themes must be installed and activated by the site administrator from the WordPress Plugins / Themes screens; this ability does not install them.',
                 'Pro/premium plugins (marked is_pro: true) must be installed manually.',
             ]),
             'readonly'    => true,
@@ -94,9 +100,12 @@ wp_register_ability('wdesignkit/install-dependency', [
         // directly, which is what enforces it on WordPress < 7.1; declaring it here makes the
         // requirement introspectable and enforces it before the callback runs on 7.1+.
         'required_capability' => 'install_plugins',
-        'public'       => true,
-        'show_in_rest' => true,
-        'mcp'          => ['public' => true],
+        // Not exposed to MCP/remote clients: installing or activating plugins and themes
+        // stays an action the administrator takes in wp-admin (WordPress.org guideline on
+        // remote administration). The wp-admin flows use their own AJAX handlers.
+        'public'       => false,
+        'show_in_rest' => false,
+        'mcp'          => ['public' => false],
         'annotations'  => [
             'instructions' => implode("\n", [
                 'Installs a WordPress plugin from wordpress.org repository.',
@@ -484,3 +493,4 @@ function wdesignkit_mcp_install_dependency(array $input): array {
         'message' => "Plugin '{$slug}' installed successfully.",
     ];
 }
+

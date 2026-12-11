@@ -1113,69 +1113,69 @@ if ( ! class_exists( 'Wdkit_Import_Media' ) ) {
 		 * @return array<string,string> url => body, empty string on failure.
 		 */
 		private static function fetch_batch( $urls ) {
-			$out    = array();
-			$multi  = curl_multi_init();
-			$handles = array();
+			return self::fetch_concurrently( $urls, 'WDesignKit/' . ( defined( 'WDKIT_VERSION' ) ? WDKIT_VERSION : '1' ) );
+		}
 
-			$has_progress = defined( 'CURLOPT_XFERINFOFUNCTION' );
+		/**
+		 * Fetches URLs concurrently through the Requests library bundled with WordPress
+		 * (the HTTP API's own transport), so no raw cURL is needed.
+		 *
+		 * Redirects are not followed and every response is capped at PREFETCH_MAX_BYTES bytes; a body
+		 * that reaches the cap is treated as a failure, because Requests stops reading there.
+		 * Failures come back as an empty string and the caller falls back to its normal fetch.
+		 *
+		 * @param string[] $urls       URLs to fetch.
+		 * @param string   $user_agent User-Agent header.
+		 * @return array<string,string> url => body, empty string on failure.
+		 */
+		private static function fetch_concurrently( $urls, $user_agent ) {
+			$out = array_fill_keys( $urls, '' );
 
+			if ( class_exists( '\WpOrg\Requests\Requests' ) ) {
+				$requests_class = '\WpOrg\Requests\Requests';
+			} elseif ( class_exists( '\Requests' ) ) {
+				$requests_class = '\Requests';
+			} else {
+				return $out;
+			}
+
+			$requests = array();
 			foreach ( $urls as $url ) {
-				$handle = curl_init( $url );
-
-				$options = array(
-					CURLOPT_RETURNTRANSFER => true,
-					/* Redirects are NOT followed: wdesignkit_validate_external_url() checked the
-					 * URL we were given, and curl would not re-check a Location hop - so a 302
-					 * to http://169.254.169.254/ or an internal host would slip straight past
-					 * the gate. A redirecting URL is left uncached and falls through to the
-					 * serial sideload path, which re-validates every hop. */
-					CURLOPT_FOLLOWLOCATION => false,
-					CURLOPT_TIMEOUT        => 30,
-					CURLOPT_CONNECTTIMEOUT => 10,
-					CURLOPT_SSL_VERIFYPEER => true,
-					CURLOPT_SSL_VERIFYHOST => 2,
-					CURLOPT_USERAGENT      => 'WDesignKit/' . ( defined( 'WDKIT_VERSION' ) ? WDKIT_VERSION : '1' ),
-					// Refuses up front when the server declares an oversized body.
-					CURLOPT_MAXFILESIZE    => self::PREFETCH_MAX_BYTES,
+				$requests[ $url ] = array(
+					'url'     => $url,
+					'type'    => 'GET',
+					// Ask for at most cap+1 bytes so an oversized file is not downloaded in full.
+					'headers' => array( 'Range' => 'bytes=0-' . self::PREFETCH_MAX_BYTES ),
 				);
-
-				/* And catches the servers that declare nothing: abort a chunked/undeclared
-				 * response once it passes the cap rather than buffering it in full. */
-				if ( $has_progress ) {
-					$options[ CURLOPT_NOPROGRESS ]       = false;
-					$options[ CURLOPT_XFERINFOFUNCTION ] = static function ( $handle, $expected, $received ) {
-						unset( $handle, $expected );
-
-						return ( $received > self::PREFETCH_MAX_BYTES ) ? 1 : 0;
-					};
-				}
-
-				curl_setopt_array( $handle, $options );
-
-				curl_multi_add_handle( $multi, $handle );
-
-				$handles[ $url ] = $handle;
 			}
 
-			do {
-				$status = curl_multi_exec( $multi, $running );
+			$options = array(
+				'timeout'          => 30,
+				'connect_timeout'  => 10,
+				// Not followed: the URL was validated, a Location hop would not be.
+				'follow_redirects' => false,
+				'useragent'        => $user_agent,
+				'verify'           => ABSPATH . WPINC . '/certificates/ca-bundle.crt',
+				'max_bytes'        => self::PREFETCH_MAX_BYTES,
+			);
 
-				if ( $running ) {
-					curl_multi_select( $multi, 1.0 );
-				}
-			} while ( $running && CURLM_OK === $status );
-
-			foreach ( $handles as $url => $handle ) {
-				$body = curl_multi_getcontent( $handle );
-				$code = (int) curl_getinfo( $handle, CURLINFO_RESPONSE_CODE );
-
-				$out[ $url ] = ( 200 === $code && is_string( $body ) && '' !== $body && strlen( $body ) <= self::PREFETCH_MAX_BYTES ) ? $body : '';
-
-				curl_multi_remove_handle( $multi, $handle );
-				curl_close( $handle );
+			try {
+				$responses = call_user_func( array( $requests_class, 'request_multiple' ), $requests, $options );
+			} catch ( \Exception $e ) {
+				return $out;
 			}
 
-			curl_multi_close( $multi );
+			foreach ( (array) $responses as $url => $response ) {
+				if ( ! is_object( $response ) || ! isset( $response->status_code, $response->body ) ) {
+					continue;
+				}
+
+				$body = $response->body;
+
+				if ( in_array( (int) $response->status_code, array( 200, 206 ), true ) && is_string( $body ) && '' !== $body && strlen( $body ) < self::PREFETCH_MAX_BYTES ) {
+					$out[ $url ] = $body;
+				}
+			}
 
 			return $out;
 		}

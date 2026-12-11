@@ -101,8 +101,8 @@ if ( ! class_exists( 'Wdkit_Deactivate_Survey' ) ) {
 				'plugin_file'   => WDKIT_PBNAME,
 				'ajax_action'   => 'posimyth_wdk_deact',
 				'opt_in_option' => Posimyth_Tracker_WDK::OPT_IN_OPTION,
-				// Full submit = consent for that one submission → send the reason together with the
-				// non-sensitive environment payload. Without this the SDK falls back to a minimal
+				// Used only with explicit consent (prior opt-in or the dialog's "also share" box): sends
+				// the reason together with the environment payload. Without this the SDK falls back to a minimal
 				// reason-only body, so the churn row would carry none of the widget, template or cloud
 				// figures that make it possible to tell WHY this install left.
 				//

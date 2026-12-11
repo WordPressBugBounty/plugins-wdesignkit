@@ -354,6 +354,9 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 				case 'wkit_ai_desc_keyword':
 					$data = apply_filters( 'wp_wdkit_import_temp_ajax', 'wkit_ai_desc_keyword' );
 					break;
+				case 'wkit_stock_image_search':
+					$data = self::wdkit_stock_image_search();
+					break;
 				case 'wkit_ai_credit_update':
 					$data = apply_filters( 'wp_wdkit_import_temp_ajax', 'wkit_ai_credit_update' );
 					break;
@@ -631,7 +634,24 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 			$elementor_plugin = isset( $_POST['elementor_plugin'] ) ? (int) sanitize_text_field( wp_unslash( $_POST['elementor_plugin'] ) ) : 0;
 			$tpag_plugin      = isset( $_POST['tpag_plugin'] ) ? (int) sanitize_text_field( wp_unslash( $_POST['tpag_plugin'] ) ) : 0;
 			$bricks_theme     = isset( $_POST['bricks_theme'] ) ? (int) sanitize_text_field( wp_unslash( $_POST['bricks_theme'] ) ) : 0;
-			$site_info        = isset( $_POST['info'] ) ? sanitize_text_field( wp_unslash( $_POST['info'] ) ) : false;
+			$site_info        = isset( $_POST['info'] ) ? sanitize_text_field( wp_unslash( $_POST['info'] ) ) : '';
+
+			/* Consent is only the literal 'true' the onboarding sends when the share box is ticked.
+			 * FormData turns an unticked box into the string "false", which ! empty() treats as set.
+			 * Without consent nothing is collected and no request leaves the site. */
+			if ( ! in_array( strtolower( $site_info ), array( 'true', '1' ), true ) ) {
+				if ( false === get_option( $this->wdkit_onbording_end ) ) {
+					add_option( $this->wdkit_onbording_end, true );
+				}
+
+				wp_send_json(
+					array(
+						'success'     => true,
+						'messages'    => 'success',
+						'description' => '',
+					)
+				);
+			}
 
 			$server_software = ! empty( $_SERVER['SERVER_SOFTWARE'] ) ? sanitize_text_field( wp_unslash( $_SERVER['SERVER_SOFTWARE'] ) ) : '';
 
@@ -672,25 +692,21 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 				'bricks_install'    => $bricks_theme,
 			);
 
-			if ( ! empty( $site_info ) ) {
-				$final = array(
-					'web_server'         => $web_server,
-					'memory_limit'       => $memory_limit,
-					'max_execution_time' => $max_execution_time,
-					'php_version'        => $php_version,
-					'wp_version'         => $wp_version,
-					'email'              => $email,
-					'site_url'           => $siteurl,
-					'site_language'      => $language,
-					'theme'              => $theme,
-					'plugins'            => $act_plugin,
-					'basic_requirements' => $basic_requirements,
-					'page_template'      => $page_template,
-					'page_builder'       => $page_builder,
-				);
-			} else {
-				$final = array();
-			}
+			$final = array(
+				'web_server'         => $web_server,
+				'memory_limit'       => $memory_limit,
+				'max_execution_time' => $max_execution_time,
+				'php_version'        => $php_version,
+				'wp_version'         => $wp_version,
+				'email'              => $email,
+				'site_url'           => $siteurl,
+				'site_language'      => $language,
+				'theme'              => $theme,
+				'plugins'            => $act_plugin,
+				'basic_requirements' => $basic_requirements,
+				'page_template'      => $page_template,
+				'page_builder'       => $page_builder,
+			);
 
 			$response = wp_remote_post(
 				$this->wdkit_onbording_api,
@@ -719,7 +735,16 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 				if ( 200 === $status_one ) {
 					$get_data_one = wp_remote_retrieve_body( $response );
 
-					$get_res = json_decode( json_decode( $get_data_one, true ), true );
+					// The API historically double-encodes its body; a proxy or API change can
+					// return a plain object instead. Decode once, then again only if the
+					// result is still a string, so neither shape can fatal.
+					$get_res = json_decode( $get_data_one, true );
+					if ( is_string( $get_res ) ) {
+						$get_res = json_decode( $get_res, true );
+					}
+					if ( ! is_array( $get_res ) ) {
+						$get_res = array();
+					}
 
 					$result = array(
 						'success'     => ! empty( $get_res['success'] ) ? $get_res['success'] : false,
@@ -1354,7 +1379,13 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 				require_once ABSPATH . 'wp-admin/includes/media.php';
 				require_once ABSPATH . 'wp-admin/includes/image.php';
 
-				$attachment_id = media_sideload_image( $image_url, 0, null, 'id' );
+				if ( ! class_exists( 'Wdkit_Import_Images' ) ) { require_once WDKIT_INCLUDES . 'admin/class-wdkit-import-images.php'; }
+				$attachment_id = Wdkit_Import_Images::with_download_cap(
+					$image_url,
+					static function () use ( $image_url ) {
+						return media_sideload_image( $image_url, 0, null, 'id' );
+					}
+				);
 
 				if ( is_wp_error( $attachment_id ) ) {
 					$response = array(
@@ -2220,7 +2251,13 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 
 			// The set WordPress's own image sideloader accepts. Everything it accepts, it keeps.
 			if ( in_array( $ext, array( 'jpg', 'jpeg', 'jpe', 'png', 'gif', 'webp' ), true ) ) {
-				return media_sideload_image( $source_url, 0, null, 'id' );
+				if ( ! class_exists( 'Wdkit_Import_Images' ) ) { require_once WDKIT_INCLUDES . 'admin/class-wdkit-import-images.php'; }
+				return Wdkit_Import_Images::with_download_cap(
+					$source_url,
+					static function () use ( $source_url ) {
+						return media_sideload_image( $source_url, 0, null, 'id' );
+					}
+				);
 			}
 
 			// Ask before fetching. A HEAD that answers with a size lets an oversized file be skipped
@@ -2249,7 +2286,7 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 			$size = (int) @filesize( $tmp );
 
 			if ( $size > $max_bytes ) {
-				@unlink( $tmp );
+				wp_delete_file( $tmp );
 
 				return new WP_Error(
 					'wdkit_media_too_large',
@@ -2270,7 +2307,7 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 			}
 
 			if ( '' === $file_name ) {
-				@unlink( $tmp );
+				wp_delete_file( $tmp );
 
 				return new WP_Error( 'wdkit_media_no_filename', 'Could not derive a filename from the URL.' );
 			}
@@ -2300,7 +2337,7 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 				}
 
 				if ( '' === $ext ) {
-					@unlink( $tmp );
+					wp_delete_file( $tmp );
 
 					return new WP_Error(
 						'wdkit_media_unknown_type',
@@ -2324,7 +2361,7 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 			// On failure media_handle_sideload() has already removed the temp file; on success it
 			// moved it. This only catches the path where it returned early without doing either.
 			if ( is_wp_error( $attachment_id ) && file_exists( $tmp ) ) {
-				@unlink( $tmp );
+				wp_delete_file( $tmp );
 			}
 
 			return $attachment_id;
@@ -2410,7 +2447,7 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 
 					if ( is_wp_error( $attachment_id ) ) {
 						if ( 'wdkit_media_too_large' === $attachment_id->get_error_code() ) {
-							error_log( 'WDKIT deferred media: ' . $attachment_id->get_error_message() );
+							if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) { error_log( 'WDKIT deferred media: ' . $attachment_id->get_error_message() ); } // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 							$attached[ $fetch_url ] = 0;
 							return 0;
 						}
@@ -3090,7 +3127,7 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 
 					$static_meta = self::wdkit_default_gutenberg_globals();
 
-					update_option( 'tpgb_global_options', json_encode( $static_meta ) );
+					update_option( 'tpgb_global_options', wp_json_encode( $static_meta ) );
 					$plus_settings = $static_meta;
 				}
 
@@ -3255,7 +3292,7 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 				$site_preset                    = json_decode( $plus_settings, true );
 				$site_preset['globalContainer'] = $site_data;
 
-				update_option( 'tpgb_global_options', json_encode( $site_preset ) );
+				update_option( 'tpgb_global_options', wp_json_encode( $site_preset ) );
 
 				$response = array(
 					'message'     => __( 'Site data Updated', 'wdesignkit' ),
@@ -3375,7 +3412,7 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 				$site_preset['presets'][ $new_preset_id ] = $new_preset;
 				$site_preset['active']                    = $new_preset_id;
 
-				update_option( 'tpgb_global_options', json_encode( $site_preset ) );
+				update_option( 'tpgb_global_options', wp_json_encode( $site_preset ) );
 
 				$response = array(
 					'message'     => __( 'Global data Updated', 'wdesignkit' ),
@@ -3709,13 +3746,13 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 					$theme_slug  = get_stylesheet();
 
 					if ( in_array( $theme_name, $theme_array ) ) {
-						$activate_result = switch_theme( $theme_name );
+						$activate_result = $this->wdkit_switch_theme_checked( $theme_name );
 
 						if ( ! is_wp_error( $activate_result ) ) {
 							$responce = array(
 								'message'     => esc_html__( 'Theme activated successfully', 'wdesignkit' ),
 								'description' => esc_html__( 'Theme successfully activated', 'wdesignkit' ),
-								'slug'        => 'nexter',
+								'slug'        => $theme_name,
 								'p_id'        => $p_id,
 								'status'      => 'active',
 								'success'     => true,
@@ -3813,7 +3850,7 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 					$theme_array = array_keys( wp_get_themes() );
 
 					if ( in_array( $theme_name, $theme_array, true ) ) {
-						$activate_result = switch_theme( $theme_name );
+						$activate_result = $this->wdkit_switch_theme_checked( $theme_name );
 
 						$results[] = is_wp_error( $activate_result )
 							? array(
@@ -3863,6 +3900,29 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 		}
 
 		/**
+		 * Activates an installed theme only when the current user may switch themes and, on
+		 * multisite, the theme is allowed for this site. Mirrors the checks WordPress applies on
+		 * Appearance > Themes.
+		 *
+		 * @param string $stylesheet Theme directory name.
+		 * @return null|WP_Error Null on success, like switch_theme().
+		 */
+		private function wdkit_switch_theme_checked( $stylesheet ) {
+			if ( ! current_user_can( 'switch_themes' ) ) {
+				return new WP_Error( 'wdkit_cannot_switch_theme', esc_html__( 'You do not have permission to activate themes.', 'wdesignkit' ) );
+			}
+
+			$theme = wp_get_theme( $stylesheet );
+			if ( ! $theme->exists() || ! $theme->is_allowed() ) {
+				return new WP_Error( 'wdkit_theme_not_allowed', esc_html__( 'This theme is not available for this site.', 'wdesignkit' ) );
+			}
+
+			switch_theme( $stylesheet );
+
+			return null;
+		}
+
+		/**
 		 * Disarm the "welcome screen" redirects the plugins we just activated leave armed.
 		 *
 		 * Several plugins set a short-lived transient on activation and, on the next `admin_init`,
@@ -3909,8 +3969,14 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 		protected function wdkit_install_theme_depends( $name = 'nexter' ) {
 
 			if ( ! current_user_can( 'install_themes' ) ) {
-				$response = $this->tpae_set_response( false, 'Invalid nonce.', 'The security check failed. Please refresh the page and try again.' );
+				$response = array( 'message' => 'Invalid nonce.', 'description' => 'The security check failed. Please refresh the page and try again.', 'status' => 'failed', 'success' => false );
 				return $response;
+			}
+
+			// Only the themes WDesignKit kits actually recommend may be installed from here.
+			$allowed_themes = (array) apply_filters( 'wdkit_installable_themes', array( 'nexter' ) );
+			if ( ! in_array( $name, $allowed_themes, true ) ) {
+				return array( 'message' => 'Theme not allowed.', 'description' => 'This theme cannot be installed from WDesignKit.', 'status' => 'failed', 'success' => false );
 			}
 
 			$theme_slug    = $name;
@@ -3951,7 +4017,7 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 			if ( is_wp_error( $response ) ) {
 				$error_message = $response->get_error_message();
 
-				$result = $this->tpae_set_response( false, 'oops', 'oops', '' );
+				$result = array( 'message' => 'Theme install failed.', 'description' => 'The theme could not be installed.', 'status' => 'failed', 'success' => false );
 			} else {
 				// api.wordpress.org's theme_information response is a serialized stdClass
 				// (accessed below via ->name / ->download_link). allowed_classes => false
@@ -3959,6 +4025,14 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 				// properties silently don't exist — allow only stdClass, still refusing any
 				// other (potentially dangerous) class the payload might reference.
 				$theme_info    = unserialize( $response['body'], array( 'allowed_classes' => array( 'stdClass' ) ) );
+				if ( ! is_object( $theme_info ) || empty( $theme_info->download_link ) ) {
+					return array(
+						'message'     => esc_html__( 'Theme Not Activated !', 'wdesignkit' ),
+						'description' => esc_html__( 'The theme could not be found on WordPress.org.', 'wdesignkit' ),
+						'status'      => 'inactive',
+						'success'     => false,
+					);
+				}
 				$theme_name    = $theme_info->name;
 				$theme_zip_url = $theme_info->download_link;
 
@@ -4001,7 +4075,7 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 					);
 				}
 
-				$activate_result = switch_theme( $name );
+				$activate_result = $this->wdkit_switch_theme_checked( $name );
 
 				if ( ! is_wp_error( $activate_result ) ) {
 					$response = array(
@@ -4346,6 +4420,134 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 		 * @param string $url URL from a media control.
 		 * @return bool True when the URL points at another site's uploads.
 		 */
+		/**
+		 * Server-side proxy for the stock image searches in the import media picker (Pexels,
+		 * Lummi, Pixabay), so no provider API key is shipped in the JavaScript bundle.
+		 *
+		 * Only the search parameters the picker uses are forwarded, to a fixed endpoint per
+		 * provider; the decoded provider response is returned for the picker to map as before.
+		 * Nonce and manage_options are already checked by wdkit_api_call().
+		 *
+		 * @since 2.8.6
+		 *
+		 * @return array Decoded provider response, or an empty array on any failure.
+		 */
+		private static function wdkit_stock_image_search() {
+			// phpcs:disable WordPress.Security.NonceVerification.Missing -- verified in wdkit_api_call().
+			$provider    = isset( $_POST['provider'] ) ? sanitize_key( wp_unslash( $_POST['provider'] ) ) : '';
+			$query       = isset( $_POST['q'] ) ? sanitize_text_field( wp_unslash( $_POST['q'] ) ) : '';
+			$orientation = isset( $_POST['orientation'] ) ? sanitize_key( wp_unslash( $_POST['orientation'] ) ) : '';
+			$color       = isset( $_POST['color'] ) ? strtolower( trim( sanitize_text_field( wp_unslash( $_POST['color'] ) ) ) ) : '';
+			$page        = isset( $_POST['page'] ) ? max( 1, min( 50, absint( $_POST['page'] ) ) ) : 1;
+			// phpcs:enable WordPress.Security.NonceVerification.Missing
+
+			$query = substr( trim( $query ), 0, 100 );
+
+			// The picker sends the kit's primary colour, usually a hex value. Pexels and Lummi
+			// take '#rrggbb'; Pixabay takes only colour names. Anything else is dropped rather
+			// than forwarded, so a colour the provider cannot parse never empties the results.
+			$hex = preg_match( '/^#?([0-9a-f]{6}|[0-9a-f]{3})$/', $color, $m ) ? '#' . $m[1] : '';
+			$pixabay_colors = array( 'grayscale', 'transparent', 'red', 'orange', 'yellow', 'green', 'turquoise', 'blue', 'lilac', 'pink', 'white', 'gray', 'black', 'brown' );
+			if ( '' === $query ) {
+				return array();
+			}
+
+			$headers = array();
+
+			switch ( $provider ) {
+				case 'pexels':
+					$args = array( 'query' => $query, 'per_page' => 20, 'page' => $page );
+					if ( in_array( $orientation, array( 'landscape', 'portrait', 'square' ), true ) ) {
+						$args['orientation'] = $orientation;
+					}
+					if ( '' !== $hex ) {
+						$args['color'] = $hex;
+					}
+					$endpoint             = 'https://api.pexels.com/v1/search';
+					$headers['Authorization'] = 'D20VQmJG3m1mXgXO7FS39iKxrVrKrfRRviGxz6xZYTpnu7tAGXECJSLp';
+					break;
+
+				case 'lummi':
+					$args = array( 'query' => $query, 'imageType' => 'photo', 'perPage' => 20, 'free' => 'true', 'page' => $page );
+					if ( in_array( $orientation, array( 'horizontal', 'vertical', 'square', 'landscape', 'portrait' ), true ) ) {
+						$args['orientation'] = $orientation;
+					}
+					if ( '' !== $hex ) {
+						$args['color'] = $hex;
+					}
+					$endpoint             = 'https://api.lummi.ai/v1/images/search';
+					$headers['Authorization'] = 'Bearer lummi-3fa213326ca35049cbb6adfb2503de080d43c87677b9ad74e3b082524f7bded7';
+					break;
+
+				case 'pixabay':
+					$args = array(
+						'key'         => '47928599-89c71061e8c2a701cd8b002c1',
+						'q'           => $query,
+						'image_type'  => 'photo',
+						'orientation' => in_array( $orientation, array( 'horizontal', 'vertical' ), true ) ? $orientation : 'all',
+						'per_page'    => 20,
+						'page'        => $page,
+					);
+					if ( in_array( $color, $pixabay_colors, true ) ) {
+						$args['colors'] = $color;
+					}
+					$endpoint = 'https://pixabay.com/api/';
+					break;
+
+				default:
+					return array();
+			}
+
+			$response = wp_safe_remote_get(
+				add_query_arg( array_map( 'rawurlencode', $args ), $endpoint ),
+				array(
+					'timeout'             => 15,
+					'headers'             => $headers,
+					'limit_response_size' => 2 * MB_IN_BYTES,
+					'user-agent'          => 'WordPress/' . get_bloginfo( 'version' ),
+				)
+			);
+
+			if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
+				return array();
+			}
+
+			$body = json_decode( wp_remote_retrieve_body( $response ), true );
+
+			return is_array( $body ) ? $body : array();
+		}
+
+		/**
+		 * download_url() with a size cap: the temp file is deleted and an error returned when the
+		 * download is larger than the limit, so an oversized image never reaches GD or the media library.
+		 *
+		 * @param string $url       Remote URL, already validated by the caller.
+		 * @param int    $max_bytes Size limit in bytes.
+		 * @return string|WP_Error Temp file path, or error.
+		 */
+		private static function wdkit_download_capped( $url, $max_bytes = 0 ) {
+			if ( ! class_exists( 'Wdkit_Import_Images' ) ) { require_once WDKIT_INCLUDES . 'admin/class-wdkit-import-images.php'; }
+			if ( $max_bytes <= 0 ) {
+				$max_bytes = Wdkit_Import_Images::MAX_IMAGE_BYTES;
+			}
+			// Streamed with the cap applied, so an oversized file is cut off at limit+1 bytes
+			// instead of being downloaded in full before the size check below.
+			$tmp = Wdkit_Import_Images::with_download_cap(
+				$url,
+				static function () use ( $url ) {
+					return download_url( $url );
+				}
+			);
+			if ( is_wp_error( $tmp ) ) {
+				return $tmp;
+			}
+			if ( (int) @filesize( $tmp ) > $max_bytes ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+				wp_delete_file( $tmp );
+				return new WP_Error( 'wdkit_file_too_large', __( 'The remote file is too large.', 'wdesignkit' ) );
+			}
+			return $tmp;
+		}
+
 		/**
 		 * Localise every foreign SVG media control in a set of Elementor elements, in-request.
 		 *
@@ -9098,9 +9300,9 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 							set_post_thumbnail( $inserted_post, $local_thumb_id );
 						} elseif ( ! empty( $thumb_image ) && wdesignkit_validate_external_url( $thumb_image ) ) {
 							// $featured_image_url = esc_url_raw( $thumb_image );
-							$tmp = download_url( $thumb_image );
+							$tmp = self::wdkit_download_capped( $thumb_image );
 							if ( is_wp_error( $tmp ) ) {
-								error_log( 'Image download failed: ' . esc_html( $tmp->get_error_message() ) );
+								if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) { error_log( 'Image download failed: ' . esc_html( $tmp->get_error_message() ) ); } // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 							} else {
 								$file_array = array(
 									'name'     => wp_basename( $thumb_image ),
@@ -9110,12 +9312,12 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 								$image_id = media_handle_sideload( $file_array, $inserted_post );
 
 								if ( is_wp_error( $image_id ) ) {
-									error_log( 'Image sideload failed: ' . esc_html( $image_id->get_error_message() ) );
+									if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) { error_log( 'Image sideload failed: ' . esc_html( $image_id->get_error_message() ) ); } // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 								} else {
 									set_post_thumbnail( $inserted_post, $image_id );
 								}
 
-								@unlink( $tmp );
+								wp_delete_file( $tmp );
 							}
 						}
 
@@ -9238,9 +9440,9 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 
 							if ( ! empty( $thumb_image ) && wdesignkit_validate_external_url( $thumb_image ) ) {
 								// $featured_image_url = esc_url_raw( $thumb_image );
-								$tmp = download_url( $thumb_image );
+								$tmp = self::wdkit_download_capped( $thumb_image );
 								if ( is_wp_error( $tmp ) ) {
-									error_log( 'Image download failed: ' . esc_html( $tmp->get_error_message() ) );
+									if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) { error_log( 'Image download failed: ' . esc_html( $tmp->get_error_message() ) ); } // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 								} else {
 									$file_array = array(
 										'name'     => wp_basename( $thumb_image ),
@@ -9250,12 +9452,12 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 									$image_id = media_handle_sideload( $file_array, $inserted_id );
 
 									if ( is_wp_error( $image_id ) ) {
-										error_log( 'Image sideload failed: ' . esc_html( $image_id->get_error_message() ) );
+										if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) { error_log( 'Image sideload failed: ' . esc_html( $image_id->get_error_message() ) ); } // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 									} else {
 										set_post_thumbnail( $inserted_id, $image_id );
 									}
 
-									@unlink( $tmp );
+									wp_delete_file( $tmp );
 								}
 							}
 
@@ -9505,13 +9707,13 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 				wp_send_json_error( 'Image could not be downloaded.' );
 			}
 
-			$tmp_file = download_url( $image_url );
+			$tmp_file = self::wdkit_download_capped( $image_url );
 			if ( is_wp_error( $tmp_file ) ) {
 				wp_send_json_error( 'Image could not be downloaded.' );
 			}
 
 			if ( mime_content_type( $tmp_file ) !== 'image/png' ) {
-				unlink( $tmp_file );
+				wp_delete_file( $tmp_file );
 				wp_send_json_error( 'Not a PNG file.' );
 			}
 
@@ -9535,7 +9737,7 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 			}
 
 			if ( ! $hasTransparency ) {
-				unlink( $tmp_file );
+				wp_delete_file( $tmp_file );
 				wp_send_json_error( 'PNG has no transparent pixels.' );
 			}
 
@@ -9604,7 +9806,7 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 			}
 
 			imagedestroy( $src );
-			unlink( $tmp_file );
+			wp_delete_file( $tmp_file );
 
 			wp_send_json_success( $result_urls );
 		}
@@ -10852,7 +11054,57 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 
 				$data = json_decode( $data, true );
 
-				update_option( 'wkit_settings_panel', $data );
+				if ( ! is_array( $data ) ) {
+					return self::wkit_get_settings_panel();
+				}
+
+				// Merge into the stored settings instead of replacing them, so a caller that
+				// sends only some keys can't wipe the rest. Only known switches are kept.
+				$settings = get_option( 'wkit_settings_panel', array() );
+				if ( ! is_array( $settings ) ) {
+					$settings = array();
+				}
+
+				$switches = array(
+					'builder',
+					'template',
+					'gutenberg_builder',
+					'gutenberg_core_builder',
+					'elementor_builder',
+					'bricks_builder',
+					'gutenberg_template',
+					'elementor_template',
+					'code_snippet',
+					'abilities',
+					'debugger_mode',
+					'cross_copy_paste',
+					'cross_copy_paste_elementor',
+					'cross_copy_paste_gutenberg',
+					'cross_copy_paste_bricks',
+				);
+
+				foreach ( $switches as $key ) {
+					if ( array_key_exists( $key, $data ) && is_scalar( $data[ $key ] ) ) {
+						$settings[ $key ] = rest_sanitize_boolean( $data[ $key ] );
+					}
+				}
+
+				// The client drops an unticked remove_db flag, so a missing flag means off.
+				if ( isset( $data['remove_db'] ) && is_array( $data['remove_db'] ) ) {
+					$remove_db = $data['remove_db'];
+
+					$settings['remove_db'] = array(
+						'remove_entries'      => ( isset( $remove_db['remove_entries'] ) && 'on' === $remove_db['remove_entries'] ) ? 'on' : 'off',
+						'promotion_data'      => ! empty( $remove_db['promotion_data'] ) && rest_sanitize_boolean( $remove_db['promotion_data'] ),
+						'widget_builder_data' => ! empty( $remove_db['widget_builder_data'] ) && rest_sanitize_boolean( $remove_db['widget_builder_data'] ),
+						'all_data'            => ! empty( $remove_db['all_data'] ) && rest_sanitize_boolean( $remove_db['all_data'] ),
+					);
+				}
+
+				// plugin_version is computed on every read; older versions stored a stale copy.
+				unset( $settings['plugin_version'] );
+
+				update_option( 'wkit_settings_panel', $settings );
 				return self::wkit_get_settings_panel();
 			} else {
 				return false;
@@ -10905,7 +11157,7 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 				'builder'                    => isset( $get_setting['builder'] ) ? $get_setting['builder'] : true,
 				'template'                   => isset( $get_setting['template'] ) ? $get_setting['template'] : true,
 				'gutenberg_builder'          => isset( $get_setting['gutenberg_builder'] ) ? $get_setting['gutenberg_builder'] : true,
-				'gutenberg_core_builder'     => isset( $get_setting['gutenberg_core_builder'] ) ? $get_setting['gutenberg_core_builder'] : false,
+				'gutenberg_core_builder'     => isset( $get_setting['gutenberg_core_builder'] ) ? $get_setting['gutenberg_core_builder'] : true,
 				'elementor_builder'          => isset( $get_setting['elementor_builder'] ) ? $get_setting['elementor_builder'] : true,
 				'bricks_builder'             => isset( $get_setting['bricks_builder'] ) ? $get_setting['bricks_builder'] : true,
 				'gutenberg_template'         => isset( $get_setting['gutenberg_template'] ) ? $get_setting['gutenberg_template'] : true,
@@ -11154,6 +11406,15 @@ if ( ! class_exists( 'Wdkit_Api_Call' ) ) {
 		 * @since 1.1.0
 		 */
 		protected function wdkit_rollback_check() {
+
+			// Replacing plugin files is an update: require the same capability WordPress does.
+			if ( ! current_user_can( 'update_plugins' ) ) {
+				return array(
+					'message' => esc_html__( 'You do not have permission to update plugins.', 'wdesignkit' ),
+					'status'  => 'error',
+					'success' => false,
+				);
+			}
 
 			$current_ver = isset( $_POST['version'] ) ? sanitize_text_field( wp_unslash( $_POST['version'] ) ) : '';
 			$rv          = $this->wdkit_prev_version();

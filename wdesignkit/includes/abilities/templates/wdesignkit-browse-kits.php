@@ -17,6 +17,12 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
+// Abilities need the WordPress Abilities API (WordPress 6.9+); the loader only includes this
+// file when it exists, the guard keeps the file safe on its own.
+if (!function_exists('wp_register_ability')) {
+    return;
+}
+
 wp_register_ability('wdesignkit/browse-kits', [
     'label'       => __('Browse WDesignKit Marketplace Kits', 'wdesignkit'),
     'description' => __(
@@ -104,7 +110,6 @@ wp_register_ability('wdesignkit/browse-kits', [
 
 function wdesignkit_mcp_browse_kits(array $input): array {
     // Timeout guard: marketplace HTTP call uses a 30s timeout; guard PHP execution with a buffer.
-    wdesignkit_mcp_set_time_limit(60);
 
     if (!defined('WDKIT_SERVER_API_URL')) {
         return ['success' => false, 'message' => 'WDesignKit plugin is not active.'];
