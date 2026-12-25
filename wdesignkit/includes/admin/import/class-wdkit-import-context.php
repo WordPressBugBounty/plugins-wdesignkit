@@ -175,6 +175,14 @@ if ( ! class_exists( 'Wdkit_Import_Context' ) ) {
 				 * (ClickUp 14ynqxyykan). */
 				'features'         => self::features( self::pick( $args, 'features' ) ),
 
+				/* The plugins the admin ticked, one by one, on the wizard's feature screen
+				 * (WP.org review: no plugin is installed or activated without the user's own
+				 * action for THAT plugin). Slugs only, and they can only narrow: the runner
+				 * still derives every dependency from the kit itself and uses this list to drop
+				 * the ones nobody approved. Null when the caller sent no list at all, which the
+				 * runner treats like an empty array: "approved nothing". */
+				'approved_plugins' => self::slug_list( self::pick( $args, 'approved_plugins' ) ),
+
 				'reset_site'       => self::bool( self::pick( $args, 'reset_site' ), false ),
 
 				/* Disabling the site's existing header/footer/etc. templates — see
@@ -193,6 +201,14 @@ if ( ! class_exists( 'Wdkit_Import_Context' ) ) {
 				 * implicitly. Even when true, cleanup still refuses ids the session cannot
 				 * prove this run created. */
 				'allow_destructive_cleanup' => self::bool( self::pick( $args, 'allow_destructive_cleanup' ), false ),
+
+				/* Set only by Wdkit_Import_Bridge::build_context(), the programmatic
+				 * `wdkit_create_full_site` entry point (an administrator's own code: the remote
+				 * import job, MCP, WP-CLI) when its caller sent no `approved_plugins` list. The
+				 * caller asked for the whole kit, so the kit's own dependencies stand approved.
+				 * The wizard never sets it: its admin ticks each plugin, and a missing list there
+				 * still approves nothing. */
+				'trust_kit_dependencies' => self::bool( self::pick( $args, 'trust_kit_dependencies' ), false ),
 
 				/* Products the kit ships, if any. Validated per-record by
 				 * Wdkit_Import_Products::normalize() rather than here, because the shape is
@@ -368,6 +384,36 @@ if ( ! class_exists( 'Wdkit_Import_Context' ) ) {
 					$out[] = $name;
 				}
 			}
+
+			return $out;
+		}
+
+		/**
+		 * A list of plugin directory slugs, or null when none was supplied.
+		 *
+		 * @param mixed $value Raw list.
+		 * @return string[]|null
+		 */
+		private static function slug_list( $value ) {
+			if ( ! is_array( $value ) ) {
+				return null;
+			}
+
+			$out = array();
+
+			foreach ( $value as $slug ) {
+				$slug = is_string( $slug ) ? sanitize_key( $slug ) : '';
+
+				if ( '' !== $slug && ! in_array( $slug, $out, true ) ) {
+					$out[] = $slug;
+				}
+
+				if ( count( $out ) >= 50 ) {
+					break;
+				}
+			}
+
+			sort( $out );
 
 			return $out;
 		}

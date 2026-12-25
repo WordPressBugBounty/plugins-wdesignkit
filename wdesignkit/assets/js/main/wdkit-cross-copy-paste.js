@@ -420,7 +420,8 @@
 			loginData = JSON.parse(window.localStorage.getItem('wdkit-login'));
 		} catch (e) { }
 
-		if (!loginData || !loginData.token) {
+		// The dashboard route loaded below drops an expired login (see auth-helper.js).
+		if (!loginData || !loginData.token || (loginData.expires_at && loginData.expires_at < Date.now())) {
 			return Promise.resolve({
 				w_unique: w.w_unique,
 				name: fallbackName,

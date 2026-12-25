@@ -54,7 +54,7 @@ if ( ! class_exists( 'Wdkit_Login_Ajax' ) ) {
 		 * Define the core functionality of the plugin.
 		 */
 		public function __construct() {
-			add_filter( 'wp_wdkit_login_ajax', array( $this, 'wp_wdkit_login_ajax_call' ) );
+			add_filter( 'wdkit_login_ajax', array( $this, 'wp_wdkit_login_ajax_call' ) );
 		}
 
 		/**
@@ -105,7 +105,7 @@ if ( ! class_exists( 'Wdkit_Login_Ajax' ) ) {
 		public function wdkit_login() {
 			$user_email    = isset( $_POST['user_email'] ) ? strtolower( sanitize_email( wp_unslash( $_POST['user_email'] ) ) ) : false;
 			$user_password = isset( $_POST['user_password'] ) ? sanitize_text_field( wp_unslash( $_POST['user_password'] ) ) : false;
-			$login_type    = isset( $_POST['login_type'] ) ? sanitize_text_field( wp_unslash( $_POST['login_type'] ) ) : false;
+			$login_type    = isset( $_POST['login_type'] ) ? sanitize_key( wp_unslash( $_POST['login_type'] ) ) : false;
 			$site_url      = isset( $_POST['site_url'] ) ? esc_url_raw( wp_unslash( $_POST['site_url'] ) ) : '';
 
 			$user_key = wdesignkit_cloud_session_key( $user_email );
@@ -140,6 +140,12 @@ if ( ! class_exists( 'Wdkit_Login_Ajax' ) ) {
 					}
 				}
 			} elseif ( ! empty( $get_login ) && ! empty( $get_login['token'] ) ) {
+				/* "Remember me" on top of a shorter stored login: the browser now keeps it for 90
+				 * days, so the site has to as well. */
+				if ( 'normal' === $login_type ) {
+					$this->wdkit_set_time_out( $user_key, $user_email, $get_login['token'], $login_type );
+				}
+
 				$response = array_merge(
 					array(
 						'success'     => true,
@@ -162,7 +168,7 @@ if ( ! class_exists( 'Wdkit_Login_Ajax' ) ) {
 		 */
 		protected function wdkit_api_login() {
 			$user_token = isset( $_POST['token'] ) ? sanitize_text_field( wp_unslash( $_POST['token'] ) ) : '';
-			$login_type = isset( $_POST['login_type'] ) ? sanitize_text_field( wp_unslash( $_POST['login_type'] ) ) : '';
+			$login_type = isset( $_POST['login_type'] ) ? sanitize_key( wp_unslash( $_POST['login_type'] ) ) : '';
 
 			$site_url = isset( $_POST['site_url'] ) ? esc_url_raw( wp_unslash( $_POST['site_url'] ) ) : '';
 
@@ -224,7 +230,7 @@ if ( ! class_exists( 'Wdkit_Login_Ajax' ) ) {
 		 */
 		protected function wdkit_social_login() {
 			$user_state = isset( $_POST['state'] ) ? sanitize_text_field( wp_unslash( $_POST['state'] ) ) : '';
-			$login_type = isset( $_POST['login_type'] ) ? sanitize_text_field( wp_unslash( $_POST['login_type'] ) ) : '';
+			$login_type = isset( $_POST['login_type'] ) ? sanitize_key( wp_unslash( $_POST['login_type'] ) ) : '';
 
 			$site_url = isset( $_POST['site_url'] ) ? esc_url_raw( wp_unslash( $_POST['site_url'] ) ) : '';
 
@@ -316,9 +322,11 @@ if ( ! class_exists( 'Wdkit_Login_Ajax' ) ) {
 		 * @since 2.0.0
 		 */
 		protected function wdkit_user_signup(){
-			$username = ! empty( $_POST['username'] ) ? sanitize_text_field($_POST['username']) : '';
-			$user_password = ! empty( $_POST['password'] ) ? sanitize_text_field($_POST['password']) : '';
-			$user_email    = ! empty( $_POST['email'] ) ? sanitize_email($_POST['email']) : '';
+			$username      = ! empty( $_POST['username'] ) ? sanitize_text_field( wp_unslash( $_POST['username'] ) ) : ''; // Full name, not a WP login.
+			// Same sanitizer as the login handler, so a password survives signup and login identically.
+			$user_password = ! empty( $_POST['password'] ) ? sanitize_text_field( wp_unslash( $_POST['password'] ) ) : '';
+			$user_email    = ! empty( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
+			$login_type    = isset( $_POST['login_type'] ) ? sanitize_key( wp_unslash( $_POST['login_type'] ) ) : '';
 			$user_key = wdesignkit_cloud_session_key( $user_email );
 			$response = '';
 
@@ -347,11 +355,16 @@ if ( ! class_exists( 'Wdkit_Login_Ajax' ) ) {
 				if ( ! empty( $response ) && ! empty( $response['success'] ) ) {
 					if ( ! empty( $response['message'] ) && ! empty( $response['token'] ) ) {
 						if ( false === wdkit_auth_get( $user_key ) ) {
-							$this->wdkit_set_time_out( $user_key, $user_email, $response['token'], '' );
+							$this->wdkit_set_time_out( $user_key, $user_email, $response['token'], $login_type );
 						}
 					}
 				}
 			} elseif ( ! empty( $get_login ) && ! empty( $get_login['token'] ) ) {
+				// Same as wdkit_login(): the site keeps the login as long as the browser does.
+				if ( 'normal' === $login_type ) {
+					$this->wdkit_set_time_out( $user_key, $user_email, $get_login['token'], $login_type );
+				}
+
 				$response = array_merge(
 					array(
 						'success'     => true,
@@ -465,9 +478,8 @@ if ( ! class_exists( 'Wdkit_Login_Ajax' ) ) {
 			 * wins" scan - the fallback that a site with more than one cloud login stored
 			 * (e.g. an old session from a previous account) can resolve to the wrong one,
 			 * or fail outright once the winning transient's own token is stale. Without
-			 * this pointer, every admin_init registration attempt after login reads no
-			 * session at all and Wdkit_Import_Remote::register() reports "Not signed in."
-			 * despite a valid transient sitting right there. The MCP ability login
+			 * this pointer, a later lookup (an MCP call, or an add-on's import registration)
+			 * reads no session at all despite a valid transient sitting right there. The MCP ability login
 			 * (wdesignkit_mcp_login()) already does this; this is the same plugin's
 			 * older, still-active email/password/API-key/social login path, which never
 			 * did. */
@@ -475,10 +487,16 @@ if ( ! class_exists( 'Wdkit_Login_Ajax' ) ) {
 				wdesignkit_mcp_remember_session( $user_key );
 			}
 
-			/* Register this site for website-queued imports with the session just stored. */
-			if ( class_exists( 'Wdkit_Import_Remote' ) ) {
-				Wdkit_Import_Remote::register_after_login();
-			}
+			/**
+			 * Fires after a successful WDesignKit cloud login on this site.
+			 *
+			 * The session is stored and current when this runs. Add-ons hook here, for
+			 * example to register the site for imports queued on wdesignkit.com when the
+			 * administrator has turned that on.
+			 *
+			 * @since 2.9.0
+			 */
+			do_action( 'wdkit_cloud_login' );
 		}
 		
 		/**

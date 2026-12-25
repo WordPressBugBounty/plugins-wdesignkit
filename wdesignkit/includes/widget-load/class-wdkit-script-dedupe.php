@@ -2,7 +2,8 @@
 /**
  * Skip WDesignKit widget libraries that another plugin already loads.
  *
- * Builder widgets enqueue their external JS as `wd_ex_script_<random>` handles. When another
+ * Builder widgets enqueue their external JS as `wdkit_ex_script_<random>` handles (`wd_ex_script_`
+ * in widgets generated before 2.8.7). When another
  * plugin (Animation Addons, Happy Addons, ...) already loads GSAP, a second gsap.min.js replaces
  * window.gsap / window.ScrollTrigger, so ScrollSmoother and the widget end up on different
  * instances and pinned sections jitter. Handles never match across plugins, so WordPress cannot
@@ -37,7 +38,13 @@ if ( ! class_exists( 'Wdkit_Script_Dedupe' ) ) {
 		/**
 		 * Handle prefix the widget builder uses for external JS links.
 		 */
-		const WDK_PREFIX = 'wd_ex_script_';
+		const WDK_PREFIX = 'wdkit_ex_script_';
+
+		/**
+		 * Prefix written by widgets generated before 2.8.7. Their PHP files stay on sites as built,
+		 * so both prefixes are recognised.
+		 */
+		const WDK_LEGACY_PREFIX = 'wd_ex_script_';
 
 		/**
 		 * Original src of WDK handles reduced to their inline code, so later passes still see them.
@@ -181,7 +188,7 @@ if ( ! class_exists( 'Wdkit_Script_Dedupe' ) ) {
 		 * @return bool
 		 */
 		private static function is_wdk( $handle ) {
-			return 0 === strpos( $handle, self::WDK_PREFIX );
+			return 0 === strpos( $handle, self::WDK_PREFIX ) || 0 === strpos( $handle, self::WDK_LEGACY_PREFIX );
 		}
 
 		/**

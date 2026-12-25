@@ -268,3 +268,139 @@ if ( ! function_exists( 'wdkit_auth_all' ) ) {
 		return $out;
 	}
 }
+
+if ( ! function_exists( 'wdkit_auth_account' ) ) {
+	/**
+	 * Which cloud account a token belongs to, as a hash: the same for every token of one
+	 * account, '' when the token cannot be read.
+	 *
+	 * The token's signature is not checked here, so use this only to tell accounts apart
+	 * (tokens the cloud has answered for, or stored logins), never to grant anything.
+	 *
+	 * @since 2.9.0
+	 *
+	 * @param mixed $token Cloud token (JWT).
+	 * @return string
+	 */
+	function wdkit_auth_account( $token ) {
+		$parts = is_string( $token ) ? explode( '.', $token ) : array();
+
+		if ( 3 !== count( $parts ) ) {
+			return '';
+		}
+
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- the payload of a JWT is base64url.
+		$payload = json_decode( (string) base64_decode( strtr( $parts[1], '-_', '+/' ) ), true );
+		$account = is_array( $payload ) && isset( $payload['sub'] ) && is_scalar( $payload['sub'] ) ? (string) $payload['sub'] : '';
+
+		return '' === $account ? '' : substr( hash( 'sha256', 'wdkit_account|' . $account ), 0, 32 );
+	}
+}
+
+if ( ! function_exists( 'wdkit_auth_tokens' ) ) {
+	/**
+	 * A token for every cloud account that is signed in on this site.
+	 *
+	 * @since 2.9.0
+	 *
+	 * @return array<string,string> Token by account (see wdkit_auth_account()).
+	 */
+	function wdkit_auth_tokens() {
+		$tokens = array();
+
+		foreach ( wdkit_auth_all() as $record ) {
+			$token   = is_array( $record['data'] ) && isset( $record['data']['token'] ) ? $record['data']['token'] : '';
+			$account = wdkit_auth_account( $token );
+
+			if ( '' !== $account ) {
+				$tokens[ $account ] = $token;
+			}
+		}
+
+		return $tokens;
+	}
+}
+
+if ( ! function_exists( 'wdkit_licence_store' ) ) {
+	/**
+	 * Store the licence record the cloud sent, and remember whose it is.
+	 *
+	 * A site has one record but can have several signed-in accounts, so a record that is not
+	 * valid does not replace the valid one of another account.
+	 *
+	 * @since 2.9.0
+	 *
+	 * @param array $licence Sanitized licence record.
+	 * @param mixed $token   Cloud token the record was received with.
+	 * @return bool Whether it was stored.
+	 */
+	function wdkit_licence_store( $licence, $token ) {
+		$account = wdkit_auth_account( $token );
+		$owner   = (string) get_option( 'wdkit_licence_account', '' );
+
+		// A record stored before 2.9.0 does not say whose it is, so it counts as another
+		// account's while one is signed in.
+		$others = '' !== $owner ? $owner !== $account : (bool) array_diff( array_keys( wdkit_auth_tokens() ), array( $account ) );
+
+		if ( $others && ( ! isset( $licence['license'] ) || 'valid' !== $licence['license'] ) ) {
+			$stored = get_option( 'wdkit_licence_data', array() );
+
+			if ( is_array( $stored ) && isset( $stored['license'] ) && 'valid' === $stored['license'] ) {
+				return false;
+			}
+		}
+
+		update_option( 'wdkit_licence_account', $account, false );
+		update_option( 'wdkit_licence_data', $licence, false );
+
+		/** This action is documented in includes/class-wdkit-extension-api.php */
+		do_action( 'wdkit_licence_synced', $licence );
+
+		return true;
+	}
+}
+
+if ( ! function_exists( 'wdkit_licence_forget' ) ) {
+	/**
+	 * Remove the stored licence record, unless it is another account's.
+	 *
+	 * @since 2.9.0
+	 *
+	 * @param mixed $token    Token of the account that has no licence, or is no longer signed in.
+	 * @param bool  $released Whether the account released its key.
+	 * @return bool Whether the record was removed.
+	 */
+	function wdkit_licence_forget( $token, $released = false ) {
+		$account = wdkit_auth_account( $token );
+		$owner   = (string) get_option( 'wdkit_licence_account', '' );
+
+		if ( '' !== $owner ) {
+			$keep = '' !== $account ? $owner !== $account : isset( wdkit_auth_tokens()[ $owner ] );
+		} else {
+			// A record stored before 2.9.0 does not say whose it is: that one account has no
+			// licence, or signed out, proves nothing while another one is signed in.
+			$keep = ! $released && array_diff( array_keys( wdkit_auth_tokens() ), array( $account ) );
+		}
+
+		if ( $keep ) {
+			return false;
+		}
+
+		delete_option( 'wdkit_licence_data' );
+
+		return true;
+	}
+
+	/**
+	 * The note of whose record it was goes with the record.
+	 *
+	 * @since 2.9.0
+	 *
+	 * @return void
+	 */
+	function wdkit_licence_account_forget() {
+		delete_option( 'wdkit_licence_account' );
+	}
+
+	add_action( 'delete_option_wdkit_licence_data', 'wdkit_licence_account_forget', 10, 0 );
+}

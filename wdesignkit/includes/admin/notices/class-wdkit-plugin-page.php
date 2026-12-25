@@ -34,16 +34,6 @@ if ( ! class_exists( 'Wdkit_Plugin_Page' ) ) {
 		private static $instance;
 
 		/**
-		 * Indicates whether the white label mode is enabled.
-		 *
-		 * When set to true, the application will operate in white label mode,
-		 * hiding branding and other related elements.
-		 *
-		 * @var bool
-		 */
-		public $white_label;
-
-		/**
 		 * Singleton instance getter method.
 		 *
 		 * @since 1.0.0
@@ -68,15 +58,57 @@ if ( ! class_exists( 'Wdkit_Plugin_Page' ) ) {
 		 * @since 1.0.0
 		 */
 		public function __construct() {
-			$this->white_label = get_option( 'wkit_white_label' );
-
 			// Add a filter to include a settings link for the plugin in the WordPress plugins page.
 			add_filter( 'plugin_action_links_' . WDKIT_PBNAME, array( $this, 'wdkit_settings_pro_link' ) );
 
 			// Add a filter to include additional links/meta for the plugin on the WordPress plugins page.
 			add_filter( 'plugin_row_meta', array( $this, 'wdkit_extra_links_plugin_row_meta' ), 10, 2 );
 
-			add_filter( 'all_plugins', array( $this, 'wdkit_plugin_row_meta' ), 10, 2 );
+			// Runs after the plugins list is sorted and before it is printed.
+			add_action( 'pre_current_active_plugins', array( $this, 'wdkit_pro_row_after_free' ) );
+		}
+
+		/**
+		 * Plugins screen: show the Pro add-on right below this plugin.
+		 *
+		 * WordPress sorts by name, which puts "WDesignKit Pro" first.
+		 *
+		 * @since 2.9.0
+		 *
+		 * @return void
+		 */
+		public function wdkit_pro_row_after_free() {
+			global $wp_list_table;
+
+			$pro = 'wdesignkit-pro/wdesignkit-pro.php';
+
+			if ( ! is_object( $wp_list_table ) || empty( $wp_list_table->items ) || ! is_array( $wp_list_table->items ) ) {
+				return;
+			}
+
+			$files = array_keys( $wp_list_table->items );
+			$from  = array_search( $pro, $files, true );
+			$to    = array_search( WDKIT_PBNAME, $files, true );
+
+			if ( false === $from || false === $to || $from > $to ) {
+				return;
+			}
+
+			$sorted = array();
+
+			foreach ( $wp_list_table->items as $file => $data ) {
+				if ( $pro === $file ) {
+					continue;
+				}
+
+				$sorted[ $file ] = $data;
+
+				if ( WDKIT_PBNAME === $file ) {
+					$sorted[ $pro ] = $wp_list_table->items[ $pro ];
+				}
+			}
+
+			$wp_list_table->items = $sorted;
 		}
 
 		/**
@@ -98,39 +130,20 @@ if ( ! class_exists( 'Wdkit_Plugin_Page' ) ) {
 
 			$links = (array) $links;
 
-			if ( empty( $this->white_label['help_link'] ) ) {
+			$hide_docs = \Wdkit_Extension_Api::brand()['hide_docs'];
+
+			// Nothing to upgrade to when the add-on runs or its licence is already active.
+			if ( ! $hide_docs && ! \Wdkit_Extension_Api::is_pro_active() && ! \Wdkit_Extension_Api::has_valid_licence() ) {
 				$links[] = $upgrade_pro;
 			}
 
 			$links[] = $settings;
 
-			if ( empty( $this->white_label['help_link'] ) ) {
+			if ( ! $hide_docs ) {
 				$links[] = $need_help;
 			}
 
 			return $links;
-		}
-
-		/**
-		 * Modify plugin row metadata.
-		 *
-		 * @since 1.1.9
-		 * @param array $plugins Array of all installed plugins.
-		 * @return array Modified array of plugins.
-		 */
-		public function wdkit_plugin_row_meta( $plugins ) {
-
-			foreach ( $plugins as $plugin_file => $plugin_data ) {
-				if ( WDKIT_PBNAME === $plugin_file && !empty($this->white_label) ) {
-					$plugins[ $plugin_file ]['Title']       = ! empty( $this->white_label['plugin_name'] ) ? $this->white_label['plugin_name'] : '';
-					$plugins[ $plugin_file ]['Author']      = ! empty( $this->white_label['developer_name'] ) ? $this->white_label['developer_name'] : '';
-					$plugins[ $plugin_file ]['AuthorName']  = ! empty( $this->white_label['developer_name'] ) ? $this->white_label['developer_name'] : '';
-					$plugins[ $plugin_file ]['AuthorURI']   = ! empty( $this->white_label['website_url'] ) ? $this->white_label['website_url'] : '';
-					$plugins[ $plugin_file ]['Description'] = ! empty( $this->white_label['plugin_desc'] ) ? $this->white_label['plugin_desc'] : '';
-				}
-			}
-
-			return $plugins;
 		}
 
 		/**
@@ -145,8 +158,9 @@ if ( ! class_exists( 'Wdkit_Plugin_Page' ) ) {
 		public function wdkit_extra_links_plugin_row_meta( $plugin_meta = array(), $plugin_file = '' ) {
 
 			if ( strpos( $plugin_file, WDKIT_PBNAME ) !== false ) {
+				$hide_docs = \Wdkit_Extension_Api::brand()['hide_docs'];
 
-				if ( empty( $this->white_label['help_link'] ) ) {
+				if ( ! $hide_docs ) {
 					$new_links = array(
 						'official-Website' => '<a href="' . esc_url( 'https://wdesignkit.com/?utm_source=wpbackend&utm_medium=pluginpage&utm_campaign=admin' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Official Website', 'wdesignkit' ) . '</a>',
 						'docs'             => '<a href="' . esc_url( 'https://learn.wdesignkit.com/?utm_source=wpbackend&utm_medium=pluginpage&utm_campaign=admin' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'docs', 'wdesignkit' ) . '</a>',
@@ -160,7 +174,7 @@ if ( ! class_exists( 'Wdkit_Plugin_Page' ) ) {
 					$plugin_meta = array_merge( $plugin_meta, $new_links );
 				}
 
-				if ( ! empty( $this->white_label['help_link'] ) ) {
+				if ( $hide_docs ) {
 					foreach ( $plugin_meta as $key => $meta ) {
 						if ( stripos( $meta, 'View details' ) !== false ) {
 							unset( $plugin_meta[ $key ] );

@@ -7,7 +7,7 @@
  * is named *.min.js). Also loads the JS translations at runtime via
  * wp_set_script_translations().
  *
- * 1244 strings.
+ * 1224 strings.
  */
 
 ( function () {
@@ -16,7 +16,6 @@
 	var __ = i18n.__, _x = i18n._x, _n = i18n._n, _nx = i18n._nx;
 	__( " + ", "wdesignkit" );
 	__( " Create ", "wdesignkit" );
-	__( " Read Document", "wdesignkit" );
 	__( " Search icons", "wdesignkit" );
 	__( " Watch Video Tutorials", "wdesignkit" );
 	__( " has been successfully duplicated. Customize it as needed.", "wdesignkit" );
@@ -47,10 +46,12 @@
 	__( "API Error", "wdesignkit" );
 	__( "Above Header Section", "wdesignkit" );
 	__( "Access advanced design options like Sticky Headers, available only in Elementor Pro. Take your website's user experience to the next level!", "wdesignkit" );
+	__( "Account Could Not Be Loaded", "wdesignkit" );
 	__( "Action", "wdesignkit" );
 	__( "Activate Now", "wdesignkit" );
 	__( "Activate WDesignKit", "wdesignkit" );
 	__( "Activate Your Pro License to Access Pro Widgets", "wdesignkit" );
+	__( "Activate the Pro add-on to add and manage licence keys.", "wdesignkit" );
 	__( "Activate", "wdesignkit" );
 	__( "Add Additional Content", "wdesignkit" );
 	__( "Add Controller", "wdesignkit" );
@@ -131,7 +132,6 @@
 	__( "Browse Templates", "wdesignkit" );
 	__( "Browse Widgets", "wdesignkit" );
 	__( "Browse and use ready-made templates.", "wdesignkit" );
-	__( "Builder", "wdesignkit" );
 	__( "Business Name", "wdesignkit" );
 	__( "Business Tagline", "wdesignkit" );
 	__( "Business name", "wdesignkit" );
@@ -152,6 +152,8 @@
 	__( "Changelog", "wdesignkit" );
 	__( "Characters", "wdesignkit" );
 	__( "Check our other products", "wdesignkit" );
+	__( "Checking required plugins & theme...", "wdesignkit" );
+	__( "Checking which plugins this kit needs…", "wdesignkit" );
 	__( "Choose What Your Site Needs", "wdesignkit" );
 	__( "Choose Your Website Images", "wdesignkit" );
 	__( "Choose a workspace to add this widget to.", "wdesignkit" );
@@ -161,6 +163,7 @@
 	__( "Classes", "wdesignkit" );
 	__( "Classic", "wdesignkit" );
 	__( "Clear All Filters", "wdesignkit" );
+	__( "Clear all", "wdesignkit" );
 	__( "Click the heart icon on any snippet to add it to your favorites.", "wdesignkit" );
 	__( "Click to know more", "wdesignkit" );
 	__( "Click to refresh and check your login status.", "wdesignkit" );
@@ -181,14 +184,12 @@
 	__( "Continue", "wdesignkit" );
 	__( "Contributors", "wdesignkit" );
 	__( "Controls", "wdesignkit" );
-	__( "Conversion Not Available", "wdesignkit" );
-	__( "Convert to", "wdesignkit" );
-	__( "Convert", "wdesignkit" );
-	__( "Converting your widget", "wdesignkit" );
-	__( "Converting", "wdesignkit" );
 	__( "Copy details", "wdesignkit" );
 	__( "Copy to Workspace", "wdesignkit" );
 	__( "Core Gutenberg", "wdesignkit" );
+	__( "Could Not Load This Page", "wdesignkit" );
+	__( "Could not check which plugins this kit needs. Use Retry above.", "wdesignkit" );
+	__( "Could not check which plugins this kit needs.", "wdesignkit" );
 	__( "Couldn’t reach WDesignKit to check your credits. Please try again.", "wdesignkit" );
 	__( "Create ", "wdesignkit" );
 	__( "Create Account", "wdesignkit" );
@@ -204,12 +205,10 @@
 	__( "Credits used for AI content and image generation during the import process. On average, one page consumes ~20 credits, though usage may vary by template.", "wdesignkit" );
 	__( "Cross Domain Copy/Paste", "wdesignkit" );
 	__( "Current Version", "wdesignkit" );
-	__( "Current Widget", "wdesignkit" );
 	__( "Custom Icon", "wdesignkit" );
 	__( "Custom Svg", "wdesignkit" );
 	__( "Custom Title", "wdesignkit" );
 	__( "Custom attributes string that come as a string of comma-delimited key|value pairs.", "wdesignkit" );
-	__( "Customize branding with your own identity.   ", "wdesignkit" );
 	__( "Customize", "wdesignkit" );
 	__( "Danger", "wdesignkit" );
 	__( "Dark", "wdesignkit" );
@@ -232,11 +231,9 @@
 	__( "Design Templates", "wdesignkit" );
 	__( "Desktop", "wdesignkit" );
 	__( "Details are not valid", "wdesignkit" );
-	__( "Developer/Agency", "wdesignkit" );
 	__( "Dismissible", "wdesignkit" );
 	__( "Do you have a logo? Attach an image or paste a link, or skip and I'll set up type-based branding for you.", "wdesignkit" );
 	__( "Do you have a tagline that captures your business in one line? I'd love to feature it.", "wdesignkit" );
-	__( "Do you want to load jQuery ?", "wdesignkit" );
 	__( "Do you want to replace this?", "wdesignkit" );
 	__( "Don't have an account?", "wdesignkit" );
 	__( "Down-Arrow", "wdesignkit" );
@@ -307,12 +304,10 @@
 	__( "Enter CSS properties (e.g., color, font-size, background-color) to apply to the selected class or ID.", "wdesignkit" );
 	__( "Enter Change Log", "wdesignkit" );
 	__( "Enter Contributors", "wdesignkit" );
-	__( "Enter Developer Name", "wdesignkit" );
 	__( "Enter FAQ", "wdesignkit" );
 	__( "Enter Licence URL", "wdesignkit" );
 	__( "Enter New Widget Name", "wdesignkit" );
 	__( "Enter PHP Version", "wdesignkit" );
-	__( "Enter Plugin Description", "wdesignkit" );
 	__( "Enter Plugin Name", "wdesignkit" );
 	__( "Enter Plugin Prefix", "wdesignkit" );
 	__( "Enter Plugin Slug", "wdesignkit" );
@@ -324,14 +319,11 @@
 	__( "Enter Text Domain", "wdesignkit" );
 	__( "Enter URL for users to get more information about this widget.", "wdesignkit" );
 	__( "Enter Version", "wdesignkit" );
-	__( "Enter Web URL", "wdesignkit" );
 	__( "Enter Widget Name", "wdesignkit" );
 	__( "Enter WordPress Version", "wdesignkit" );
 	__( "Enter a unique identifier used for the plugin folder and references.", "wdesignkit" );
 	__( "Enter a unique text domain used for translations and localization.", "wdesignkit" );
 	__( "Enter keywords to allow searching in elementor editor.", "wdesignkit" );
-	__( "Enter the URL of an external CSS library (CDN). You can search for a CSS CDN online or paste the link directly here.", "wdesignkit" );
-	__( "Enter the URL of an external JS library (CDN). You can search for a JS CDN online or paste the link directly here.", "wdesignkit" );
 	__( "Enter the name of the plugin author or organization.", "wdesignkit" );
 	__( "Enter the name users will see for your plugin.", "wdesignkit" );
 	__( "Enter workspace name", "wdesignkit" );
@@ -430,10 +422,6 @@
 	__( "Helpdesk", "wdesignkit" );
 	__( "Hi there! 👋 I'm so excited to help bring your vision to life. What should we call your business?", "wdesignkit" );
 	__( "Hide Header on Scroll Down", "wdesignkit" );
-	__( "Hide Licence Key Tab?", "wdesignkit" );
-	__( "Hide Plugin RollBack Tab?", "wdesignkit" );
-	__( "Hide all Help Links?", "wdesignkit" );
-	__( "Hide all Plugin Updates related News?", "wdesignkit" );
 	__( "Hmm, I couldn’t find any valid social profile links. Paste links like instagram.com/name or feel free to skip.", "wdesignkit" );
 	__( "Hmm, that email doesn’t look right. Give it another try, or feel free to skip.", "wdesignkit" );
 	__( "Hmm, that link doesn’t look right. Give it another try, or attach a file instead.", "wdesignkit" );
@@ -478,6 +466,7 @@
 	__( "Install Now", "wdesignkit" );
 	__( "Install Plus Addons for Elementor Plugin for Free Navigation Menu", "wdesignkit" );
 	__( "Install Required Plugin", "wdesignkit" );
+	__( "Install and activate the Pro add-on to add and manage licence keys.", "wdesignkit" );
 	__( "Installation Failed!", "wdesignkit" );
 	__( "Installation Failed", "wdesignkit" );
 	__( "Installation Successful!", "wdesignkit" );
@@ -554,6 +543,7 @@
 	__( "Local + Remote", "wdesignkit" );
 	__( "Local Delete", "wdesignkit" );
 	__( "Local", "wdesignkit" );
+	__( "Log In", "wdesignkit" );
 	__( "Log in again", "wdesignkit" );
 	__( "Log in to save your progress and use AI credits.", "wdesignkit" );
 	__( "Log in", "wdesignkit" );
@@ -600,7 +590,6 @@
 	__( "My Upload", "wdesignkit" );
 	__( "My Widgets", "wdesignkit" );
 	__( "My Workspace", "wdesignkit" );
-	__( "Name cannot be empty", "wdesignkit" );
 	__( "Name must be less than 50 characters", "wdesignkit" );
 	__( "Name must start with a letter", "wdesignkit" );
 	__( "Name", "wdesignkit" );
@@ -644,7 +633,6 @@
 	__( "Note", "wdesignkit" );
 	__( "Note: Replacing this template will erase your current design. This action is irreversible, and the old design will be permanently lost.", "wdesignkit" );
 	__( "Note: This button will delete all of WDesignKit's settings from Database. You will then need to enter all your settings again. You can also do this before deactivating/deinstalling WDesignKit if you wish.", "wdesignkit" );
-	__( "Note: This new widget will have unique class, So It will work independently from previous widget.", "wdesignkit" );
 	__( "Note: This setup installs the required plugins and theme, and sets your existing published pages to draft (they are not deleted). We recommend ", "wdesignkit" );
 	__( "Note: This will apply universal design elements, including typography, colors, spacing, and component styling, across all projects. Ensure compatibility with existing styles to maintain design consistency.", "wdesignkit" );
 	__( "Notice Type", "wdesignkit" );
@@ -656,7 +644,6 @@
 	__( "Old", "wdesignkit" );
 	__( "One last thing. What's the first action you want visitors to take, maybe \"Book a free demo\" or \"Get a quote\"?", "wdesignkit" );
 	__( "Only .jpg and .png are allowed", "wdesignkit" );
-	__( "Only Studio and Agency Bundle users can access this feature.", "wdesignkit" );
 	__( "Only letters, numbers, and spaces are allowed", "wdesignkit" );
 	__( "Only lowercase letters, numbers, and hyphens are allowed, and it must start with a letter.", "wdesignkit" );
 	__( "Only numbers and alphabet are allowed for this field, Widget name must be smaller than 50 characters and first letter can't be digit.", "wdesignkit" );
@@ -668,19 +655,14 @@
 	__( "Oops! No Images Selected", "wdesignkit" );
 	__( "Open in new window", "wdesignkit" );
 	__( "Operation fail", "wdesignkit" );
-	__( "Operation failed", "wdesignkit" );
 	__( "Operator", "wdesignkit" );
 	__( "Options", "wdesignkit" );
 	__( "Our  website is undergoing a transformation to serve you better.", "wdesignkit" );
 	__( "Our Pagekits can only be imported from the plugin dashboard,", "wdesignkit" );
 	__( "Our system will import your selected templates images soon.", "wdesignkit" );
-	__( "PHP + HTML", "wdesignkit" );
 	__( "PHP Error", "wdesignkit" );
 	__( "PHP Version", "wdesignkit" );
-	__( "PHP code editor. Press Escape, then Tab, to leave the editor.", "wdesignkit" );
-	__( "PHP could not be validated (the request failed). Saved as Draft.", "wdesignkit" );
 	__( "PHP error — widget not saved", "wdesignkit" );
-	__( "PHP syntax error detected", "wdesignkit" );
 	__( "PNG, JPEG, WebP, AVIF", "wdesignkit" );
 	__( "PRO", "wdesignkit" );
 	__( "Packed with Everything You Need for Exceptional Websites", "wdesignkit" );
@@ -703,6 +685,8 @@
 	__( "Pexels Images", "wdesignkit" );
 	__( "Phone Number", "wdesignkit" );
 	__( "Phone", "wdesignkit" );
+	__( "Pick a CSS library bundled with WDesignKit, or paste the URL of your own CSS file below. Files you link from another site are loaded from that site.", "wdesignkit" );
+	__( "Pick a JS library bundled with WDesignKit, or paste the URL of your own JS file below. Files you link from another site are loaded from that site.", "wdesignkit" );
 	__( "Pick a starting point, you can fine‑tune content and media in the next steps.", "wdesignkit" );
 	__( "Pick from the list, or type a language", "wdesignkit" );
 	__( "Placeholder images", "wdesignkit" );
@@ -719,10 +703,11 @@
 	__( "Please enter your Business name to continue.", "wdesignkit" );
 	__( "Please fill all fields", "wdesignkit" );
 	__( "Please fill this field", "wdesignkit" );
+	__( "Please log in again to continue.", "wdesignkit" );
 	__( "Please log in to WDesignKit to download this widget.", "wdesignkit" );
 	__( "Please select the snippet you want to replace", "wdesignkit" );
 	__( "Please select the template you want to replace", "wdesignkit" );
-	__( "Plugin Description", "wdesignkit" );
+	__( "Please tick each plugin in the list to allow it to be installed and activated", "wdesignkit" );
 	__( "Plugin Downloaded Successfully", "wdesignkit" );
 	__( "Plugin Export Failed", "wdesignkit" );
 	__( "Plugin Name is required", "wdesignkit" );
@@ -741,8 +726,8 @@
 	__( "Plugin", "wdesignkit" );
 	__( "Plugins & Theme Used", "wdesignkit" );
 	__( "Plugins Needed for This Template", "wdesignkit" );
+	__( "Plugins this import may install and activate", "wdesignkit" );
 	__( "Plugins", "wdesignkit" );
-	__( "Plus Icon/Logo", "wdesignkit" );
 	__( "Portrait", "wdesignkit" );
 	__( "Powered by POSIMYTH Innovations", "wdesignkit" );
 	__( "Pre-Designed Widget Styled", "wdesignkit" );
@@ -789,7 +774,6 @@
 	__( "Remove Database", "wdesignkit" );
 	__( "Remove", "wdesignkit" );
 	__( "Repeater type", "wdesignkit" );
-	__( "Repeater", "wdesignkit" );
 	__( "Replace Snippet", "wdesignkit" );
 	__( "Replace Template", "wdesignkit" );
 	__( "Replace with", "wdesignkit" );
@@ -805,7 +789,6 @@
 	__( "Reset Password", "wdesignkit" );
 	__( "Reset", "wdesignkit" );
 	__( "Responsive", "wdesignkit" );
-	__( "Restore a previous version easily.", "wdesignkit" );
 	__( "Restores the original global colors and fonts from the kit.", "wdesignkit" );
 	__( "Retry !", "wdesignkit" );
 	__( "Retry Missing Option", "wdesignkit" );
@@ -815,13 +798,11 @@
 	__( "Right", "wdesignkit" );
 	__( "Right-Arrow", "wdesignkit" );
 	__( "Role Manager", "wdesignkit" );
-	__( "Roll Back", "wdesignkit" );
 	__( "Row", "wdesignkit" );
 	__( "Rows", "wdesignkit" );
 	__( "Sanitize", "wdesignkit" );
 	__( "Save & Next", "wdesignkit" );
 	__( "Save Failed", "wdesignkit" );
-	__( "Save Settings", "wdesignkit" );
 	__( "Save Snippet", "wdesignkit" );
 	__( "Save Template", "wdesignkit" );
 	__( "Save in WDesignKit", "wdesignkit" );
@@ -829,9 +810,9 @@
 	__( "Save", "wdesignkit" );
 	__( "Saved", "wdesignkit" );
 	__( "Search ", "wdesignkit" );
-	__( "Search CDNs...", "wdesignkit" );
 	__( "Search Presets", "wdesignkit" );
 	__( "Search Templates", "wdesignkit" );
+	__( "Search bundled libraries...", "wdesignkit" );
 	__( "Search fonts", "wdesignkit" );
 	__( "Search icons", "wdesignkit" );
 	__( "Search", "wdesignkit" );
@@ -842,7 +823,6 @@
 	__( "Sections", "wdesignkit" );
 	__( "See what details are shared", "wdesignkit" );
 	__( "Select All", "wdesignkit" );
-	__( "Select Builder", "wdesignkit" );
 	__( "Select Category", "wdesignkit" );
 	__( "Select Colors Palette", "wdesignkit" );
 	__( "Select Default Unit", "wdesignkit" );
@@ -852,12 +832,11 @@
 	__( "Select Logo", "wdesignkit" );
 	__( "Select Team Photo Style", "wdesignkit" );
 	__( "Select Template", "wdesignkit" );
-	__( "Select Version", "wdesignkit" );
 	__( "Select Workspace", "wdesignkit" );
 	__( "Select a language", "wdesignkit" );
+	__( "Select all", "wdesignkit" );
 	__( "Select images to use in your website design. You can pick from our library or upload your own.", "wdesignkit" );
 	__( "Select key name", "wdesignkit" );
-	__( "Select or Upload Media", "wdesignkit" );
 	__( "Select the Align CSS property you want to use.", "wdesignkit" );
 	__( "Select the features you want, and we’ll set them up for you automatically.", "wdesignkit" );
 	__( "Select the type of Alert message.", "wdesignkit" );
@@ -937,7 +916,6 @@
 	__( "Successfully Uploaded", "wdesignkit" );
 	__( "Suggest New Features", "wdesignkit" );
 	__( "Suggested Keywords", "wdesignkit" );
-	__( "Suggestion", "wdesignkit" );
 	__( "Supported media types. Available values are image, video, and svg.", "wdesignkit" );
 	__( "Svg", "wdesignkit" );
 	__( "Switch is off", "wdesignkit" );
@@ -972,11 +950,13 @@
 	/* translators: 1: business or site name, 2: content language. */
 	__( "That's everything I need for %1$s. I'll prepare your kit in %2$s.", "wdesignkit" );
 	__( "The Elementor Free version does not come with a free Navigation Menu widget. Therefore, by installing The Plus Addons, you can create your Header Menu easily.", "wdesignkit" );
+	__( "The PHP Editor is part of the WDesignKit Pro add-on. Install and activate WDesignKit Pro to edit or run this widget. Its code and settings are kept unchanged.", "wdesignkit" );
 	__( "The Plus Addons for Elementor Pro Plugin Required", "wdesignkit" );
 	__( "The Plus Addons for Elementor Pro", "wdesignkit" );
 	__( "The Plus Addons for Elementor offers both Free and Pro plans. To ensure quality design and better results, our premium plan provides full access to advanced features that make your web design process easier. We promise it's worth it! For any questions, connect with us via our website live chat—we'll get back to you soon.", "wdesignkit" );
 	__( "The Plus Addons for Elementor", "wdesignkit" );
 	__( "The ZIP file is ready and has been successfully downloaded. It is now available for use.", "wdesignkit" );
+	__( "The add-on could not prepare this widget. It was not saved.", "wdesignkit" );
 	__( "The description that appears below the field.", "wdesignkit" );
 	__( "The field default value.", "wdesignkit" );
 	__( "The field for adding Custom Sanitizer.", "wdesignkit" );
@@ -999,6 +979,7 @@
 	__( "The request was answered with a page instead of data - another plugin redirected it.", "wdesignkit" );
 	__( "The request was blocked or failed. If you use a security or firewall plugin, please allowlist admin-ajax.php and reload the page.", "wdesignkit" );
 	__( "The selected workspace has been removed permanently.", "wdesignkit" );
+	__( "The server did not respond properly. Please try again in a few minutes.", "wdesignkit" );
 	__( "The server took too long to answer", "wdesignkit" );
 	__( "The site sent back an unexpected response, so the import paused. Use Retry to continue.", "wdesignkit" );
 	__( "The specific background types to use. Available types are classic, gradient and video. Default is an empty array, including all the types.", "wdesignkit" );
@@ -1012,16 +993,19 @@
 	__( "These are the kit’s colours and fonts. Change any of them, or leave them as the designer set them.", "wdesignkit" );
 	__( "This Snippet got disabled until you have more credits to make it active.", "wdesignkit" );
 	__( "This Template got disabled until you have more credits to make it active.", "wdesignkit" );
-	__( "This Widget got disabled until you have more credits to make it active.", "wdesignkit" );
 	__( "This Widget is Deactivated ", "wdesignkit" );
 	__( "This Workspace is Deactivated", "wdesignkit" );
+	__( "This add-on screen could not be shown.", "wdesignkit" );
 	__( "This control is not supported inside a Core repeater. Use it outside the repeater instead.", "wdesignkit" );
 	__( "This feature is available for Starter, Professional, Studio, and Agency Bundle in Yearly & Lifetime plans.", "wdesignkit" );
 	__( "This is only a visual preview. The real website will be created with your details in the next step.", "wdesignkit" );
+	__( "This kit may need these plugins. Tick each one to allow it to be installed and activated on this site when the import needs it.", "wdesignkit" );
 	__( "This sticky header template is built using Elementor Pro's Navigation Menu widget, which is only available with the Pro version. To use this template and unlock its full potential, you'll need to have Elementor Pro installed and activated.", "wdesignkit" );
 	__( "This template is deactivated or unavailable and could not be imported.", "wdesignkit" );
 	__( "This template works best with the following plugins. Please install them to continue.", "wdesignkit" );
-	__( "This widget uses PHP editor, which is not supported by Nexter Widget Builder. Please enable Elementor or Bricks builder to convert this widget.", "wdesignkit" );
+	__( "This widget is deactivated and is not loaded on your site.", "wdesignkit" );
+	__( "This widget uses the PHP Editor, which needs the WDesignKit Pro add-on. It was not saved.", "wdesignkit" );
+	__( "This widget was built with the PHP Editor.", "wdesignkit" );
 	__( "This will remove your Widget from your current website. If you need to use it in the future, you can simply download it again from the server.", "wdesignkit" );
 	__( "This will remove your widget from cloud and local system both. Make sure you download it as a ZIP as then you will not be able to get access of it.", "wdesignkit" );
 	__( "Time", "wdesignkit" );
@@ -1037,6 +1021,7 @@
 	__( "Transferring all your HTML, CSS and JS to New one", "wdesignkit" );
 	__( "Transparent Header Background", "wdesignkit" );
 	__( "Trusted by 150K+ Users", "wdesignkit" );
+	__( "Try Again", "wdesignkit" );
 	__( "Try the AI widget builder", "wdesignkit" );
 	__( "Turn on for dynamic value", "wdesignkit" );
 	__( "Turn on for url_options value.", "wdesignkit" );
@@ -1049,6 +1034,7 @@
 	__( "Unable to load WDesignKit", "wdesignkit" );
 	__( "Unable to load your credit balance.", "wdesignkit" );
 	__( "Unfavorite", "wdesignkit" );
+	__( "Unknown builder.", "wdesignkit" );
 	__( "Unlock This Sticky Header Template with Elementor Pro!", "wdesignkit" );
 	__( "Unlock all Premium Block Designs with Nexter Blocks Pro", "wdesignkit" );
 	__( "Unlock all Premium Widget Designs with The Plus Addons for Elementor Pro", "wdesignkit" );
@@ -1067,7 +1053,6 @@
 	__( "Upgrade Pro", "wdesignkit" );
 	__( "Upgrade to WDesignKit Pro for Premium Blocks Access", "wdesignkit" );
 	__( "Upgrade to WDesignKit Pro for Premium Widgets Access", "wdesignkit" );
-	__( "Upload Icon File (Only .PNG, .JPG, and .SVG are supported)", "wdesignkit" );
 	__( "Upload Image on Server", "wdesignkit" );
 	__( "Upload Logo (Recommended size: 512 × 512 px, PNG with transparent background for best results in WordPress)", "wdesignkit" );
 	__( "Upload Widget's featured image to show in widget listing. Only .jpg and .png images allowed.", "wdesignkit" );
@@ -1079,7 +1064,6 @@
 	__( "Use only letters & numbers. Max 50 characters First letter can't be a digit.", "wdesignkit" );
 	__( "Use these images", "wdesignkit" );
 	__( "Use this image", "wdesignkit" );
-	__( "Use this media", "wdesignkit" );
 	__( "Used to change the appearance of the control. There are two options: media or inline. The inline skin's design is based on the Choose Control.", "wdesignkit" );
 	__( "Used with the inline skin only, to hide an option (Icon Library/SVG) from the inline icon control's buttons.", "wdesignkit" );
 	__( "User", "wdesignkit" );
@@ -1113,7 +1097,6 @@
 	__( "We're getting everything ready. Please wait while we install the required plugins and import your template.", "wdesignkit" );
 	__( "We're getting everything ready. Please wait while we install the required plugins and import your widget.", "wdesignkit" );
 	__( "We've upgraded the widget from", "wdesignkit" );
-	__( "Website URL", "wdesignkit" );
 	__( "Website Upgrade in Progress.", "wdesignkit" );
 	__( "Week", "wdesignkit" );
 	__( "Welcome Back! Log in to continue", "wdesignkit" );
@@ -1137,7 +1120,6 @@
 	__( "Whether to open the url in the same tab or in a new one.", "wdesignkit" );
 	__( "Whether to prevent deleting the first notice.", "wdesignkit" );
 	__( "Whether to select the parent class.", "wdesignkit" );
-	__( "White Label", "wdesignkit" );
 	__( "Why Do I Need The Plus Addons for Elementor?", "wdesignkit" );
 	__( "Why Do I Need WDesignKit Pro if I Have Nexter Blocks Pro?", "wdesignkit" );
 	__( "Why Do I Need WDesignKit Pro if I Have The Plus Addons for Elementor Pro?", "wdesignkit" );
@@ -1146,7 +1128,6 @@
 	__( "Why do I need Elementor Pro for this Template?", "wdesignkit" );
 	__( "Widget Builder", "wdesignkit" );
 	__( "Widget Builders", "wdesignkit" );
-	__( "Widget Conversion Failed!", "wdesignkit" );
 	__( "Widget Created Successfully", "wdesignkit" );
 	__( "Widget Creation Fail !", "wdesignkit" );
 	__( "Widget Deactivated", "wdesignkit" );
@@ -1162,12 +1143,10 @@
 	__( "Widget Not Found", "wdesignkit" );
 	__( "Widget Pushed", "wdesignkit" );
 	__( "Widget Successfully Retrieved.", "wdesignkit" );
-	__( "Widget controllers remain unchanged after scanning", "wdesignkit" );
 	__( "Widget files could not be created.", "wdesignkit" );
 	__( "Widget import fail! data not get ", "wdesignkit" );
 	__( "Widget import fail", "wdesignkit" );
 	__( "Widget is not created.", "wdesignkit" );
-	__( "Widget not converted successfully.", "wdesignkit" );
 	__( "Widget not found try again later", "wdesignkit" );
 	__( "Widget", "wdesignkit" );
 	__( "Widgets", "wdesignkit" );
@@ -1188,7 +1167,6 @@
 	__( "Y", "wdesignkit" );
 	__( "Yay! Snippet Successfully Downloaded", "wdesignkit" );
 	__( "Yay! Snippets Downloaded Successfully", "wdesignkit" );
-	__( "Yay! Widget is Successfully Converted", "wdesignkit" );
 	__( "Yay! Widget is Successfully Updated", "wdesignkit" );
 	__( "Yes", "wdesignkit" );
 	__( "Yes, Delete it", "wdesignkit" );
@@ -1203,9 +1181,12 @@
 	__( "YouTube", "wdesignkit" );
 	__( "Your AI smart content import quota. Limits reset daily based on your plan. Check the pricing page for details.", "wdesignkit" );
 	__( "Your AI smart content import quota. Limits reset monthly based on your plan. Check the pricing page for details.", "wdesignkit" );
+	__( "Your Login Has Expired", "wdesignkit" );
 	__( "Your WDesignKit login has expired on this site, so the import paused. Log in again to continue.", "wdesignkit" );
 	__( "Your changes have been saved successfully.", "wdesignkit" );
 	__( "Your downloaded snippets are now ready to use in your code snippets.", "wdesignkit" );
+	__( "Your login was accepted, but the server did not send your account data. Please try again in a few minutes.", "wdesignkit" );
+	__( "Your previous import of this kit is still running. Wait a few minutes, then select Retry.", "wdesignkit" );
 	__( "Your selected template is ready. Start customizing and building your page right away.", "wdesignkit" );
 	__( "Your selected widget is ready. Start customizing and building your page right away.", "wdesignkit" );
 	__( "Your session expired. Reload the page.", "wdesignkit" );
@@ -1255,7 +1236,6 @@
 	__( "view snippets", "wdesignkit" );
 	__( "view template", "wdesignkit" );
 	__( "view widget", "wdesignkit" );
-	__( "widget has been successfully converted to", "wdesignkit" );
 	__( "widget has been updated. You can now customise the new version as you like!", "wdesignkit" );
 	__( "your site", "wdesignkit" );
 	__( "youtube", "wdesignkit" );

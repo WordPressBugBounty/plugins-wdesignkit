@@ -68,7 +68,7 @@ if ( ! class_exists( 'Wdkit_Theme_Builder' ) ) {
             if ( ! is_user_logged_in() || ! current_user_can( 'manage_options' ) ) {
 				wp_send_json_error( array( 'content' => __( 'Insufficient permissions.', 'wdesignkit' ) ) );
 			}
-			$type = isset( $_POST['type'] ) ? strtolower( sanitize_text_field( wp_unslash( $_POST['type'] ) ) ) : false;
+			$type = isset( $_POST['type'] ) ? sanitize_key( wp_unslash( $_POST['type'] ) ) : false;
 
 			$data = array(
 				'success' => false,
@@ -96,8 +96,8 @@ if ( ! class_exists( 'Wdkit_Theme_Builder' ) ) {
         /* Theme Builder Get Data */
         public function wdkit_theme_builder_browse() {
 
-            $par_page          = isset( $_POST['ParPage'] ) ? sanitize_text_field( wp_unslash( $_POST['ParPage'] ) ) : 10;
-            $current_page      = isset( $_POST['CurrentPage'] ) ? sanitize_text_field( wp_unslash( $_POST['CurrentPage'] ) ) : 1;
+            $par_page          = isset( $_POST['ParPage'] ) ? absint( wp_unslash( $_POST['ParPage'] ) ) : 10;
+            $current_page      = isset( $_POST['CurrentPage'] ) ? absint( wp_unslash( $_POST['CurrentPage'] ) ) : 1;
             $free_pro          = isset( $_POST['free_pro'] ) ? sanitize_text_field( wp_unslash( $_POST['free_pro'] ) ) : '';
             $search            = isset( $_POST['search'] ) ? sanitize_text_field( wp_unslash( $_POST['search'] ) ) : '';
             $category          = isset( $_POST['category'] ) ? sanitize_text_field( wp_unslash( $_POST['category'] ) ) : '';

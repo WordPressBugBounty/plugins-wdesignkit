@@ -17,6 +17,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use wdkit\Wdkit_Wdesignkit;
 
+require_once __DIR__ . '/class-wdkit-widget-symbols.php';
+
 if ( ! class_exists( 'Wdkit_Widget_Load_Files' ) ) {
 
 	/**
@@ -68,11 +70,11 @@ if ( ! class_exists( 'Wdkit_Widget_Load_Files' ) ) {
 		}
 
 		/**
-		 * Tell an administrator which widgets were skipped because they do not parse.
+		 * Tell an administrator which widgets were skipped, and why.
 		 *
 		 * Skipping silently would trade a visible 500 for an invisible missing
-		 * widget, which is worse to diagnose. Entries clear themselves: the list is
-		 * rebuilt from files that still fail, so fixing the file removes the notice.
+		 * widget, which is worse to diagnose. Entries clear themselves: they follow
+		 * the file, so fixing or deleting it removes it from the notice.
 		 *
 		 * @since 2.6.4
 		 *
@@ -83,48 +85,61 @@ if ( ! class_exists( 'Wdkit_Widget_Load_Files' ) ) {
 				return;
 			}
 
-			$broken = get_option( self::BROKEN_OPTION, array() );
+			self::wdkit_read_meta_cache();
 
-			if ( empty( $broken ) || ! is_array( $broken ) ) {
-				return;
-			}
+			$skipped = array();
+			$in_use  = null;
 
-			// Drop anything that has since been fixed or deleted, so the notice
-			// reflects the current state rather than everything ever seen broken.
-			$still_broken = array();
+			foreach ( self::$meta_cache as $key => $entry ) {
+				if ( ! isset( $entry['loadable'] ) || ( $entry['loadable'] && empty( $entry['error'] ) ) ) {
+					continue;
+				}
 
-			foreach ( $broken as $key ) {
-				$path = trailingslashit( WDKIT_BUILDER_PATH ) . $key;
+				$in_use = null === $in_use ? self::wdkit_files_in_use() : $in_use;
 
-				if ( is_file( $path ) && ! self::wdkit_php_loadable( $path ) ) {
-					$still_broken[] = $key;
+				if ( ! isset( $in_use[ $key ] ) ) {
+					continue;
+				}
+
+				$entry = self::wdkit_php_state( trailingslashit( WDKIT_BUILDER_PATH ) . $key );
+
+				if ( null === $entry ) {
+					continue;
+				}
+
+				if ( ! $entry['loadable'] ) {
+					$skipped[ $key ] = __( 'its PHP contains a syntax error.', 'wdesignkit' );
+				} elseif ( ! empty( $entry['error'] ) ) {
+					$skipped[ $key ] = $entry['error'];
 				}
 			}
 
-			if ( $still_broken !== $broken ) {
-				update_option( self::BROKEN_OPTION, $still_broken, false );
-			}
-
-			if ( empty( $still_broken ) ) {
+			if ( empty( $skipped ) ) {
 				return;
 			}
 
+			$items = '';
+
+			foreach ( $skipped as $key => $reason ) {
+				$items .= sprintf( '<li><code>%s</code>: %s</li>', esc_html( $key ), esc_html( $reason ) );
+			}
+
 			printf(
-				'<div class="notice notice-error"><p><strong>%s</strong> %s</p><p><code>%s</code></p></div>',
+				'<div class="notice notice-error"><p><strong>%s</strong> %s</p><ul>%s</ul></div>',
 				esc_html__( 'WDesignKit:', 'wdesignkit' ),
 				esc_html(
 					sprintf(
 						/* translators: %d: number of widgets that failed to load */
 						_n(
-							'%d widget was skipped because its PHP contains a syntax error. The rest of the site is unaffected; edit the widget to fix it.',
-							'%d widgets were skipped because their PHP contains a syntax error. The rest of the site is unaffected; edit them to fix.',
-							count( $still_broken ),
+							'%d widget was skipped because its PHP could not be loaded. The rest of the site is unaffected; edit the widget to fix it.',
+							'%d widgets were skipped because their PHP could not be loaded. The rest of the site is unaffected; edit them to fix.',
+							count( $skipped ),
 							'wdesignkit'
 						),
-						count( $still_broken )
+						count( $skipped )
 					)
 				),
-				esc_html( implode( ', ', $still_broken ) )
+				$items // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above.
 			);
 		}
 
@@ -162,13 +177,6 @@ if ( ! class_exists( 'Wdkit_Widget_Load_Files' ) ) {
 		const META_CACHE_OPTION = 'wdkit_widget_meta_cache';
 
 		/**
-		 * Option listing widgets whose PHP failed to parse. Never autoloaded.
-		 *
-		 * @since 2.6.4
-		 */
-		const BROKEN_OPTION = 'wdkit_broken_widgets';
-
-		/**
 		 * Cached widget metadata for this request, or null before it is read.
 		 *
 		 * @var array|null
@@ -181,6 +189,45 @@ if ( ! class_exists( 'Wdkit_Widget_Load_Files' ) ) {
 		 * @var bool
 		 */
 		private static $meta_dirty = false;
+
+		/**
+		 * Widget files handed to a loader in this request => whether loading failed.
+		 *
+		 * @var array<string,bool>
+		 */
+		private static $load_failed = array();
+
+		/**
+		 * Read the stored metadata once per request.
+		 *
+		 * @since 2.9.0
+		 *
+		 * @return void
+		 */
+		private static function wdkit_read_meta_cache() {
+			if ( null !== self::$meta_cache ) {
+				return;
+			}
+
+			$stored           = get_option( self::META_CACHE_OPTION, array() );
+			self::$meta_cache = is_array( $stored ) ? $stored : array();
+
+			// Priority 1 so this runs before anything that might end the request.
+			add_action( 'shutdown', array( __CLASS__, 'wdkit_flush_widget_meta' ), 1 );
+		}
+
+		/**
+		 * A widget file's path relative to the builder directory.
+		 *
+		 * @since 2.9.0
+		 *
+		 * @param string $path Absolute path.
+		 *
+		 * @return string
+		 */
+		private static function wdkit_meta_key( $path ) {
+			return ltrim( str_replace( wp_normalize_path( WDKIT_BUILDER_PATH ), '', wp_normalize_path( $path ) ), '/' );
+		}
 
 		/**
 		 * Read a widget's publish_type and widget_id without re-parsing its JSON.
@@ -208,13 +255,7 @@ if ( ! class_exists( 'Wdkit_Widget_Load_Files' ) ) {
 		 * @return array|null Keys publish_type and widget_id, or null when unreadable.
 		 */
 		public static function wdkit_widget_meta( $json_path ) {
-			if ( null === self::$meta_cache ) {
-				$stored           = get_option( self::META_CACHE_OPTION, array() );
-				self::$meta_cache = is_array( $stored ) ? $stored : array();
-
-				// Priority 1 so this runs before anything that might end the request.
-				add_action( 'shutdown', array( __CLASS__, 'wdkit_flush_widget_meta' ), 1 );
-			}
+			self::wdkit_read_meta_cache();
 
 			$mtime = @filemtime( $json_path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 
@@ -222,7 +263,7 @@ if ( ! class_exists( 'Wdkit_Widget_Load_Files' ) ) {
 				return null;
 			}
 
-			$key = ltrim( str_replace( wp_normalize_path( WDKIT_BUILDER_PATH ), '', wp_normalize_path( $json_path ) ), '/' );
+			$key = self::wdkit_meta_key( $json_path );
 
 			if ( isset( self::$meta_cache[ $key ]['mtime'] ) && (int) self::$meta_cache[ $key ]['mtime'] === (int) $mtime ) {
 				return self::$meta_cache[ $key ];
@@ -243,24 +284,47 @@ if ( ! class_exists( 'Wdkit_Widget_Load_Files' ) ) {
 		}
 
 		/**
-		 * Will this widget's PHP compile? Cached, so it is parsed once per change.
+		 * Note a widget that was skipped because its PHP failed while loading.
+		 *
+		 * The reason is kept with the widget's metadata, so the notice above can show it
+		 * to an administrator. Developers also get a warning with WP_DEBUG on.
+		 *
+		 * @since 2.9.0
+		 *
+		 * @param string            $php_path Widget PHP file.
+		 * @param \Throwable|string $error    What it threw, or the reason.
+		 *
+		 * @return void
+		 */
+		public static function wdkit_report_load_error( $php_path, $error ) {
+			$message = $error instanceof \Throwable ? $error->getMessage() : (string) $error;
+			$message = function_exists( 'mb_substr' ) ? mb_substr( $message, 0, 300 ) : substr( $message, 0, 300 );
+			$key     = self::wdkit_meta_key( $php_path );
+
+			self::wdkit_read_meta_cache();
+			self::$load_failed[ $key ] = true;
+
+			if ( isset( self::$meta_cache[ $key ] ) && ( ! isset( self::$meta_cache[ $key ]['error'] ) || self::$meta_cache[ $key ]['error'] !== $message ) ) {
+				self::$meta_cache[ $key ]['error'] = $message;
+				self::$meta_dirty                  = true;
+			}
+
+			if ( function_exists( 'wp_trigger_error' ) ) {
+				wp_trigger_error( '', sprintf( 'WDesignKit skipped the widget file %1$s: %2$s', basename( $php_path ), $message ), E_USER_WARNING );
+			}
+		}
+
+		/**
+		 * Can this widget's PHP be included without taking the site down?
 		 *
 		 * Containment, not validation — the write paths are where bad PHP is meant
 		 * to be refused. This is the backstop for a file that got onto disk some
-		 * other way: an FTP edit, a restored backup, a half-finished deploy, or a
-		 * write path that predates the guard. The loaders require_once every
-		 * published widget on every request, and a compile error cannot be caught
-		 * by the try/catch inside render(), so one malformed file takes the whole
-		 * site to HTTP 500 — front end included.
-		 *
-		 * token_get_all( TOKEN_PARSE ) rather than the full guard: it runs
-		 * in-process in well under a millisecond, where lint() may fork `php -l`.
-		 * This runs on front-end requests, so forking is not an option. It catches
-		 * parse errors, which is what actually produces the 500; the rarer compile
-		 * errors that only `php -l` sees are the write path's job.
-		 *
-		 * Keyed on mtime in the same cache as the widget metadata, so a steady-state
-		 * request does one filemtime() per widget and parses nothing.
+		 * other way: an FTP edit, a restored backup, a half-finished deploy, a cloud
+		 * download, or a write path that predates the guard. The loaders require_once
+		 * every published widget on every request, and neither a parse error nor a
+		 * name that is declared twice can be caught by the try/catch around the
+		 * include, so one such file takes the whole site to HTTP 500 — front end
+		 * included.
 		 *
 		 * @since 2.6.4
 		 *
@@ -269,37 +333,149 @@ if ( ! class_exists( 'Wdkit_Widget_Load_Files' ) ) {
 		 * @return bool True when safe to include.
 		 */
 		public static function wdkit_php_loadable( $php_path ) {
-			if ( null === self::$meta_cache ) {
-				$stored           = get_option( self::META_CACHE_OPTION, array() );
-				self::$meta_cache = is_array( $stored ) ? $stored : array();
+			$state = self::wdkit_php_state( $php_path );
 
-				add_action( 'shutdown', array( __CLASS__, 'wdkit_flush_widget_meta' ), 1 );
+			if ( null === $state || ! $state['loadable'] ) {
+				return false;
 			}
+
+			foreach ( $state['declared'] as $symbol => $checks ) {
+				if ( ! Wdkit_Widget_Symbols::is_taken( $symbol, $checks ) ) {
+					continue;
+				}
+
+				// Its own names exist once the file has been loaded; that is not a clash.
+				if ( in_array( realpath( $php_path ), get_included_files(), true ) ) {
+					break;
+				}
+
+				self::wdkit_report_load_error(
+					$php_path,
+					sprintf(
+						/* translators: %s: PHP function or class name */
+						__( '"%s" is already declared by other code on this site. Give it a different name.', 'wdesignkit' ),
+						$symbol
+					)
+				);
+
+				return false;
+			}
+
+			self::$load_failed += array( self::wdkit_meta_key( $php_path ) => false );
+
+			return true;
+		}
+
+		/**
+		 * Note a widget whose file does not declare the class it should register.
+		 *
+		 * A file that does declare it, but left early (say, because WooCommerce is not active),
+		 * is not broken and is skipped quietly.
+		 *
+		 * @since 2.9.0
+		 *
+		 * @param string $php_path   Widget PHP file, already loaded.
+		 * @param string $class_name Class the widget should have.
+		 *
+		 * @return void
+		 */
+		public static function wdkit_report_missing_class( $php_path, $class_name ) {
+			$state = self::wdkit_php_state( $php_path );
+
+			if ( null === $state || isset( $state['declared'][ strtolower( $class_name ) ] ) ) {
+				return;
+			}
+
+			/* translators: %s: PHP class name */
+			self::wdkit_report_load_error( $php_path, sprintf( __( 'the class "%s" was not found in the file.', 'wdesignkit' ), $class_name ) );
+		}
+
+		/**
+		 * Widget files the loaders handle on this site, by meta cache key.
+		 *
+		 * Leaves out unpublished widgets and those of a builder that is off or not active.
+		 *
+		 * @since 2.9.0
+		 *
+		 * @return array<string,bool>
+		 */
+		private static function wdkit_files_in_use() {
+			$files = array();
+
+			if ( ! function_exists( 'wdesignkit_get_widget_registry' ) ) {
+				return $files;
+			}
+
+			$builders = array(
+				'elementor'      => did_action( 'elementor/loaded' ),
+				'gutenberg'      => true,
+				'gutenberg_core' => true,
+				'bricks'         => class_exists( 'Bricks\Elements' ),
+			);
+
+			foreach ( $builders as $builder => $active ) {
+				if ( ! $active || ! Wdkit_Wdesignkit::wdkit_is_compatible( $builder, 'widget' ) ) {
+					continue;
+				}
+
+				foreach ( wdesignkit_get_widget_registry( $builder ) as $entry ) {
+					// The Pro add-on loads the widgets this plugin leaves to it.
+					if ( Wdkit_Extension_Api::should_load_entry( $entry, $builder ) || Wdkit_Extension_Api::is_pro_active() ) {
+						$files[ self::wdkit_meta_key( $entry['file'] ) ] = true;
+					}
+				}
+			}
+
+			return $files;
+		}
+
+		/**
+		 * What is known about a widget's PHP file, read once per change of the file.
+		 *
+		 * token_get_all( TOKEN_PARSE ) rather than the full guard: it runs
+		 * in-process in well under a millisecond, where lint() may fork `php -l`.
+		 * This runs on front-end requests, so forking is not an option. It catches
+		 * parse errors, which is what usually produces the 500; the rarer compile
+		 * errors that only `php -l` sees are the write path's job.
+		 *
+		 * Keyed on mtime in the same cache as the widget metadata, so a steady-state
+		 * request does one filemtime() per widget and parses nothing.
+		 *
+		 * @since 2.9.0
+		 *
+		 * @param string $php_path Absolute path to a widget's PHP file.
+		 *
+		 * @return array|null Keys mtime, loadable, declared and maybe error; null when unreadable.
+		 */
+		private static function wdkit_php_state( $php_path ) {
+			self::wdkit_read_meta_cache();
 
 			$mtime = @filemtime( $php_path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 
 			if ( false === $mtime ) {
-				return false;
+				return null;
 			}
 
-			$key = ltrim( str_replace( wp_normalize_path( WDKIT_BUILDER_PATH ), '', wp_normalize_path( $php_path ) ), '/' );
+			$key = self::wdkit_meta_key( $php_path );
 
-			if ( isset( self::$meta_cache[ $key ]['mtime'], self::$meta_cache[ $key ]['loadable'] )
+			if ( isset( self::$meta_cache[ $key ]['mtime'], self::$meta_cache[ $key ]['loadable'], self::$meta_cache[ $key ]['declared'] )
 				&& (int) self::$meta_cache[ $key ]['mtime'] === (int) $mtime ) {
-				return (bool) self::$meta_cache[ $key ]['loadable'];
+				return self::$meta_cache[ $key ];
 			}
 
 			$loadable = true;
+			$declared = array();
 
 			if ( function_exists( 'token_get_all' ) ) {
 				$source = file_get_contents( $php_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 
 				if ( false === $source ) {
-					return false;
+					return null;
 				}
 
 				try {
 					@token_get_all( $source, TOKEN_PARSE ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+					$declared = Wdkit_Widget_Symbols::declared( $source );
 				} catch ( \Throwable $e ) {
 					$loadable = false;
 				}
@@ -308,39 +484,11 @@ if ( ! class_exists( 'Wdkit_Widget_Load_Files' ) ) {
 			self::$meta_cache[ $key ] = array(
 				'mtime'    => (int) $mtime,
 				'loadable' => $loadable,
+				'declared' => $declared,
 			);
 			self::$meta_dirty         = true;
 
-			if ( ! $loadable ) {
-				self::wdkit_record_broken_widget( $key );
-			}
-
-			return $loadable;
-		}
-
-		/**
-		 * Remember a widget that failed to parse, so it can be surfaced in admin.
-		 *
-		 * @since 2.6.4
-		 *
-		 * @param string $key Widget path relative to WDKIT_BUILDER_PATH.
-		 *
-		 * @return void
-		 */
-		private static function wdkit_record_broken_widget( $key ) {
-			$broken = get_option( self::BROKEN_OPTION, array() );
-
-			if ( ! is_array( $broken ) ) {
-				$broken = array();
-			}
-
-			if ( in_array( $key, $broken, true ) ) {
-				return;
-			}
-
-			$broken[] = $key;
-
-			update_option( self::BROKEN_OPTION, array_slice( $broken, -50 ), false );
+			return self::$meta_cache[ $key ];
 		}
 
 		/**
@@ -356,6 +504,14 @@ if ( ! class_exists( 'Wdkit_Widget_Load_Files' ) ) {
 		 * @return void
 		 */
 		public static function wdkit_flush_widget_meta() {
+			// A widget that failed before and loaded this time is fine again.
+			foreach ( self::$load_failed as $key => $failed ) {
+				if ( ! $failed && isset( self::$meta_cache[ $key ]['error'] ) ) {
+					unset( self::$meta_cache[ $key ]['error'] );
+					self::$meta_dirty = true;
+				}
+			}
+
 			if ( ! self::$meta_dirty || ! is_array( self::$meta_cache ) ) {
 				return;
 			}

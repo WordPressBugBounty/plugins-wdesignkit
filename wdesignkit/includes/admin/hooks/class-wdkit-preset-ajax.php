@@ -54,7 +54,7 @@ if ( ! class_exists( 'Wdkit_Preset_Ajax' ) ) {
 		 * Define the core functionality of the plugin.
 		 */
 		public function __construct() {
-			add_filter( 'wp_wdkit_preset_ajax', array( $this, 'wp_wdkit_preset_ajax_call' ) );
+			add_filter( 'wdkit_preset_ajax', array( $this, 'wp_wdkit_preset_ajax_call' ) );
 		}
 
 		/**
@@ -96,16 +96,19 @@ if ( ! class_exists( 'Wdkit_Preset_Ajax' ) ) {
 		 */
 		public function wdkit_preset_template() {
 			$array_data = array(
-				'BuilderType' => isset( $_POST['buildertype'] ) ? wp_unslash( $_POST['buildertype'] ) : '',
-				'perpage'     => isset( $_POST['perpage'] ) ? (int) $_POST['perpage'] : 8,
-				'page'        => isset( $_POST['page'] ) ? (int) $_POST['page'] : 1,
-				'free_pro'    => isset( $_POST['free_pro'] ) ? sanitize_text_field( wp_unslash( $_POST['free_pro'] ) ) : '',
+				'BuilderType' => isset( $_POST['buildertype'] ) ? sanitize_key( wp_unslash( $_POST['buildertype'] ) ) : '',
+				'perpage'     => isset( $_POST['perpage'] ) ? absint( $_POST['perpage'] ) : 8,
+				'page'        => isset( $_POST['page'] ) ? absint( $_POST['page'] ) : 1,
+				'free_pro'    => isset( $_POST['free_pro'] ) ? sanitize_key( wp_unslash( $_POST['free_pro'] ) ) : '',
 				'search'      => isset( $_POST['search'] ) ? sanitize_text_field( wp_unslash( $_POST['search'] ) ) : '',
-				'plugin'      => isset( $_POST['plugin'] ) ? wp_unslash($_POST['plugin']) : wp_json_encode(array(1014)),
-				'key_words'   => isset( $_POST['key_words'] ) ? wp_unslash($_POST['key_words']) : [],
+				// JSON list of plugin ids, e.g. [1014,1003].
+				'plugin'      => isset( $_POST['plugin'] ) ? wp_json_encode( array_values( array_filter( array_map( 'absint', (array) wdkit_decode_json( sanitize_text_field( wp_unslash( $_POST['plugin'] ) ), 'sanitize_text_field', true, array() ) ) ) ) ) : wp_json_encode( array( 1014 ) ),
+				// JSON list of tag keywords.
+				'key_words'   => isset( $_POST['key_words'] ) ? wp_json_encode( array_values( (array) wdkit_decode_json( sanitize_text_field( wp_unslash( $_POST['key_words'] ) ), 'sanitize_text_field', true, array() ) ) ) : array(),
 			);
 
-			$temp_id = isset( $_POST['template_id'] ) ? $_POST['template_id'] : '';
+			// Concatenated into the API path below, so it must be a positive integer.
+			$temp_id = isset( $_POST['template_id'] ) ? absint( $_POST['template_id'] ) : 0;
 
 			if ( empty( $temp_id ) ) {
 				$response = array(
@@ -118,7 +121,7 @@ if ( ! class_exists( 'Wdkit_Preset_Ajax' ) ) {
 				wp_die();
 			}
 
-			$response = $this->wkit_api_call( $array_data, 'preset/templates/' . $temp_id );
+			$response = $this->wkit_api_call( $array_data, 'preset/templates/' . (string) $temp_id );
 
 			$manage_licence       = array();
 			$theplus_active_check = is_plugin_active( 'the-plus-addons-for-elementor-page-builder/theplus_elementor_addon.php' );
@@ -155,7 +158,7 @@ if ( ! class_exists( 'Wdkit_Preset_Ajax' ) ) {
 		 */
 		public function wdkit_preset_dwnld_template() {
 
-			$builder = isset( $_POST['builder'] ) ? sanitize_text_field( wp_unslash( $_POST['builder'] ) ) : '';
+			$builder = isset( $_POST['builder'] ) ? sanitize_key( wp_unslash( $_POST['builder'] ) ) : '';
 			$sheCheck = isset( $_POST['sheCheck'] ) ? sanitize_text_field( wp_unslash( $_POST['sheCheck'] ) ) : false;
 			$ele_mega_menu = get_option('elementor_experiment-mega-menu', false);
 			
@@ -168,9 +171,9 @@ if ( ! class_exists( 'Wdkit_Preset_Ajax' ) ) {
 			}
 
 			$array_data = array(
-				'id'           => isset( $_POST['id'] ) ? (int) $_POST['id'] : '',
+				'id'           => isset( $_POST['id'] ) ? absint( $_POST['id'] ) : '',
 				'builder'      => $builder,
-				'free_pro'     => isset( $_POST['free_pro'] ) ? sanitize_text_field( wp_unslash( $_POST['free_pro'] ) ) : '',
+				'free_pro'     => isset( $_POST['free_pro'] ) ? sanitize_key( wp_unslash( $_POST['free_pro'] ) ) : '',
 				'product_name' => isset( $_POST['product_name'] ) ? sanitize_text_field( wp_unslash( $_POST['product_name'] ) ) : '',
 			);
 
@@ -240,17 +243,7 @@ if ( ! class_exists( 'Wdkit_Preset_Ajax' ) ) {
 					$meta_data = $res_content['custom_meta'];
 
 					if ( ! empty( $meta_data ) ) {
-						foreach ( $meta_data as $meta_key => $meta_val ) {
-							if ( ! empty( $meta_val[0] ) && is_serialized( $meta_val[0] ) ) {
-								$meta_val[0] = unserialize( $meta_val[0], array( 'allowed_classes' => false ) );
-							}
-
-							if ( get_post_meta( get_the_ID(), $meta_key, true ) === '' ) {
-								add_post_meta( get_the_ID(), $meta_key, $meta_val[0] );
-							} else {
-								update_post_meta( get_the_ID(), $meta_key, $meta_val[0] );
-							}
-						}
+						wdkit_import_post_meta( get_the_ID(), $meta_data, true );
 					}
 				}
 			}

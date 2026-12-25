@@ -5,7 +5,7 @@ Tags: elementor templates, wordpress mcp, widget builder, elementor widgets, ai 
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.8.6
+Stable tag: 2.9.0
 License: GPLv3
 License URI: https://opensource.org/licenses/GPL-3.0
 
@@ -94,7 +94,7 @@ Yes this works with all the Themes, but it works best in sync with our Nexter Wo
 
 = Is Widget Builder free to use? =
 
-Yes. Our Elementor Widget Builder, Gutenberg Blocks Builder & Bricks Elements Builder are 100% free to use. There are some limitations on the number of widgets you can create in the free plan. Building widgets or code snippets with AI requires a connected AI tool via MCP; it is not available as a standalone feature inside the plugin.
+Yes. Our Elementor Widget Builder, Gutenberg Blocks Builder & Bricks Elements Builder are 100% free to use, with no limit on how many widgets you create and every control available. Your WDesignKit plan only sets limits on cloud services, such as cloud workspace storage, AI credits and premium library items. Building widgets or code snippets with AI requires a connected AI tool via MCP; it is not available as a standalone feature inside the plugin.
 
 = Can I save templates from both Elementor Free and Pro using WDesignKit? =
 
@@ -126,13 +126,13 @@ Add this to your server block and reload Nginx:
 
 Place it before any generic PHP `location` block so it takes precedence. This does not affect the widgets themselves: WordPress loads them from disk, not over HTTP.
 
-= Is the widget PHP editor sandboxed? Is it safe to give any user? =
+= Can I write PHP in a widget? =
 
-No. The widget PHP editor executes PHP with the site's normal WordPress and PHP privileges — the same as code in a theme's functions.php or a plugin. It is intended only for trusted administrators.
+No. This plugin builds widgets from controls, HTML, CSS and JavaScript and does not run PHP that you write. The PHP Editor is part of the separate WDesignKit Pro add-on, which is downloaded from the POSIMYTH store and is not needed for anything in this plugin. Widgets built with the PHP Editor in earlier versions are kept on your site and run again when the add-on is active.
 
-WDesignKit scans submitted PHP and blocks common dangerous constructs (shell execution, `eval`, filesystem writes, and similar). Treat that scan as a guard-rail against accidental or opportunistic mistakes, not as a sandbox or a security boundary: it does not and cannot prevent a determined administrator from writing harmful PHP, because authored code runs with full privileges by design.
+= What is WDesignKit Pro? =
 
-Access is restricted to administrators with the `manage_options` capability; on multisite, to network administrators only; and the feature is disabled by default on any site that sets `DISALLOW_FILE_EDIT`. A site owner can turn it off entirely with the `wdkit_can_edit_php` filter, or re-enable it under `DISALLOW_FILE_EDIT` with the `wdkit_allow_php_when_file_edit_disabled` filter.
+An optional add-on that you download from the [POSIMYTH store](https://store.posimyth.com/login/). Plans are listed on [wdesignkit.com](https://wdesignkit.com/pricing/). It adds the PHP Editor, White Label, converting widgets between builders, version rollback, administrative MCP abilities and remote kit import. Every feature included in this plugin works fully without it.
 
 == Screenshots ==
 
@@ -147,22 +147,69 @@ Access is restricted to administrators with the `manage_options` capability; on 
 
 == External services ==
 
-1. wdesignkit.com API (api.wdesignkit.com) : Used when you log in to WDesignKit, browse or import templates, kits, widgets, presets and code snippets, use your cloud workspace, or send the review/feedback form. It receives your login details (for login), your site URL, the plugin version and the items you request; the review form sends the rating, message and email you enter. Nothing is sent until you use one of these features. [Privacy Policy](https://wdesignkit.com/privacy-policy) · [Terms of Service](https://wdesignkit.com/terms)
-2. api.wordpress.org and downloads.wordpress.org : Used to look up and download the free plugins and theme a template needs (for example Elementor or the Nexter theme) when you import it, and the selected WDesignKit version when you use Rollback. It sends the plugin or theme slug. More information can be found in the [Privacy Policy](https://wordpress.org/about/privacy/) and [Terms of Service](https://wordpress.org/tos/).
+1. wdesignkit.com API (api.wdesignkit.com) : Used when you log in to WDesignKit, browse or import templates, kits, widgets, presets and code snippets, use your cloud workspace, or send the review/feedback form. Your WDesignKit plan sets limits only on these cloud services (cloud workspace storage, AI credits and premium library items); features that run on your site are never limited. It receives your login details (for login), your site URL, the plugin version, a random site ID created by the plugin and the items you request; the review form sends the rating, message and email you enter. When you use "Download as Plugin" on a widget, that widget's generated PHP, JavaScript and CSS files, its name, ID, type and image address, the plugin details you fill in, your WDesignKit login token and the site ID are sent to the WDesignKit server, which packs them into the plugin ZIP you download. The WDesignKit server counts widget and template downloads and licence activations in Mixpanel (mixpanel.com) under that site ID or your account ID. Apart from the "What next" panel events described under Mixpanel below, nothing is sent until you use one of these features. [Privacy Policy](https://wdesignkit.com/privacy-policy) · [Terms of Service](https://wdesignkit.com/terms)
+2. api.wordpress.org and downloads.wordpress.org : Used to look up and download the free plugins and theme a template needs (for example Elementor or the Nexter theme) when you import it. It sends the plugin or theme slug. More information can be found in the [Privacy Policy](https://wordpress.org/about/privacy/) and [Terms of Service](https://wordpress.org/tos/).
 3. api.posimyth.com : Usage analytics (site URL, WordPress/PHP versions, active theme, plugins and feature usage). Off by default and sent only if you allow it. If you complete the optional onboarding form, it sends the admin email, site URL and language, active theme and plugins, server details (web server, PHP version, memory limit, max execution time, WordPress version) and the builder and template choices you make in the form. The deactivation feedback form sends only the reason you select, plus these details if you tick "Also share" and your email if you tick the contact box. [Terms](https://store.posimyth.com/terms-conditions/) · [Privacy](https://store.posimyth.com/privacy-policy/)
 4. AI Templates : This feature sends your prompt to WDesignKit's AI service to generate ready-to-use template content. No content is sent unless you actively use this feature. For more details, review the [Privacy Policy](https://wdesignkit.com/privacy-policy) and [Terms of Service](https://wdesignkit.com/terms).
 5. Model Context Protocol (MCP) : The AI Widget Builder, AI Code Snippets, and MCP Workflow features connect WDesignKit to a third-party AI tool of your choice (such as Claude) over the Model Context Protocol. Your prompts, and where applicable your existing widget/template code, are sent to that AI tool to generate the result. This only happens when you actively connect and use an AI tool via MCP; review the privacy policy and terms of the AI tool you connect, in addition to WDesignKit's [Privacy Policy](https://wdesignkit.com/privacy-policy) and [Terms of Service](https://wdesignkit.com/terms).
-6. Widget libraries : Widgets you build can list third-party JavaScript/CSS libraries by URL (for example GSAP or Swiper from a CDN). WDesignKit loads only the URLs you add to your own widgets; the CDN you choose receives the visitor's request. Review that provider's terms and privacy policy.
+6. Widget libraries : Widgets you build can list JavaScript/CSS libraries. The libraries listed under "Third-party libraries" below ship with the plugin and load from your own site, also when a widget names their usual CDN address. Any other URL you add to your own widget (for example GSAP) is loaded by that widget from the site you entered, which receives the visitor's request. Review that provider's terms and privacy policy.
 7. Pexels (api.pexels.com, images.pexels.com) and Pixabay (pixabay.com) : During AI kit import, search keywords based on your business type are sent to these services to find stock photos, and the chosen images are downloaded into your Media Library. Only used when you run an AI import. Pexels: [Terms](https://www.pexels.com/terms-of-service/) · [Privacy](https://www.pexels.com/privacy-policy/). Pixabay: [Terms](https://pixabay.com/service/terms/) · [Privacy](https://pixabay.com/service/privacy/)
-8. Google Fonts (fonts.googleapis.com, fonts.gstatic.com) : The WDesignKit admin screens and the import preview load fonts from Google Fonts, and imported templates may reference Google Fonts. The visitor's browser requests the font files, sending its IP address. [Privacy Policy](https://policies.google.com/privacy) · [Terms](https://developers.google.com/terms)
-9. cdnjs (cdnjs.cloudflare.com) : The Widget Builder loads the Font Awesome icon stylesheet from cdnjs in the admin. The browser sends its IP address to Cloudflare. [Privacy Policy](https://www.cloudflare.com/privacypolicy/) · [Terms](https://www.cloudflare.com/website-terms/)
+8. Google Fonts (fonts.googleapis.com, fonts.gstatic.com) : The WDesignKit admin interface, including the font list you choose from during import, uses fonts bundled with the plugin and makes no Google Fonts request. Google Fonts load in three cases: a template preview you open shows a WDesignKit demo page (see Template previews below), which may load the Google Fonts of its design; when you choose typography during import, that preview loads the font you pick; and an imported template may reference Google Fonts in its design. The browser then requests the font files, sending its IP address. [Privacy Policy](https://policies.google.com/privacy) · [Terms](https://developers.google.com/terms)
+9. cdnjs (cdnjs.cloudflare.com) : Only if you paste a cdnjs URL of a library that is not bundled with the plugin into a widget you build, that widget loads it from Cloudflare and the browser sends its IP address to Cloudflare. Bundled libraries and Font Awesome are served from your site. [Privacy Policy](https://www.cloudflare.com/privacypolicy/) · [Terms](https://www.cloudflare.com/website-terms/)
 10. Google and Facebook sign-in (accounts.google.com, facebook.com) : Only if you choose "Sign in with Google" or "Sign in with Facebook" for your WDesignKit account; you are sent to that provider to sign in. Google: [Privacy](https://policies.google.com/privacy) · [Terms](https://policies.google.com/terms). Facebook: [Privacy](https://www.facebook.com/privacy/policy/) · [Terms](https://www.facebook.com/terms.php)
-11. YouTube images (i.ytimg.com) : The Widget Builder's help panel shows video thumbnails loaded from YouTube. The browser sends its IP address to Google. [Privacy Policy](https://policies.google.com/privacy) · [Terms](https://www.youtube.com/t/terms)
-12. Lummi (api.lummi.ai) : The import image picker can search Lummi for stock images. Your site's server sends the search keywords only when you open that tab and search; the chosen images are downloaded into your Media Library. [Terms](https://www.lummi.ai/terms) · [Privacy](https://www.lummi.ai/privacy)
-13. cdnjs API (api.cdnjs.com) : The Widget Builder's library picker searches cdnjs for JavaScript/CSS libraries when you look one up. Your search text is sent to Cloudflare. [Privacy Policy](https://www.cloudflare.com/privacypolicy/) · [Terms](https://www.cloudflare.com/website-terms/)
-14. Template previews (gtemplates.wdesignkit.com, etemplates.wdesignkit.com) : Template and kit previews and their demo assets are loaded from these WDesignKit demo sites when you browse or preview a template. The browser sends its IP address. [Privacy Policy](https://wdesignkit.com/privacy-policy) · [Terms of Service](https://wdesignkit.com/terms)
+11. Lummi (api.lummi.ai) : The import image picker can search Lummi for stock images. Your site's server sends the search keywords only when you open that tab and search; the chosen images are downloaded into your Media Library. [Terms](https://www.lummi.ai/terms) · [Privacy](https://www.lummi.ai/privacy)
+12. Template previews (gtemplates.wdesignkit.com, etemplates.wdesignkit.com) : Template and kit previews and their demo assets are loaded from these WDesignKit demo sites when you browse or preview a template. The browser sends its IP address. [Privacy Policy](https://wdesignkit.com/privacy-policy) · [Terms of Service](https://wdesignkit.com/terms)
+13. Mixpanel (via api.wdesignkit.com) : Only if you allow usage analytics (off by default, see api.posimyth.com above). When you click a button in the "What next" panel on the WDesignKit dashboard, your site sends the event name, the button clicked, the plugin's random site ID and, if you are logged in to WDesignKit, your login token to api.wdesignkit.com. The server uses the token only to find your account and passes Mixpanel the event with your account ID or the site ID, never the token. Without that permission the plugin sends none of these panel events. Downloads and licence activations are counted as described under item 1. [Privacy Policy](https://mixpanel.com/legal/privacy-policy/) · [Terms](https://mixpanel.com/legal/terms-of-use/)
+
+14. Library search terms (api.wdesignkit.com) : Only if you allow usage analytics (off by default, see api.posimyth.com above). When a search in the template, widget or snippet library finds nothing, your site sends the search words, the library and builder searched, the filters in use and, if you are logged in, your WDesignKit user ID, so WDesignKit can see which designs people look for and do not find. Without that permission nothing is sent and search works the same. [Privacy Policy](https://wdesignkit.com/privacy-policy) · [Terms of Service](https://wdesignkit.com/terms)
+
+15. YouTube (youtube.com) : Only when you click "Watch Video Tutorials" in the Widget Builder, a YouTube video player opens in a popup and your browser loads it from youtube.com, sending its IP address and YouTube's cookies. Nothing is loaded from YouTube until you click. [Privacy Policy](https://policies.google.com/privacy) · [Terms](https://www.youtube.com/t/terms)
+
+== Third-party libraries ==
+
+These libraries ship with the plugin in assets/vendor/, each with its licence file. The Widget Builder's library picker adds them to a widget, and widgets that name their usual CDN URL load the bundled copy instead.
+
+* Font Awesome Free 6.5.1, 6.7.2 and 7.0.1 - icons CC BY 4.0, fonts SIL OFL 1.1, code MIT - https://github.com/FortAwesome/Font-Awesome (npm @fortawesome/fontawesome-free)
+* Swiper 5.4.5 and 11.2.10 - MIT - https://github.com/nolimits4web/swiper (npm swiper). 11.2.10 is also used for the unversioned jsDelivr swiper-bundle URL.
+* Slick Carousel 1.8.1 - MIT - https://github.com/kenwheeler/slick (npm slick-carousel)
+* Owl Carousel 2.3.4 - MIT - https://github.com/OwlCarousel2/OwlCarousel2 (npm owl.carousel)
+* Lenis 1.3.3 - MIT - https://github.com/darkroomengineering/lenis (npm lenis)
+* SplitType 0.3.3 - ISC - https://github.com/lukePeavey/SplitType (npm split-type)
+* PDF.js 2.11.338 - Apache-2.0 - https://github.com/mozilla/pdf.js (npm pdfjs-dist)
+* Tilt.js 1.0.3 - MIT - https://github.com/gijsroge/tilt.js (npm tilt.js)
+
+These fonts ship in assets/fonts/, each with its licence file (SIL OFL 1.1), and are used only in WDesignKit's own admin interface: Outfit for the interface, the others so the import font list can show each font in its own style.
+
+* Outfit - https://github.com/Outfitio/Outfit-Fonts
+* Roboto, Open Sans, Lato, Montserrat, Poppins, Raleway, Playfair Display, Source Sans Pro, Noto Sans, Merriweather, Oswald, PT Sans, Nunito and Inter - https://github.com/fontsource/font-files (npm @fontsource/*, version 5.3.1, Inter 5.3.2; Latin subset, regular weight)
+
+GSAP is not bundled because its licence is not GPL-compatible; widget authors who add GSAP or any other external script URL to a widget load it from that third party.
 
 == Changelog ==
+
+2.9.0 - 24 Dec 2026
+New: Extension API so add-ons can extend WDesignKit through documented hooks.
+Improved: Widget Builder libraries (Font Awesome, Swiper, Slick, Owl Carousel, Lenis, SplitType, PDF.js, Tilt.js) are bundled with the plugin; the library picker no longer queries cdnjs and widgets that use those CDN URLs load the local copy.
+Improved: No limit on the number of widgets, and every Widget Builder control is available to everyone.
+Improved: MCP abilities are now off by default and can be turned on in Settings > Features Manager.
+Changed: The PHP Editor, White Label, widget conversion between builders, version rollback, administrative MCP abilities and remote kit import moved to the separate WDesignKit Pro add-on. Your existing widgets, branding and settings are kept and work again when the add-on is active.
+Security: WDesignKit no longer runs author-written PHP, never runs shell commands and imports code snippets as inactive.
+Security: Widget Builder files (PHP, JS and CSS) are now generated on the server from the widget's settings; code sent by the browser is never written. Custom widget JavaScript needs the unfiltered_html permission.
+Security: Template imports only install or activate plugins from a fixed list, never network-activate a plugin, and only switch to the Nexter theme when you turn that option on.
+Security: Images pasted from another site are fetched only from public addresses, with a size limit.
+Improved: The font list in the template import uses fonts bundled with the plugin, so the admin screen makes no Google Fonts request.
+Improved: Kit import now shows plugin install progress, with a count of how many are done.
+Improved: Browse pages open on Free items when WDesignKit Pro is not active.
+Improved: Library search terms are sent to analytics only when you have agreed to share usage data.
+Changed: WDesignKit no longer updates itself from its own screen; updates come through the normal WordPress Plugins screen.
+Changed: Nexter Blocks global styles are saved through Nexter Blocks itself instead of writing into its folder.
+Fixed: A widget that uses the same class or function name as another is now skipped instead of breaking the site.
+Fixed: If your account details cannot be loaded, a "Try Again" screen is shown instead of a page-not-found screen.
+Fixed: An expired login is now handled correctly in cross-domain copy and paste.
+Fixed: Reopening a kit import with different choices now starts a new import instead of resuming the old one.
+Fixed: Tooltip in the Save Template popup no longer goes outside the popup.
+Fixed: Uninstalling now removes the saved licence details, site ID and scheduled tasks.
+Fixed: Minor Bug Fixes & Improvements.
 
 2.8.6 - 11 Dec 2026
 New: Gutenberg Core Widget Builder – Repeater control, with add, move, duplicate and remove for each item.

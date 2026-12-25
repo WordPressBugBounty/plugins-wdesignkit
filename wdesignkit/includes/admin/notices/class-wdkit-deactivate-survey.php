@@ -72,18 +72,15 @@ if ( ! class_exists( 'Wdkit_Deactivate_Survey' ) ) {
 			 * improve %s."). Both are fed from here, so a reseller's install never shows POSIMYTH's
 			 * logo or the WDesignKit name on a plugin they have rebranded as their own.
 			 */
-			$wl_label = get_option( 'wkit_white_label', array() );
-			$wl_label = is_array( $wl_label ) ? $wl_label : array();
+			$brand = \Wdkit_Extension_Api::brand();
 
-			$wl_name = ! empty( $wl_label['plugin_name'] ) && is_scalar( $wl_label['plugin_name'] ) ? trim( (string) $wl_label['plugin_name'] ) : '';
-			$wl_name = '' !== $wl_name ? $wl_name : 'WDesignKit';
-
-			$wl_logo = ! empty( $wl_label['plugin_logo'] ) && is_scalar( $wl_label['plugin_logo'] ) ? trim( (string) $wl_label['plugin_logo'] ) : '';
+			$wl_name = $brand['plugin_name'];
+			$wl_logo = $brand['plugin_logo'];
 
 			if ( '' !== $wl_logo ) {
 				// The reseller's own mark, at the same box size the SDK styles .posi-deact-icon for.
 				$logo_html = '<img src="' . esc_url( $wl_logo ) . '" width="22" height="22" alt="" />';
-			} elseif ( function_exists( 'wdkit_posimyth_is_white_labelled' ) && wdkit_posimyth_is_white_labelled() ) {
+			} elseif ( $brand['is_rebranded'] ) {
 				// Rebranded but no logo supplied: show none. The SDK skips the <img> on an empty string,
 				// which is better than falling back to a POSIMYTH mark the reseller did not choose.
 				$logo_html = '';

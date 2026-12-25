@@ -87,6 +87,13 @@ if ( ! class_exists( 'Wdkit_Import_Session' ) ) {
 		 * and front page. The lock lapses on its own after LOCK_TTL without a stage request.
 		 */
 		const LOCK_OPTION = 'wdkit_import_active_lock';
+
+		/**
+		 * Longest a wizard request's own claim counts as live without a renewal (seconds).
+		 * The wizard renews it on every outbound call; a request that makes none for this
+		 * long (a set-up or media step has taken ~225s in all) is treated as gone.
+		 */
+		const REQUEST_CLAIM_TTL = 300;
 		const LOCK_TTL    = 600;
 
 		/**
@@ -312,12 +319,12 @@ if ( ! class_exists( 'Wdkit_Import_Session' ) ) {
 		}
 
 		/**
-		 * Mint a new session id. Not cryptographic — it only has to be unique per site.
+		 * Mint a new session id: random and hard to guess, since it names stored payloads.
 		 *
 		 * @return string
 		 */
 		public static function generate_id() {
-			return 'wdk_' . substr( md5( uniqid( (string) wp_rand(), true ) ), 0, 24 );
+			return 'wdkit_' . strtolower( wp_generate_password( 24, false, false ) );
 		}
 
 		/**
@@ -1148,7 +1155,22 @@ if ( ! class_exists( 'Wdkit_Import_Session' ) ) {
 				$held = (int) $row->option_value;
 				/* 0mp: the AI batch claim is taken with a 240s TTL (runner); judging it on the
 				 * default 45s read a running AI call as dead after 45s. */
-				$row_ttl = ( substr( (string) $row->option_name, -32 ) === md5( 'ai_batch_prime' ) ) ? max( $ttl, 240 ) : $ttl;
+				$hash    = substr( (string) $row->option_name, -32 );
+				$row_ttl = ( md5( 'ai_batch_prime' ) === $hash ) ? max( $ttl, 240 ) : $ttl;
+
+				/* The plugin & theme stage is claimed for 180s (wizard) and is touched only on
+				 * HTTP calls and upgrader events, so one slow activation is silent for longer
+				 * than 45s while it still works. */
+				if ( md5( 'install_plugin_theme' ) === $hash ) {
+					$row_ttl = max( $ttl, 180 );
+				}
+
+				/* A wizard request in progress (see Wdkit_Import_Wizard::run_stage()): set-up
+				 * and finalize steps run for minutes without a claim of their own. The row is
+				 * deleted when the request ends, by the shutdown handler if it dies. */
+				if ( in_array( $hash, self::request_claim_hashes(), true ) ) {
+					$row_ttl = max( $ttl, self::REQUEST_CLAIM_TTL );
+				}
 
 				if ( $held > 0 && ( $now - $held ) <= $row_ttl ) {
 					++$active;
@@ -1387,6 +1409,12 @@ if ( ! class_exists( 'Wdkit_Import_Session' ) ) {
 			$session = self::mutate(
 				$session_id,
 				static function ( $session ) {
+					/* A replaced import never runs again: a late request of its old tab would
+					 * otherwise import its old choices over the new import. */
+					if ( self::is_superseded_record( $session ) ) {
+						return null;
+					}
+
 					$session['status']   = self::STATUS_RUNNING;
 					$session['attempts'] = (int) $session['attempts'] + 1;
 					return $session;
@@ -1447,6 +1475,200 @@ if ( ! class_exists( 'Wdkit_Import_Session' ) ) {
 			}
 
 			return $holder;
+		}
+
+		/**
+		 * Whether a new wizard request asks for different choices than the session it would
+		 * reclaim.
+		 *
+		 * reclaimable_import() exists for a refresh, which re-sends the same choices. A user
+		 * who leaves the kit mid-import and comes back keeps the same per-tab client token,
+		 * so the old session is reclaimed too, and its frozen context silently wins over
+		 * what was just chosen (theme toggle, site name, features...). Only the user's own
+		 * wizard choices are compared: ai_document and kit_site_settings are written into the
+		 * stored context by the runner and never match a fresh request.
+		 *
+		 * @param string $session_id Session that would be reclaimed.
+		 * @param array  $context    The new request's context, as built for for_context().
+		 * @return bool
+		 */
+		public static function choices_changed( $session_id, $context ) {
+			$stored = self::context( $session_id );
+
+			if ( empty( $stored ) || ! is_array( $context ) || ! class_exists( 'Wdkit_Import_Context' ) ) {
+				return false;
+			}
+
+			$fresh = Wdkit_Import_Context::normalize( $context );
+
+			/* The browser sends an empty builder when its builder list has not loaded yet,
+			 * which normalises to the default; a refresh that wins that race would look like a
+			 * builder change. Compare builders only when both requests actually named one. */
+			$builders = ! empty( $stored['builder_explicit'] ) && ! empty( $fresh['builder_explicit'] );
+
+			return self::choice_fingerprint( $stored, $builders ) !== self::choice_fingerprint( $fresh, $builders );
+		}
+
+		/**
+		 * Stable digest of the user-chosen part of a normalised context.
+		 *
+		 * @param array $context  Normalised context.
+		 * @param bool  $builders Include the builder.
+		 * @return string
+		 */
+		private static function choice_fingerprint( $context, $builders ) {
+			$keys = array(
+				'import_type',
+				'site_type',
+				'site_description',
+				'site_lang',
+				'site_agency',
+				'site_category_id',
+				'site_info',
+				'images',
+				'kit_global',
+				'font_family',
+				'theme_setting',
+				'ecommerce',
+				'features',
+				'approved_plugins',
+				'blog_post',
+				'wirefram_import',
+				'reset_site',
+			);
+			$out  = array();
+
+			foreach ( $keys as $key ) {
+				$out[ $key ] = isset( $context[ $key ] ) ? $context[ $key ] : null;
+			}
+
+			$out['builder'] = ( $builders && isset( $context['builder'] ) ) ? $context['builder'] : '';
+
+			$ids = array();
+			if ( ! empty( $context['templates'] ) && is_array( $context['templates'] ) ) {
+				foreach ( $context['templates'] as $template ) {
+					if ( is_array( $template ) && isset( $template['id'] ) ) {
+						$ids[] = (string) $template['id'];
+					}
+				}
+			}
+			sort( $ids );
+			$out['templates'] = $ids;
+
+			return md5( (string) wp_json_encode( $out ) );
+		}
+
+		/**
+		 * Whether nothing of a session can still be writing. A tab that left the kit stops its
+		 * stage loop on unmount, but the slice it had in flight runs on: a plugin install, one
+		 * template or the AI batch can take far longer than the slice budget. Those hold step
+		 * claims (refreshed while they work), so a session is idle only with no live claim
+		 * and no write to its record or lock for $quiet seconds.
+		 *
+		 * @param string $session_id Session id.
+		 * @param int    $quiet      Seconds without activity.
+		 * @return bool
+		 */
+		public static function is_idle( $session_id, $quiet = 20 ) {
+			if ( self::active_claims( $session_id ) > 0 ) {
+				return false;
+			}
+
+			$session = self::base( $session_id );
+			$lock    = get_option( self::LOCK_OPTION );
+			$last    = is_array( $session ) && isset( $session['updated_at'] ) ? (int) $session['updated_at'] : 0;
+
+			if ( is_array( $lock ) && isset( $lock['id'], $lock['ts'] ) && (string) $lock['id'] === (string) $session_id ) {
+				$last = max( $last, (int) $lock['ts'] );
+			}
+
+			return ( time() - $last ) >= (int) $quiet;
+		}
+
+		/**
+		 * Step key of the claim a wizard request holds while it runs a stage.
+		 *
+		 * @param string $stage Stage.
+		 * @return string
+		 */
+		public static function request_claim_step( $stage ) {
+			return 'request_' . (string) $stage;
+		}
+
+		/**
+		 * md5 of every request claim's step key, as active_claims() sees them.
+		 *
+		 * @return string[]
+		 */
+		private static function request_claim_hashes() {
+			$hashes = array();
+
+			foreach ( array( 'install_plugin_theme', 'importing_site_content', 'setting_up_site', 'finalizing_site_setting' ) as $stage ) {
+				$hashes[] = md5( self::request_claim_step( $stage ) );
+			}
+
+			return $hashes;
+		}
+
+		/**
+		 * Whether a session was retired by supersede().
+		 *
+		 * @param string $session_id Session id.
+		 * @return bool
+		 */
+		public static function is_superseded( $session_id ) {
+			return self::is_superseded_record( self::base( $session_id ) );
+		}
+
+		/**
+		 * Whether a raw session record carries the supersede marker.
+		 *
+		 * @param mixed $session Session record.
+		 * @return bool
+		 */
+		private static function is_superseded_record( $session ) {
+			/* A key of its own, not the status or an error code: a late request of the old
+			 * session can still complete() it, and Retry's reset_failures() clears errors and
+			 * status - neither may bring a replaced import back. */
+			return is_array( $session ) && ! empty( $session['superseded_at'] );
+		}
+
+		/**
+		 * Retire a session a new import replaces. Marked failed, so lock_holder_if_live() no
+		 * longer counts it and the new session's acquire_lock() takes the lock over with its
+		 * compare-and-swap. The lock is deliberately NOT released here: with no lock row even
+		 * for a moment, a queued request of the old tab could re-take it and flip the old
+		 * session back to running. Imported content is left alone.
+		 *
+		 * @param string $session_id Session id.
+		 * @return array|null
+		 */
+		public static function supersede( $session_id ) {
+			$record = array(
+				'code'      => 'superseded',
+				'message'   => __( 'Replaced by a new import of this kit with different choices.', 'wdesignkit' ),
+				'step'      => '',
+				'class'     => 'non_retryable',
+				'retryable' => false,
+				'skippable' => false,
+				'context'   => array(),
+			);
+
+			$written = self::mutate(
+				$session_id,
+				static function ( $session ) use ( $record ) {
+					$errors                 = ( isset( $session['errors'] ) && is_array( $session['errors'] ) ) ? $session['errors'] : array();
+					$errors[]               = $record;
+					$session['errors']      = array_slice( $errors, -self::MAX_ERRORS );
+					$session['status']        = self::STATUS_FAILED;
+					$session['finished_at']   = time();
+					$session['superseded_at'] = time();
+
+					return $session;
+				}
+			);
+
+			return null === $written ? null : self::get( $session_id );
 		}
 
 		/**
@@ -1571,7 +1793,7 @@ if ( ! class_exists( 'Wdkit_Import_Session' ) ) {
 			}
 
 			$other = self::base( $lock['id'] );
-			if ( null === $other || in_array( $other['status'], array( self::STATUS_COMPLETED, self::STATUS_FAILED, 'partial' ), true ) ) {
+			if ( null === $other || ! empty( $other['superseded_at'] ) || in_array( $other['status'], array( self::STATUS_COMPLETED, self::STATUS_FAILED, 'partial' ), true ) ) {
 				return '';
 			}
 
@@ -1798,6 +2020,7 @@ if ( ! class_exists( 'Wdkit_Import_Session' ) ) {
 					delete_option( self::option_name( $old_id ) );
 					self::purge_steps( $old_id );
 					self::release_all( $old_id );
+					self::clear_ai_payloads( $old_id );
 					unset( $index[ $old_id ] );
 				}
 			}
@@ -1824,12 +2047,26 @@ if ( ! class_exists( 'Wdkit_Import_Session' ) ) {
 			 * alone would orphan them. */
 			self::purge_steps( $session_id );
 			self::release_all( $session_id );
+			self::clear_ai_payloads( $session_id );
 
 			$index = get_option( self::INDEX_OPTION, array() );
 
 			if ( is_array( $index ) && isset( $index[ $session_id ] ) ) {
 				unset( $index[ $session_id ] );
 				update_option( self::INDEX_OPTION, $index, false );
+			}
+		}
+
+		/**
+		 * Drop the AI payload transients a session stored. A finished run clears them itself;
+		 * this covers sessions that are deleted or trimmed without ever finishing.
+		 *
+		 * @param string $session_id Session id.
+		 * @return void
+		 */
+		private static function clear_ai_payloads( $session_id ) {
+			if ( class_exists( 'Wdkit_Ai_Content' ) ) {
+				Wdkit_Ai_Content::clear_payloads( $session_id );
 			}
 		}
 

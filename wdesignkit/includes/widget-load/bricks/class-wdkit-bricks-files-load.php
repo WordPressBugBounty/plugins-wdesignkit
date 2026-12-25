@@ -77,10 +77,20 @@ if ( ! class_exists( 'Wdkit_Bricks_Files_Load' ) ) {
 				// parse is skipped rather than taking every page of the site to HTTP 500.
 				// Verdict is cached on the file's mtime, so this parses nothing in a
 				// steady-state request.
+				if ( ! Wdkit_Extension_Api::should_load_entry( $entry, 'bricks' ) ) {
+					continue;
+				}
+
 				if ( file_exists( $entry['file'] ) && Wdkit_Widget_Load_Files::wdkit_php_loadable( $entry['file'] ) ) {
-					Bricks\Elements::register_element( $entry['file'] );
+					try {
+						Bricks\Elements::register_element( $entry['file'] );
+					} catch ( \Throwable $error ) {
+						Wdkit_Widget_Load_Files::wdkit_report_load_error( $entry['file'], $error );
+					}
 				}
 			}
+
+			Wdkit_Extension_Api::widgets_registered( 'bricks' );
 		}
 
 	}

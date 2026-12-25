@@ -18,7 +18,7 @@ if (!function_exists('wp_register_ability')) {
 wp_register_ability('wdesignkit/get-snippet-kit', [
     'label'       => __('Get WDesignKit Snippet Kit', 'wdesignkit'),
     'description' => __(
-        'Fetches individual code snippets inside a WDesignKit snippet kit (bundle). A kit is a collection of related snippets. Returns snippet summaries (id, name, description, type, free_pro) without the raw code body to stay within the 1 MB output limit. Use page/per_page to paginate large kits. No cloud login required.',
+        'Fetches individual code snippets inside a WDesignKit snippet kit (bundle). A kit is a collection of related snippets. Returns snippet summaries (id, name, description, type, free_pro) without the raw code body to stay within the 1 MB output limit. Use page/per_page to paginate large kits. No cloud login required for public kits.',
         'wdesignkit',
     ),
     'category'    => 'wdesignkit',
@@ -60,7 +60,7 @@ wp_register_ability('wdesignkit/get-snippet-kit', [
         'mcp'          => ['public' => true],
         'annotations'  => [
             'instructions' => implode("\n", [
-                'Fetches snippets inside a kit/bundle. No cloud login required.',
+                'Fetches snippets inside a kit/bundle. No cloud login required for public kits.',
                 'Find kit_id by calling wdesignkit/browse-snippets with snippet_type "websitekit".',
                 'Returns summary fields only (no raw code) to avoid the 1 MB output cap; use page/per_page for large kits.',
                 'Each snippet in the kit has its own id — use wdesignkit/download-snippet to install individual snippets.',
@@ -87,7 +87,11 @@ function wdesignkit_mcp_get_snippet_kit(array $input): array {
         return ['success' => false, 'message' => 'kit_id is required.'];
     }
 
-    $cloud = wdesignkit_mcp_template_cloud_call('snippet/kit/' . $kit_id, [], 'form');
+    // The cloud shows a private kit only to its owner or workspace members.
+    $auth = wdesignkit_mcp_template_get_auth();
+    $args = !empty($auth['logged_in']) ? ['token' => $auth['token']] : [];
+
+    $cloud = wdesignkit_mcp_template_cloud_call('snippet/kit/' . $kit_id, $args, 'form');
 
     if (empty($cloud['success'])) {
         // Strip raw body/HTML fragments from the error response — they can contain

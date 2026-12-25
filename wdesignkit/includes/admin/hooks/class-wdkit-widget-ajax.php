@@ -66,7 +66,7 @@ if ( ! class_exists( 'Wdkit_Widget_Ajax' ) ) {
 		 * Define the core functionality of the plugin.
 		 */
 		public function __construct() {
-			add_filter( 'wp_wdkit_widget_ajax', array( $this, 'wdkit_widget_ajax_call' ) );
+			add_filter( 'wdkit_widget_ajax', array( $this, 'wdkit_widget_ajax_call' ) );
 		}
 
 		/**
@@ -140,8 +140,9 @@ if ( ! class_exists( 'Wdkit_Widget_Ajax' ) ) {
 		public function wdkit_widget_browse_page() {
 			$array_data = array(
 				'CurrentPage' => isset( $_POST['page'] ) ? (int) $_POST['page'] : 1,
-				'builder'     => isset( $_POST['buildertype'] ) ? wp_unslash( $_POST['buildertype'] ) : '',
-				'sub_builder' => isset( $_POST['sub_builder'] ) ? wp_unslash( $_POST['sub_builder'] ) : '',
+				// The builder filter arrives JSON-encoded (["gutenberg"]); every entry is a builder slug.
+				'builder'     => isset( $_POST['buildertype'] ) ? $this->wdkit_sanitize_builder_list( sanitize_text_field( wp_unslash( $_POST['buildertype'] ) ) ) : '',
+				'sub_builder' => isset( $_POST['sub_builder'] ) ? sanitize_key( wp_unslash( $_POST['sub_builder'] ) ) : '',
 				'category'    => isset( $_POST['category'] ) ? sanitize_text_field( wp_unslash( $_POST['category'] ) ) : '',
 				'ParPage'     => isset( $_POST['perpage'] ) ? (int) $_POST['perpage'] : 12,
 				'search'      => isset( $_POST['search'] ) ? sanitize_text_field( wp_unslash( $_POST['search'] ) ) : '',
@@ -177,8 +178,8 @@ if ( ! class_exists( 'Wdkit_Widget_Ajax' ) ) {
 		 * @since 1.1.4
 		 */
 		public function wdkit_public_download_widget() {
-			$data = ! empty( $_POST['widget_info'] ) ? $this->wdkit_extract_post_field( $_POST, 'widget_info', 'none' ) : '';
-			$data = json_decode( stripslashes( $data ) );
+			// Decoded and sanitized field by field inside wdkit_extract_post_field().
+			$data = ! empty( $_POST['widget_info'] ) ? $this->wdkit_extract_post_field( $_POST, 'widget_info', 'none' ) : null;
 
 			$api_type = isset( $data->api_type ) ? sanitize_text_field( $data->api_type ) : 'widget/download';
 
@@ -247,6 +248,8 @@ if ( ! class_exists( 'Wdkit_Widget_Ajax' ) ) {
 						wp_mkdir_p( $builder_type_path . $folder_name );
 					}
 
+					$this->wdkit_require_writable_dir( $builder_type_path . $folder_name );
+
 					// Realpath validation — ensure we're still inside WDKIT_BUILDER_PATH.
 					$real_widget = realpath( $builder_type_path . $folder_name );
 					$real_base   = realpath( WDKIT_BUILDER_PATH );
@@ -269,9 +272,9 @@ if ( ! class_exists( 'Wdkit_Widget_Ajax' ) ) {
 							$img_ext = wdesignkit_safe_image_extension( $img_url, $img_body['body'] );
 
 							if ( '' !== $img_ext ) {
-								$wp_filesystem->put_contents( WDKIT_BUILDER_PATH . "/$builder/$folder_name/$file_name.$img_ext", $img_body['body'] );
-
-								$json_data->widget_data->widgetdata->w_image = WDKIT_SERVER_PATH . "/$builder/$folder_name/$file_name.$img_ext";
+								if ( $wp_filesystem->put_contents( WDKIT_BUILDER_PATH . "/$builder/$folder_name/$file_name.$img_ext", $img_body['body'] ) ) {
+									$json_data->widget_data->widgetdata->w_image = WDKIT_SERVER_PATH . "/$builder/$folder_name/$file_name.$img_ext";
+								}
 							}
 						}
 					}
@@ -366,39 +369,58 @@ if ( ! class_exists( 'Wdkit_Widget_Ajax' ) ) {
 		 * @since 1.1.4
 		 */
 		public function wkit_plugin_download_get() {
-			$fields = array(
+			$array_data = array();
+
+			// Single-line form fields. 'version' is in here because the popup has a Version
+			// field and the cloud reads it for the plugin header; leaving it out silently
+			// stamped every download 1.0.0.
+			$text_fields = array(
 				'pluginName',
-				// The popup has a Version field and the cloud reads 'version' for the plugin
-				// header — leaving it out of this allowlist silently discarded whatever the
-				// user typed and stamped every download 1.0.0.
 				'version',
-				'licenceUrl',
 				'pluginSlug',
 				'pluginPrefix',
 				'authorName',
-				'authorUrl',
 				'requiredPhpVersion',
 				'requiredWpVersion',
-				'contributors',
-				'shortDescription',
 				'tags',
 				'textDomain',
 				'faq',
 				'changelog',
-				'php_file',
-				'js_file',
-				'css_file',
-				'js_react_file',
-				'widgetdata',
 				'token',
 				'id',
 			);
-
-			$array_data = array();
-			foreach ( $fields as $field ) {
+			foreach ( $text_fields as $field ) {
 				if ( isset( $_POST[ $field ] ) ) {
-					// Code/file payloads must not be sanitized; only unslash the magic-quoted value.
-					$array_data[ $field ] = wp_unslash( $_POST[ $field ] );
+					$array_data[ $field ] = sanitize_text_field( wp_unslash( $_POST[ $field ] ) );
+				}
+			}
+
+			foreach ( array( 'licenceUrl', 'authorUrl' ) as $field ) {
+				if ( isset( $_POST[ $field ] ) ) {
+					$array_data[ $field ] = esc_url_raw( wp_unslash( $_POST[ $field ] ) );
+				}
+			}
+
+			foreach ( array( 'contributors', 'shortDescription' ) as $field ) {
+				if ( isset( $_POST[ $field ] ) ) {
+					$array_data[ $field ] = sanitize_textarea_field( wp_unslash( $_POST[ $field ] ) );
+				}
+			}
+
+			// Widget metadata (name, id, type, image URL) as JSON: decode, clean every value, re-encode.
+			if ( isset( $_POST['widgetdata'] ) ) {
+				$widgetdata = wdkit_decode_json( wp_unslash( $_POST['widgetdata'] ), array( $this, 'wdkit_sanitize_meta_string' ), true, null ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every decoded value is sanitized by wdkit_decode_json().
+				if ( null !== $widgetdata ) {
+					$array_data['widgetdata'] = wp_json_encode( $widgetdata );
+				}
+			}
+
+			// Generated widget source files, sent on to the cloud which packages them into the
+			// downloadable plugin. They are PHP/JS/CSS by design, so a text sanitizer would
+			// corrupt them; the request is already limited to manage_options + nonce.
+			foreach ( array( 'php_file', 'js_file', 'css_file', 'js_react_file' ) as $field ) {
+				if ( isset( $_POST[ $field ] ) && is_string( $_POST[ $field ] ) ) {
+					$array_data[ $field ] = wp_unslash( $_POST[ $field ] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- widget source code by design; never output or written locally here.
 				}
 			}
 
@@ -454,9 +476,13 @@ if ( ! class_exists( 'Wdkit_Widget_Ajax' ) ) {
 				$icon = Wdkit_Data_Hooks::get_super_global_value( $_FILES, 'icon' );
 			}
 
+			// Base64 JSON from the Widget Builder. Only the widget definition (json_file) and a few
+			// labels are used: the widget's PHP/JS/CSS files are generated on the server from the
+			// definition by Wdkit_Widget_Writer. Code strings in the request are never written.
 			$data   = ! empty( $_POST['value'] ) ? $this->wdkit_extract_post_field( $_POST, 'value', 'cr_widget' ) : '';
-			// $data   = ! empty( $data ) ? stripslashes( $data ) : '';
-			$return = ! empty( $data ) ? json_decode( $data ) : '';
+			// Leaves are kept as strings here (strval): they include widget source code, and each
+			// field is sanitized or guarded on its own just below.
+			$return = ! empty( $data ) ? wdkit_decode_json( $data, 'strval', false, '' ) : '';
 
 			$all_val = ! empty( $return ) ? $return : '';
 			if ( empty( $all_val ) ) {
@@ -487,26 +513,28 @@ if ( ! class_exists( 'Wdkit_Widget_Ajax' ) ) {
 			$description   = ! empty( $all_val->description ) ? sanitize_text_field( $all_val->description ) : '';
 			$json_file     = ! empty( $all_val->json_file ) ? $all_val->json_file : '';
 			$function_call = ! empty( $all_val->call ) ? sanitize_text_field( $all_val->call ) : '';
-			$plugin        = ! empty( $all_val->plugin ) ? $all_val->plugin : '';
-			$d_image       = ! empty( $all_val->d_image ) ? $all_val->d_image : '';
-			$data          = json_decode( $json_file );
-
-			$elementor_php_file = ! empty( $all_val->elementor_php_file ) ? $all_val->elementor_php_file : '';
-			$elementor_js       = ! empty( $all_val->elementor_js ) ? $all_val->elementor_js : '';
-			$elementor_css      = ! empty( $all_val->elementor_css ) ? $all_val->elementor_css : '';
-
-			$gutenberg_php_file = ! empty( $all_val->gutenberg_php_file ) ? $all_val->gutenberg_php_file : '';
-			$gutenberg_js       = ! empty( $all_val->gutenberg_js ) ? $all_val->gutenberg_js : '';
-			$gutenberg_css      = ! empty( $all_val->gutenberg_css ) ? $all_val->gutenberg_css : '';
-			$external_js_file   = ! empty( $all_val->external_js_file ) ? $all_val->external_js_file : '';
-			$style_file         = ! empty( $all_val->style_file ) ? $all_val->style_file : '';
-
-			$bricks_php_file = ! empty( $all_val->bricks_php_file ) ? $all_val->bricks_php_file : '';
-			$bricks_js       = ! empty( $all_val->bricks_js ) ? $all_val->bricks_js : '';
-			$bricks_css      = ! empty( $all_val->bricks_css ) ? $all_val->bricks_css : '';
+			$plugin        = ! empty( $all_val->plugin ) ? sanitize_key( $all_val->plugin ) : '';
+			$d_image       = ! empty( $all_val->d_image ) ? esc_url_raw( str_replace( '\\', '', $all_val->d_image ) ) : '';
+			// Only type, widget_id and w_image are read from this copy; $json_file itself is
+			// written out unchanged as the widget definition.
+			$data          = wdkit_decode_json( $json_file, array( $this, 'wdkit_sanitize_meta_string' ), false, null );
 
 			$old_folder  = ! empty( $old_widget ) ? str_replace( ' ', '-', $old_widget ) : '';
 			$widget_type = ! empty( $data->widget_data->widgetdata->type ) ? sanitize_key( $data->widget_data->widgetdata->type ) : '';
+
+			// The files are generated for $plugin and written into the $widget_type folder, so the
+			// two must name the same builder. Gutenberg Core widgets may carry either Gutenberg type.
+			$type_matches = ( 'gutenberg_core' === $plugin ) ? in_array( $widget_type, array( 'gutenberg', 'gutenberg_core' ), true ) : ( $widget_type === $plugin );
+
+			if ( ! $type_matches ) {
+				wp_send_json(
+					array(
+						'message'     => esc_html__( 'Builder Type not found', 'wdesignkit' ),
+						'description' => esc_html__( 'The widget builder does not match its definition.', 'wdesignkit' ),
+						'success'     => false,
+					)
+				);
+			}
 
 			// For gutenberg_core plugin, use the plugin value as widget_type for folder path
 			if ( 'gutenberg_core' === $plugin ) {
@@ -572,99 +600,78 @@ if ( ! class_exists( 'Wdkit_Widget_Ajax' ) ) {
 				wp_send_json( $responce );
 			}
 
-			/**
-			 * Validate every PHP file BEFORE anything is created or deleted.
-			 *
-			 * This is the real gate for the PHP Editor. The builder also calls
-			 * wkit_validate_php first, but that is a separate request a client can
-			 * simply skip, so the checks have to happen here — on the exact bytes
-			 * about to be written, ahead of the destructive rmdir() loops below so
-			 * a rejected save leaves the previous working widget untouched.
-			 *
-			 * A file that fails to parse would be a site-wide fatal: the builder
-			 * loaders require_once these files on every request, and a compile
-			 * error cannot be caught by the try/catch inside render().
-			 */
-			// Only widgets carrying hand-written PHP need the stricter capability;
-			// ordinary HTML widgets keep saving under manage_options as before.
-			//
-			// Keyed on the PHP in the payload and the PHP already on disk — never
-			// on widgetdata.editor. That flag is UI state the caller controls, so
-			// gating on it meant a request could disable its own checks simply by
-			// declaring itself an HTML widget.
 			$existing_json = trailingslashit( $widget_file_url ) . $file_name . '.json';
 
-			$touches_php = Wdkit_Php_Guard::touches_php( $json_file, $existing_json );
+			if ( ! class_exists( 'Wdkit_Widget_Writer' ) ) {
+				require_once WDKIT_INCLUDES . 'widget-builder/class-wdkit-widget-writer.php';
+			}
+
+			// Keyed on the PHP in the definition and the PHP already on disk. The editor flag is
+			// controlled by the caller, so it can only add a save to this branch, never remove one:
+			// a new PHP Editor widget has an empty pane, and WDesignKit cannot generate it.
+			$touches_php = Wdkit_Php_Guard::touches_php( $json_file, $existing_json ) || Wdkit_Php_Guard::json_uses_php_editor( $json_file );
 
 			if ( $touches_php ) {
-				$allowed = Wdkit_Php_Guard::can_edit_php();
+				/**
+				 * Widgets built with the PHP Editor are not generated by WDesignKit.
+				 *
+				 * The PHP Editor is part of the WDesignKit Pro add-on, which is not distributed on
+				 * WordPress.org. Such a save is refused unless an add-on returns the widget files
+				 * itself (array with php, js, css and optional index keys). The add-on must
+				 * authorise the user and check the code before returning them.
+				 *
+				 * @since 2.9.0
+				 *
+				 * @param array|WP_Error|null $files         Files to write, or null when no add-on handles it.
+				 * @param object              $request       Decoded Widget Builder request.
+				 * @param string              $existing_json Path to the widget's current JSON.
+				 * @param string              $plugin        Builder slug.
+				 */
+				$files = apply_filters( 'wdkit_authored_widget_files', null, $all_val, $existing_json, $plugin );
 
-				if ( is_wp_error( $allowed ) ) {
-					$responce = array(
-						'message'     => esc_html__( 'PHP not allowed', 'wdesignkit' ),
-						'description' => $allowed->get_error_message(),
-						'success'     => false,
-					);
-
-					wp_send_json( $responce );
+				if ( null === $files ) {
+					$files = new WP_Error( 'wdkit_php_editor_requires_pro', __( 'This widget uses the PHP Editor, which needs the WDesignKit Pro add-on. The widget on disk was not changed.', 'wdesignkit' ) );
 				}
+			} else {
+				$files = Wdkit_Widget_Writer::check_custom_js( Wdkit_Widget_Writer::decode( $json_file ), $existing_json );
 
-				// Check the authored pane on its own first, the way it runs inside
-				// render(): errors then point at the pane's lines instead of the
-				// generated file's, and declarations that fatal on a second render
-				// are refused even if the client skipped its own check. {{name}}
-				// placeholders become $settings lookups, as the generators do.
-				$pane = preg_replace( '/\{\{\s*([A-Za-z0-9_]+)\s*\}\}/', '$settings[\'$1\']', Wdkit_Php_Guard::php_from_json( $json_file ) );
-
-				$pane_error = '' !== trim( $pane ) ? Wdkit_Php_Guard::inspect_pane( $pane ) : null;
-
-				if ( is_wp_error( $pane_error ) ) {
-					wp_send_json(
+				if ( ! is_wp_error( $files ) ) {
+					$files = Wdkit_Widget_Writer::generate(
+						$plugin,
+						$json_file,
 						array(
-							'message'     => esc_html__( 'PHP error — widget not saved', 'wdesignkit' ),
-							'description' => $pane_error->get_error_message(),
-							'php_error'   => $pane_error->get_error_message(),
-							'error_code'  => $pane_error->get_error_code(),
-							'success'     => false,
+							'call'       => $function_call,
+							'old_folder' => $old_widget,
 						)
 					);
 				}
+
+				// The generator derives the names from the definition; a request naming another
+				// folder is refused rather than written somewhere unexpected.
+				if ( ! is_wp_error( $files ) && ( ( '' !== $files['folder_name'] && Wdkit_Php_Guard::safe_segment( $files['folder_name'] ) !== $folder_name ) || ( '' !== $files['file_name'] && Wdkit_Php_Guard::safe_segment( $files['file_name'] ) !== $file_name ) ) ) {
+					$files = new WP_Error( 'wdkit_name_mismatch', __( 'The widget name does not match its definition.', 'wdesignkit' ) );
+				}
 			}
 
-			foreach ( array( $elementor_php_file, $gutenberg_php_file, $bricks_php_file ) as $php_source ) {
-				if ( empty( $php_source ) ) {
-					continue;
-				}
+			if ( is_wp_error( $files ) || ! is_array( $files ) ) {
+				$error = is_wp_error( $files ) ? $files : new WP_Error( 'wdkit_generate_failed', __( 'The widget files could not be generated.', 'wdesignkit' ) );
 
-				$php_error = Wdkit_Php_Guard::inspect( $php_source );
-
-				// The gate above keys on the PHP in the JSON, but the file written is a
-				// separate field. A widget that declares no hand-written PHP must
-				// therefore ship a file that stays inside what the generators emit, or
-				// hand-written code could ride in through the side field.
-				// A user who may not edit PHP (multisite sub-site admin,
-				// DISALLOW_FILE_EDIT) is held to the profile strictly; otherwise an
-				// empty pane plus a hand-written file field skips can_edit_php().
-				if ( ! is_wp_error( $php_error ) && ! $touches_php ) {
-					$php_error = Wdkit_Php_Guard::check_generated_profile( $php_source, $folder_name, 'ajax:' . $plugin, is_wp_error( Wdkit_Php_Guard::can_edit_php() ) );
-				}
-
-				if ( is_wp_error( $php_error ) ) {
-					$responce = array(
-						'message'     => esc_html__( 'PHP error — widget not saved', 'wdesignkit' ),
-						'description' => $php_error->get_error_message(),
-						'php_error'   => $php_error->get_error_message(),
-						'error_code'  => $php_error->get_error_code(),
+				wp_send_json(
+					array(
+						'message'     => esc_html__( 'Widget not saved', 'wdesignkit' ),
+						'description' => $error->get_error_message(),
+						'php_error'   => $error->get_error_message(),
+						'error_code'  => $error->get_error_code(),
 						'success'     => false,
-					);
-
-					wp_send_json( $responce );
-				}
+					)
+				);
 			}
 
 			if ( ! is_dir( $widget_file_url ) ) {
 				wp_mkdir_p( $widget_file_url );
 			}
+
+			$this->wdkit_require_writable_dir( $widget_file_url );
 
 			// Re-check the created directory: the component guard above cannot see a symlink.
 			if ( ! wdesignkit_path_inside_builder_dir( $widget_file_url ) ) {
@@ -684,105 +691,16 @@ if ( ! class_exists( 'Wdkit_Widget_Ajax' ) ) {
 			$widget_folder_u_r_l       = trailingslashit( $widget_file_url ) . $file_name;
 			$this->widget_folder_u_r_l = $widget_file_url;
 
-			if ( 'elementor' === $plugin ) {
-				$widget_file_list = scandir( $widget_file_url );
-				$widget_file_list = array_diff( $widget_file_list, array( '.', '..' ) );
+			$written = Wdkit_Widget_Writer::write( $plugin, $widget_file_url, $file_name, $files, $json_file );
 
-				foreach ( $widget_file_list as $sub_dir_value ) {
-					$extiona   = pathinfo( $sub_dir_value, PATHINFO_EXTENSION );
-
-					if ( 'js' === $extiona || 'css' === $extiona || 'json' === $extiona || 'php' === $extiona ) {
-						$wp_filesystem->delete( "$widget_file_url/$sub_dir_value", false, 'f' );
-					}
-				}
-
-				if ( ! empty( $elementor_php_file ) ) {
-					if ( $wp_filesystem->put_contents( "$widget_folder_u_r_l.php", $elementor_php_file ) ) {
-					Wdkit_Php_Guard::after_php_write( "$widget_folder_u_r_l.php", $folder_name, $elementor_php_file, 'ajax:' . $plugin );
-				}
-				}
-				if ( ! empty( $json_file ) ) {
-					$wp_filesystem->put_contents( "$widget_folder_u_r_l.json", $json_file );
-				}
-				if ( ! empty( $elementor_css ) ) {
-					$wp_filesystem->put_contents( "$widget_folder_u_r_l.css", $elementor_css );
-				}
-				if ( ! empty( $elementor_js ) ) {
-					$wp_filesystem->put_contents( "$widget_folder_u_r_l.js", $elementor_js );
-				}
-			} elseif ( 'bricks' === $plugin ) {
-
-				$widget_file_list = scandir( $widget_file_url );
-				$widget_file_list = array_diff( $widget_file_list, array( '.', '..' ) );
-
-				foreach ( $widget_file_list as $sub_dir_value ) {
-					$extiona   = pathinfo( $sub_dir_value, PATHINFO_EXTENSION );
-
-					if ( 'js' === $extiona || 'css' === $extiona || 'json' === $extiona || 'php' === $extiona ) {
-						$wp_filesystem->delete( "$widget_file_url/$sub_dir_value", false, 'f' );
-					}
-				}
-
-				if ( $wp_filesystem->put_contents( "$widget_folder_u_r_l.php", $bricks_php_file ) ) {
-					Wdkit_Php_Guard::after_php_write( "$widget_folder_u_r_l.php", $folder_name, $bricks_php_file, 'ajax:' . $plugin );
-				}
-				$wp_filesystem->put_contents( "$widget_folder_u_r_l.json", $json_file );
-
-				if ( ! empty( $bricks_css ) ) {
-					$wp_filesystem->put_contents( "$widget_folder_u_r_l.css", $bricks_css );
-				}
-
-				if ( ! empty( $bricks_js ) ) {
-					$wp_filesystem->put_contents( "$widget_folder_u_r_l.js", $bricks_js );
-				}
-			} elseif ( 'gutenberg' === $plugin ) {
-
-				$widget_file_list = scandir( $widget_file_url );
-				$widget_file_list = array_diff( $widget_file_list, array( '.', '..' ) );
-
-				foreach ( $widget_file_list as $sub_dir_value ) {
-					$extiona   = pathinfo( $sub_dir_value, PATHINFO_EXTENSION );
-
-					if ( 'js' === $extiona || 'css' === $extiona || 'json' === $extiona || 'php' === $extiona ) {
-						$wp_filesystem->delete( "$widget_file_url/$sub_dir_value", false, 'f' );
-					}
-				}
-
-				if ( ! empty( $external_js_file ) ) {
-					$wp_filesystem->put_contents( "$widget_file_url/index.js", $external_js_file );
-				}
-				if ( $wp_filesystem->put_contents( "$widget_folder_u_r_l.php", $gutenberg_php_file ) ) {
-					Wdkit_Php_Guard::after_php_write( "$widget_folder_u_r_l.php", $folder_name, $gutenberg_php_file, 'ajax:' . $plugin );
-				}
-				$wp_filesystem->put_contents( "$widget_folder_u_r_l.json", $json_file );
-				if ( ! empty( $gutenberg_css ) ) {
-					$wp_filesystem->put_contents( "$widget_folder_u_r_l.css", $gutenberg_css );
-				}
-				$wp_filesystem->put_contents( "$widget_folder_u_r_l.js", $gutenberg_js );
-			} elseif ( 'gutenberg_core' === $plugin ) {
-
-				$widget_file_list = scandir( $widget_file_url );
-				$widget_file_list = array_diff( $widget_file_list, array( '.', '..' ) );
-
-				foreach ( $widget_file_list as $sub_dir_value ) {
-					$extiona   = pathinfo( $sub_dir_value, PATHINFO_EXTENSION );
-
-					if ( 'js' === $extiona || 'css' === $extiona || 'json' === $extiona || 'php' === $extiona ) {
-						$wp_filesystem->delete( "$widget_file_url/$sub_dir_value", false, 'f' );
-					}
-				}
-
-				if ( ! empty( $external_js_file ) ) {
-					$wp_filesystem->put_contents( "$widget_file_url/index.js", $external_js_file );
-				}
-				if ( $wp_filesystem->put_contents( "$widget_folder_u_r_l.php", $gutenberg_php_file ) ) {
-					Wdkit_Php_Guard::after_php_write( "$widget_folder_u_r_l.php", $folder_name, $gutenberg_php_file, 'ajax:' . $plugin );
-				}
-				$wp_filesystem->put_contents( "$widget_folder_u_r_l.json", $json_file );
-				if ( ! empty( $gutenberg_css ) ) {
-					$wp_filesystem->put_contents( "$widget_folder_u_r_l.css", $gutenberg_css );
-				}
-				$wp_filesystem->put_contents( "$widget_folder_u_r_l.js", $gutenberg_js );
+			if ( is_wp_error( $written ) ) {
+				wp_send_json(
+					array(
+						'message'     => esc_html__( 'Widget not saved', 'wdesignkit' ),
+						'description' => $written->get_error_message(),
+						'success'     => false,
+					)
+				);
 			}
 
 			if ( ! empty( $image ) && ! empty( $image['tmp_name'] ) ) {
@@ -805,7 +723,10 @@ if ( ! class_exists( 'Wdkit_Widget_Ajax' ) ) {
 
 					$uploaded_file = wp_handle_upload( $image, array( 'test_form' => false ) );
 
-					rename( $uploaded_file['file'], $widget_folder_u_r_l . '.' . $img_ext ); // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- local uploads dir; WP_Filesystem would trigger FTP credential prompts.
+					// A refused or failed upload has no file to move.
+					if ( empty( $uploaded_file['error'] ) && ! empty( $uploaded_file['file'] ) && ! rename( $uploaded_file['file'], $widget_folder_u_r_l . '.' . $img_ext ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- local uploads dir; WP_Filesystem would trigger FTP credential prompts.
+						wp_delete_file( $uploaded_file['file'] );
+					}
 
 					remove_filter( 'upload_dir', array( $this, 'custom_upload_dir' ) );
 
@@ -835,6 +756,7 @@ if ( ! class_exists( 'Wdkit_Widget_Ajax' ) ) {
 				}
 			}
 
+			$thumb_failed = false;
 			if ( ! empty( $d_image ) ) {
 				$d_image   = str_replace( '\\', '', $d_image );
 				$d_img_url = $d_image;
@@ -860,7 +782,9 @@ if ( ! class_exists( 'Wdkit_Widget_Ajax' ) ) {
 					$allowed_mimes = array( 'image/jpeg', 'image/png', 'image/webp' );
 
 					if ( $mime_ok && ( ! $real_mime || in_array( $real_mime, $allowed_mimes, true ) ) ) {
-						$wp_filesystem->put_contents( WDKIT_BUILDER_PATH . "/$widget_type/$folder_name/$file_name.$img_ext", $img_body['body'] );
+						// The widget itself is already saved; a thumbnail that cannot be written is
+						// reported with the success message instead of being dropped silently.
+						$thumb_failed = ! $wp_filesystem->put_contents( WDKIT_BUILDER_PATH . "/$widget_type/$folder_name/$file_name.$img_ext", $img_body['body'] );
 					}
 				}
 			}
@@ -905,7 +829,9 @@ if ( ! class_exists( 'Wdkit_Widget_Ajax' ) ) {
 
 			$responce = array(
 				'message'     => esc_html__( 'Updates Saved!', 'wdesignkit' ),
-				'description' => esc_html__( 'Your changes have been saved successfully.', 'wdesignkit' ),
+				'description' => $thumb_failed
+					? esc_html__( 'Your changes have been saved, but the widget thumbnail could not be written to the uploads folder.', 'wdesignkit' )
+					: esc_html__( 'Your changes have been saved successfully.', 'wdesignkit' ),
 				'success'     => true,
 			);
 
@@ -926,8 +852,11 @@ if ( ! class_exists( 'Wdkit_Widget_Ajax' ) ) {
 			$zip = new ZipArchive();
 
 			$zipname = '';
-			if ( ! empty( $_FILES['zipName']['tmp_name'] ) && is_uploaded_file( $_FILES['zipName']['tmp_name'] ) ) {
-				$zipname = wp_normalize_path( $_FILES['zipName']['tmp_name'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- PHP-generated temp path, checked by is_uploaded_file().
+			// PHP-generated temp path: never slashed by WordPress (so no wp_unslash, which would
+			// break Windows paths) and only used after is_uploaded_file() confirms it.
+			$zip_tmp = isset( $_FILES['zipName']['tmp_name'] ) && is_string( $_FILES['zipName']['tmp_name'] ) ? $_FILES['zipName']['tmp_name'] : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- PHP-generated upload temp path, validated by is_uploaded_file().
+			if ( '' !== $zip_tmp && is_uploaded_file( $zip_tmp ) ) {
+				$zipname = wp_normalize_path( $zip_tmp );
 			}
 
 			// ZipArchive::open('') throws a ValueError on PHP 8; treat a missing upload as a failed open.
@@ -1027,7 +956,15 @@ if ( ! class_exists( 'Wdkit_Widget_Ajax' ) ) {
 						wp_send_json( $responce );
 					}
 
-					if ( ! empty( $imageData ) ) {
+					// Say so now rather than after the import: the widget files are written next.
+					$this->wdkit_require_writable_dir( WDKIT_BUILDER_PATH . "/{$widget_type}" );
+
+					// The zip's thumbnail is written only when its bytes really are an image, under
+					// the extension those bytes call for (SEC-L-04).
+					$img_ext      = ! empty( $imageData ) ? wdesignkit_safe_image_extension( "image.{$img_ext}", $imageData ) : '';
+					$thumb_failed = false;
+
+					if ( '' !== $img_ext ) {
 						include_once ABSPATH . 'wp-admin/includes/file.php';
 						\WP_Filesystem();
 						global $wp_filesystem;
@@ -1035,7 +972,8 @@ if ( ! class_exists( 'Wdkit_Widget_Ajax' ) ) {
 							wp_mkdir_p( $file_path );
 						}
 
-						$wp_filesystem->put_contents( "{$file_path}/{$file_name}.$img_ext", $imageData );
+						// Reported with the success message: the widget is imported, only its thumbnail is missing.
+						$thumb_failed = ! $wp_filesystem->put_contents( "{$file_path}/{$file_name}.$img_ext", $imageData );
 					}
 				}
 
@@ -1046,7 +984,9 @@ if ( ! class_exists( 'Wdkit_Widget_Ajax' ) ) {
 				$responce = (object) array(
 					'success'     => true,
 					'message'     => esc_html__( 'Widget imported', 'wdesignkit' ),
-					'description' => esc_html__( 'Widget imported successfully', 'wdesignkit' ),
+					'description' => ! empty( $thumb_failed )
+						? esc_html__( 'Widget imported, but its thumbnail could not be written to the uploads folder.', 'wdesignkit' )
+						: esc_html__( 'Widget imported successfully', 'wdesignkit' ),
 					'json'        => $u_r_l,
 				);
 
@@ -1070,8 +1010,10 @@ if ( ! class_exists( 'Wdkit_Widget_Ajax' ) ) {
 		 * @since 1.1.4
 		 */
 		public function wkit_export_widget() {
-			$data = isset( $_POST['info'] ) ? wp_unslash( $_POST['info'] ) : '';
-			$data = json_decode( stripslashes( $data ) );
+			// Only widget_name and widget_type are read. Both are path segments, so every value is
+			// cleaned with safe_segment(), the routine the widget folder was created with:
+			// sanitize_text_field() would collapse spaces and no longer find the folder.
+			$data = isset( $_POST['info'] ) ? wdkit_decode_json( wp_unslash( $_POST['info'] ), array( 'Wdkit_Php_Guard', 'safe_segment' ), false, null ) : null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every decoded value is sanitized by wdkit_decode_json() with Wdkit_Php_Guard::safe_segment().
 
 			// Both end up in the read paths and the written .zip path below.
 			$widget_name_temp = isset( $data->widget_name ) ? Wdkit_Php_Guard::safe_segment( $data->widget_name ) : '';
@@ -1110,25 +1052,34 @@ if ( ! class_exists( 'Wdkit_Widget_Ajax' ) ) {
 				wp_die();
 			}
 
-			$download_url = WDKIT_SERVER_PATH . "/{$widget_type}/{$widget_name}.zip";
-			$zip          = new ZipArchive();
-			$tmp_file     = "{$downlod_path}{$widget_name}.zip";
+			// Remove an archive an earlier version left at the public builder URL.
+			$legacy_zip = "{$downlod_path}{$widget_name}.zip";
+			if ( file_exists( $legacy_zip ) ) {
+				wp_delete_file( $legacy_zip );
+			}
+
+			// Build the archive in the system temp dir, never under uploads, stream it through
+			// this request and delete it. The widget JSON carries the widget's PHP source, so
+			// it must never be reachable at a public uploads URL, not even briefly.
+			if ( ! function_exists( 'wp_tempnam' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/file.php';
+			}
+			$tmp_file = wp_tempnam( "{$widget_name}.zip" );
+			$zip      = new ZipArchive();
 
 			$json_data = wp_json_file_decode( "$new_path.json" );
-			$img_ext   = $json_data->widget_data->widgetdata->img_ext;
+			$img_ext   = ! empty( $json_data->widget_data->widgetdata->img_ext ) ? sanitize_key( $json_data->widget_data->widgetdata->img_ext ) : '';
 
-			if ( true === $zip->open( $tmp_file, ZipArchive::CREATE ) ) {
+			if ( $tmp_file && true === $zip->open( $tmp_file, ZipArchive::CREATE | ZipArchive::OVERWRITE ) ) {
 				$widget_wb = str_replace( '-', '_', $folder );
 				$zip->addFile( "$new_path.json", "$widget_wb.json" );
-				if ( ! empty( $img_ext ) ) {
+				if ( ! empty( $img_ext ) && file_exists( "$new_path.$img_ext" ) ) {
 					$zip->addFile( "$new_path.$img_ext", "$widget_wb.$img_ext" );
 				}
-				$zip->close();
+				$closed = $zip->close();
 
-				// Send the archive through this request and delete it, so the
-				// widget's PHP source never sits at a public uploads URL. Older
-				// callers that do not ask for a stream still get the URL below.
-				if ( ! empty( $_POST['stream'] ) && is_readable( $tmp_file ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce checked by the get_wdesignkit dispatcher.
+				// wp_tempnam() already created an empty file, so check the archive was written.
+				if ( $closed && is_readable( $tmp_file ) && filesize( $tmp_file ) > 0 ) {
 					// Stray output from other plugins would corrupt the archive.
 					while ( ob_get_level() ) {
 						ob_end_clean();
@@ -1137,29 +1088,24 @@ if ( ! class_exists( 'Wdkit_Widget_Ajax' ) ) {
 					header( 'Content-Type: application/zip' );
 					header( 'Content-Disposition: attachment; filename="' . sanitize_file_name( "{$widget_name}.zip" ) . '"' );
 					header( 'Content-Length: ' . filesize( $tmp_file ) );
-					readfile( $tmp_file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile
+					readfile( $tmp_file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- streams the private temp archive to the admin who requested it.
 					wp_delete_file( $tmp_file );
 					exit;
 				}
-
-				$result = (object) array(
-					'success'     => true,
-					'url'         => $download_url,
-					'message'     => esc_html__( 'Widget Exported', 'wdesignkit' ),
-					'description' => esc_html__( 'Your widget has been exported successfully.', 'wdesignkit' ),
-				);
-
-				wp_send_json( $result );
-			} else {
-				$result = (object) array(
-					'success'     => false,
-					'url'         => '',
-					'message'     => esc_html__( 'Widget Exported Fail', 'wdesignkit' ),
-					'description' => esc_html__( 'Something went wrong! please try again later.', 'wdesignkit' ),
-				);
-
-				return $result;
 			}
+
+			if ( $tmp_file ) {
+				wp_delete_file( $tmp_file );
+			}
+
+			$result = (object) array(
+				'success'     => false,
+				'url'         => '',
+				'message'     => esc_html__( 'Widget Exported Fail', 'wdesignkit' ),
+				'description' => esc_html__( 'Something went wrong! please try again later.', 'wdesignkit' ),
+			);
+
+			return $result;
 		}
 
 		/**
@@ -1169,8 +1115,7 @@ if ( ! class_exists( 'Wdkit_Widget_Ajax' ) ) {
 		 * @since 1.1.4
 		 */
 		public function wkit_delete_widget() {
-			$data = isset( $_POST['info'] ) ? sanitize_text_field( wp_unslash( $_POST['info'] ) ) : '';
-			$data = json_decode( stripslashes( $data ) );
+			$data = isset( $_POST['info'] ) ? wdkit_decode_json( sanitize_text_field( wp_unslash( $_POST['info'] ) ), 'sanitize_text_field', false, null ) : null;
 
 			$delete_type = isset( $data->delete_type ) ? sanitize_text_field( $data->delete_type ) : '';
 
@@ -1263,7 +1208,7 @@ if ( ! class_exists( 'Wdkit_Widget_Ajax' ) ) {
 		 */
 		public function wkit_widget_preview() {
 
-			$widget_data = !empty( $_POST['widget_data'] ) ? json_decode(stripslashes($_POST['widget_data']), true) : '';
+			$widget_data = ! empty( $_POST['widget_data'] ) ? wdkit_decode_json( wp_unslash( $_POST['widget_data'] ), 'sanitize_text_field', true, '' ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every decoded value is sanitized by wdkit_decode_json().
 
 			if ( empty( $widget_data ) ) {
 				$response = array(
@@ -1607,14 +1552,59 @@ if ( ! class_exists( 'Wdkit_Widget_Ajax' ) ) {
 		 */
 
 		public function wdkit_extract_post_field( $data, $type, $condition = 'none' ) {
+			if ( ! is_array( $data ) || ! isset( $data[ $type ] ) || ! is_string( $data[ $type ] ) ) {
+				return null;
+			}
+
+			$raw = wp_unslash( $data[ $type ] );
 
 			if ( 'none' === $condition ) {
-				return $data[ $type ];
+				// JSON object of plain labels and ids: decoded and sanitized value by value.
+				return wdkit_decode_json( $raw, 'sanitize_text_field', false, null );
 			} elseif ( 'cr_widget' === $condition ) {
-				return base64_decode($data[ $type ]);
+				// Base64 of the Widget Builder save payload. It carries the widget's PHP/JS/CSS
+				// by design, so it is returned decoded but unfiltered; wkit_create_widget()
+				// sanitizes its path, label and builder fields and runs the source through
+				// Wdkit_Php_Guard before anything is written.
+				$decoded = base64_decode( $raw ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- transport encoding of the builder payload.
+				return false === $decoded ? null : $decoded;
 			}
 
 			return null;
+		}
+
+		/**
+		 * Sanitize a builder filter that arrives as a JSON list (["gutenberg"]) or a bare slug.
+		 *
+		 * @since 2.8.6
+		 *
+		 * @param string $raw Unslashed request value.
+		 * @return string JSON list of builder slugs, or a single slug.
+		 */
+		private function wdkit_sanitize_builder_list( $raw ) {
+			$list = wdkit_decode_json( $raw, 'sanitize_key', true, null );
+
+			if ( null === $list ) {
+				return sanitize_key( $raw );
+			}
+
+			return wp_json_encode( $list );
+		}
+
+		/**
+		 * Sanitize one string value of widget metadata: URLs stay URLs, the rest is plain text.
+		 *
+		 * @since 2.8.6
+		 *
+		 * @param string $value Value to clean.
+		 * @return string
+		 */
+		public function wdkit_sanitize_meta_string( $value ) {
+			if ( preg_match( '#^https?://#i', $value ) ) {
+				return esc_url_raw( $value );
+			}
+
+			return sanitize_text_field( $value );
 		}
 
 		/**
@@ -1679,6 +1669,38 @@ if ( ! class_exists( 'Wdkit_Widget_Ajax' ) ) {
 			}
 
 			return $j_s_o_n_array;
+		}
+
+		/**
+		 * Stop with a clear message when a widget folder could not be created or written.
+		 *
+		 * With a read-only uploads folder wp_mkdir_p() fails quietly and the realpath check
+		 * after it then reported "Invalid widget path.", which sent users looking for a bad
+		 * widget name (QA COMPAT-03).
+		 *
+		 * @since 2.8.6
+		 *
+		 * @param string $dir Widget folder that should exist.
+		 */
+		private function wdkit_require_writable_dir( $dir ) {
+			if ( is_dir( $dir ) ) {
+				// The files are written through WP_Filesystem. On a host set up for the FTP or SSH
+				// method PHP itself may not be able to write the folder while the save still works,
+				// so the PHP-level test only applies to the direct method.
+				$via_ftp_or_ssh = ( defined( 'FS_METHOD' ) && 'direct' !== FS_METHOD ) || defined( 'FTP_HOST' );
+
+				if ( $via_ftp_or_ssh || wp_is_writable( $dir ) ) {
+					return;
+				}
+			}
+
+			wp_send_json(
+				(object) array(
+					'success'     => false,
+					'message'     => esc_html__( 'Widget could not be saved', 'wdesignkit' ),
+					'description' => esc_html__( 'The WDesignKit widgets folder in your uploads directory is not writable. Allow the web server to write to it, then try again.', 'wdesignkit' ),
+				)
+			);
 		}
 
 		/**

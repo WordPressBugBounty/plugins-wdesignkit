@@ -49,14 +49,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-if ( ! class_exists( 'Wdk_Ability_Lifecycle' ) ) {
+if ( ! class_exists( 'Wdesignkit_Ability_Lifecycle' ) ) {
 
 	/**
 	 * Binds WDesignKit behaviour onto the WordPress 7.1 ability execution lifecycle.
 	 *
 	 * @since 2.6.5
 	 */
-	class Wdk_Ability_Lifecycle {
+	class Wdesignkit_Ability_Lifecycle {
 
 		/**
 		 * Ability-name prefix this class acts on.
@@ -81,7 +81,7 @@ if ( ! class_exists( 'Wdk_Ability_Lifecycle' ) ) {
 		 * Singleton instance.
 		 *
 		 * @since 2.6.5
-		 * @var Wdk_Ability_Lifecycle|null
+		 * @var Wdesignkit_Ability_Lifecycle|null
 		 */
 		private static $instance = null;
 
@@ -89,7 +89,7 @@ if ( ! class_exists( 'Wdk_Ability_Lifecycle' ) ) {
 		 * Instantiate once.
 		 *
 		 * @since 2.6.5
-		 * @return Wdk_Ability_Lifecycle
+		 * @return Wdesignkit_Ability_Lifecycle
 		 */
 		public static function instance() {
 			if ( is_null( self::$instance ) ) {
@@ -639,5 +639,5 @@ if ( ! class_exists( 'Wdk_Ability_Lifecycle' ) ) {
 		}
 	}
 
-	Wdk_Ability_Lifecycle::instance();
+	Wdesignkit_Ability_Lifecycle::instance();
 }

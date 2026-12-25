@@ -844,7 +844,7 @@ if ( ! class_exists( 'Wdkit_Import_Products' ) ) {
 						$parsed = json_decode( $text, true );
 
 						if ( is_array( $parsed ) && ! empty( $parsed['products'] ) && is_array( $parsed['products'] ) ) {
-							$products = array_values( array_filter( $parsed['products'], 'is_array' ) );
+							$products = array_map( array( __CLASS__, 'clean_ai_product' ), array_values( array_filter( $parsed['products'], 'is_array' ) ) );
 						}
 					}
 				}
@@ -855,6 +855,34 @@ if ( ! class_exists( 'Wdkit_Import_Products' ) ) {
 			}
 
 			return $products;
+		}
+
+		/**
+		 * Sanitize one cloud-generated product record before it is cached or used.
+		 *
+		 * Descriptions become the product's post content, so they keep post-safe markup; image
+		 * fields are URLs; everything else (title, price, categories) is plain text. Keys and
+		 * shape are unchanged, so normalize() reads the record exactly as before.
+		 *
+		 * @param array $product Raw product record.
+		 * @return array
+		 */
+		private static function clean_ai_product( $product ) {
+			$clean = array();
+
+			foreach ( $product as $field => $value ) {
+				$field = is_int( $field ) ? $field : sanitize_text_field( (string) $field );
+
+				if ( is_string( $value ) && in_array( $field, array( 'description', 'product_desc', 'short_description' ), true ) ) {
+					$clean[ $field ] = wp_kses_post( $value );
+				} elseif ( is_string( $value ) && in_array( $field, array( 'image', 'product_image' ), true ) ) {
+					$clean[ $field ] = esc_url_raw( $value );
+				} else {
+					$clean[ $field ] = wdkit_sanitize_deep( $value, 'sanitize_text_field' );
+				}
+			}
+
+			return $clean;
 		}
 
 		/**

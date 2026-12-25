@@ -119,19 +119,51 @@ if ( ! class_exists( 'Wdkit_Import_Wizard' ) ) {
 				);
 			}
 
+			/* A newer import of this kit (with different choices) replaced this one. Its tab
+			 * - a duplicate, or a request queued behind the new import - must not resume it
+			 * over the new import's content. */
+			if ( '' !== $session_id && Wdkit_Import_Session::is_superseded( $session_id ) ) {
+				return self::error(
+					'session_superseded',
+					__( 'This import was replaced by a newer import of this kit. Start the import again to use these choices.', 'wdesignkit' ),
+					$stage
+				);
+			}
+
 			/* WDK-N2: the same user's own live import of this kit is resumed, not refused. A
 			 * refresh during stage 1 loses the browser's copy of the session id before the
 			 * response that carries it arrives; a request that does send its id already
 			 * passes the check below as the lock holder. */
 			$client = isset( $args['client_token'] ) ? preg_replace( '/[^A-Za-z0-9_\-]/', '', (string) $args['client_token'] ) : '';
 
+			$superseded = '';
+
 			if ( '' === $session_id ) {
 				$session_id = Wdkit_Import_Session::reclaimable_import( isset( $context['kit_id'] ) ? (string) $context['kit_id'] : '', $client );
+
+				/* Reclaim is for a refresh, which re-sends the same choices. Leaving the kit
+				 * mid-import and coming back within the lock window reclaims too, and the old
+				 * session's frozen context would silently override the new choices (theme
+				 * toggle off -> on still installed no theme). Different choices start a new
+				 * import instead - once the old one's last request has finished, so two
+				 * imports never write at the same time. */
+				if ( '' !== $session_id && Wdkit_Import_Session::choices_changed( $session_id, $context ) ) {
+					if ( ! Wdkit_Import_Session::is_idle( $session_id ) ) {
+						return self::superseding_error( $stage );
+					}
+
+					/* Retired only once the new session exists, right before it takes the lock
+					 * (below): a refused login must leave the old import as it was. */
+					$superseded = $session_id;
+					$session_id = '';
+				}
 			}
 
 			/* One kit import per site at a time: a second tab or a double click would race the
-			 * first on the same globals, menus and front page. */
-			if ( '' !== Wdkit_Import_Session::other_active_import( $session_id ) ) {
+			 * first on the same globals, menus and front page. The import being replaced is
+			 * this tab's own and does not count. */
+			$other_import = Wdkit_Import_Session::other_active_import( $session_id );
+			if ( '' !== $other_import && $other_import !== $superseded ) {
 				return self::error(
 					'import_already_running',
 					__( 'Another kit import is already running on this site. Wait for it to finish (or close its tab and wait 10 minutes), then try again.', 'wdesignkit' ),
@@ -144,44 +176,12 @@ if ( ! class_exists( 'Wdkit_Import_Wizard' ) ) {
 			 * Content", after plugins and the theme were already in place (WDK-05). A resumed
 			 * session is not re-checked: its pages report a login failure on their own. When the
 			 * cloud cannot be reached the import goes ahead; only a refusal stops it. */
-			if ( '' === $session_id && function_exists( 'wdkit_kit_import_resolve_token' ) && function_exists( 'wdkit_cloud_login_state' ) ) {
-				$token    = (string) wdkit_kit_import_resolve_token();
-				$state    = '' === $token ? 'none' : wdkit_cloud_login_state( $token );
-				$rejected = ( 'rejected' === $state );
-
-				/* The refused login is forgotten below, so a second click on Import would find no
-				 * login at all and go ahead. Remember the refusal for this user for a while. */
-				$refused_key = 'wdkit_login_refused_' . get_current_user_id();
-				if ( ! $rejected && 'none' === $state && get_transient( $refused_key ) ) {
-					$rejected = true;
-				}
-
-				/* A refused login is forgotten and the next stored one (another account on this
-				 * site) is tried, so one dead token does not hide a working login. Bounded: each
-				 * pass removes the token it rejected. */
-				for ( $attempt = 0; 'rejected' === $state && $attempt < 5; $attempt++ ) {
-					wdkit_forget_cloud_token( $token );
-					$token = (string) wdkit_kit_import_resolve_token();
-					$state = '' === $token ? 'none' : wdkit_cloud_login_state( $token );
-				}
-
-				/* A site with no login at all imports as it did in 2.8.3. Only a login the cloud
-				 * actually refused, with no valid one left, stops here - including after the
-				 * refused one was forgotten, which used to let the import carry on (WDK-N1).
-				 * 'unknown' (cloud not reachable) still lets the import go ahead. */
-				if ( 'valid' === $state ) {
-					delete_transient( $refused_key );
-				} elseif ( $rejected ) {
-					set_transient( $refused_key, 1, 30 * MINUTE_IN_SECONDS );
-				}
-
-				if ( 'rejected' === $state || ( 'none' === $state && $rejected ) ) {
-					return self::error(
-						'login_required',
-						__( 'Your WDesignKit login has expired. Log in again to import this kit.', 'wdesignkit' ),
-						$stage
-					);
-				}
+			if ( '' === $session_id && function_exists( 'wdkit_kit_import_login_required' ) && wdkit_kit_import_login_required() ) {
+				return self::error(
+					'login_required',
+					__( 'Your WDesignKit login has expired. Log in again to import this kit.', 'wdesignkit' ),
+					$stage
+				);
 			}
 
 			if ( '' !== $session_id && null !== Wdkit_Import_Session::get( $session_id ) ) {
@@ -204,11 +204,29 @@ if ( ! class_exists( 'Wdkit_Import_Wizard' ) ) {
 			} else {
 				$runner     = Wdkit_Import_Runner::for_context( $context, $session_id );
 				$session_id = $runner->get_session_id();
+
+				/* The lock still names the replaced session; once it is failed, acquire_lock()
+				 * below takes it over in one compare-and-swap, with no moment without a lock. */
+				if ( '' !== $superseded ) {
+					/* The login check above can take several cloud calls; look again. The
+					 * new session stays pending and unused, as when the lock is lost. */
+					if ( ! Wdkit_Import_Session::is_idle( $superseded ) ) {
+						Wdkit_Import_Session::delete( $session_id );
+						return self::superseding_error( $stage );
+					}
+
+					Wdkit_Import_Session::supersede( $superseded );
+				}
 			}
 
 			/* The check above is only a fast path; this is the atomic claim. A loser here is a
 			 * second import that slipped past the check at the same moment. */
 			if ( ! Wdkit_Import_Session::acquire_lock( $session_id, $client ) ) {
+				/* The session made just above to replace an older one never ran: drop it
+				 * rather than leave it pending. */
+				if ( '' !== $superseded ) {
+					Wdkit_Import_Session::delete( $session_id );
+				}
 
 				return self::error(
 					'import_already_running',
@@ -254,11 +272,49 @@ if ( ! class_exists( 'Wdkit_Import_Wizard' ) ) {
 				add_action( 'upgrader_process_complete', $dep_beat );
 			}
 
+			/* While this request runs, the session is not idle: a newer import of this kit
+			 * must not replace it mid-step (Wdkit_Import_Session::is_idle()). Set-up and
+			 * finalize steps run for minutes with no claim of their own. Not taking it (a
+			 * sibling content lane holds it) is fine: that lane's own claims count too.
+			 * Renewed on every outbound call, like the stage-1 claim, and released at
+			 * shutdown too: `finally` does not run on a fatal error, and the shutdown
+			 * handler only cleans up while a session is watched. */
+			$req_step    = Wdkit_Import_Session::request_claim_step( $stage );
+			$req_claimed = Wdkit_Import_Session::claim( $session_id, $req_step, Wdkit_Import_Session::REQUEST_CLAIM_TTL );
+			$req_beat    = null;
+
+			if ( $req_claimed ) {
+				$req_last = time();
+				$req_beat = static function () use ( $session_id, $req_step, &$req_last ) {
+					if ( time() - $req_last >= 10 ) {
+						$req_last = time();
+						Wdkit_Import_Session::touch_claim( $session_id, $req_step );
+					}
+				};
+				add_action( 'http_api_debug', $req_beat );
+				add_action( 'upgrader_process_complete', $req_beat );
+
+				register_shutdown_function(
+					static function () use ( $session_id, $req_step, &$req_claimed ) {
+						if ( $req_claimed ) {
+							Wdkit_Import_Session::release( $session_id, $req_step );
+						}
+					}
+				);
+			}
+
 			$t_stage = microtime( true );
 
 			try {
 				$run = $runner->run_stage( $stage );
 			} finally {
+				if ( $req_claimed ) {
+					remove_action( 'http_api_debug', $req_beat );
+					remove_action( 'upgrader_process_complete', $req_beat );
+					Wdkit_Import_Session::release( $session_id, $req_step );
+					$req_claimed = false;
+				}
+
 				if ( $dep_claimed ) {
 					remove_action( 'http_api_debug', $dep_beat );
 					remove_action( 'upgrader_process_complete', $dep_beat );
@@ -428,6 +484,10 @@ if ( ! class_exists( 'Wdkit_Import_Wizard' ) ) {
 				/* Every other feature switch, as names. The runner owns the name -> package
 				 * mapping; this only reports which switches the visitor left on. */
 				'features'         => self::wanted_features( $site_obj ),
+
+				/* The plugins ticked one by one on the feature screen. Passed through only
+				 * when the screen sent a list; the context sanitises it to slugs. */
+				'approved_plugins' => ( isset( $site_obj['approved_plugins'] ) && is_array( $site_obj['approved_plugins'] ) ) ? $site_obj['approved_plugins'] : null,
 				'blog_post'        => isset( $site_obj['blog_post'] ) ? $site_obj['blog_post'] : true,
 				'wirefram_import'  => isset( $site_obj['wirefram_import'] ) ? $site_obj['wirefram_import'] : false,
 
@@ -779,6 +839,14 @@ if ( ! class_exists( 'Wdkit_Import_Wizard' ) ) {
 				return array_values( $dep['rows'] );
 			}
 
+			/* A stage that ended with some items failed writes no stage-level result, only its
+			 * failure record (Wdkit_Import_Runner::run_stage()), so read the rows from there. */
+			$failed_rows = $session['failed'][ Wdkit_Import_Runner::STAGE_DEPENDENCIES ]['context']['rows'] ?? array();
+
+			if ( ! empty( $failed_rows ) && is_array( $failed_rows ) ) {
+				return array_values( $failed_rows );
+			}
+
 			return array();
 		}
 
@@ -847,6 +915,27 @@ if ( ! class_exists( 'Wdkit_Import_Wizard' ) ) {
 			}
 
 			return ! empty( $run['success'] ) ? '' : __( 'Import stage did not complete.', 'wdesignkit' );
+		}
+
+		/**
+		 * The previous import of this kit (other choices) is still inside a request. The
+		 * browser waits and asks again on its own (import_superseding), so the new choices
+		 * start as soon as the old request lets go.
+		 *
+		 * @param string $stage Stage.
+		 * @return array
+		 */
+		private static function superseding_error( $stage ) {
+			$error = self::error(
+				'import_superseding',
+				__( 'Your previous import of this kit is still finishing its current step. The new import starts as soon as it stops.', 'wdesignkit' ),
+				$stage
+			);
+
+			$error['stage_error']['retryable'] = true;
+			$error['errors'][0]['retryable']   = true;
+
+			return $error;
 		}
 
 		/**

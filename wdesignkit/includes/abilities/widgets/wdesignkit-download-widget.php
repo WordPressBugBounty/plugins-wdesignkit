@@ -261,12 +261,9 @@ function wdesignkit_mcp_download_widget(array $input): array {
         return ['success' => false, 'message' => 'Widget JSON from cloud could not be decoded.', 'response' => $data];
     }
 
-    // A JSON carrying hand-written PHP needs the same PHP permission as the builder's
-    // save; otherwise the next save would generate and run PHP this user may not write.
-    if (!class_exists('Wdkit_Php_Guard')) {
-        require_once WDKIT_INCLUDES . 'admin/class-wdkit-php-guard.php';
-    }
-    $php_gate = Wdkit_Php_Guard::gate_php_json_import($json_raw);
+    // PHP Editor code in the JSON is stored as data only; WDesignKit never runs it.
+    // With the Pro add-on (which does run PHP widgets) its PHP permission applies.
+    $php_gate = wdesignkit_mcp_gate_authored_php_json($json_raw);
     if (is_wp_error($php_gate)) {
         return ['success' => false, 'message' => $php_gate->get_error_message()];
     }
@@ -312,18 +309,47 @@ function wdesignkit_mcp_download_widget(array $input): array {
 
     $widget_dir = $builder_dir . '/' . $folder_name;
 
+    // Custom widget JavaScript needs unfiltered_html, as in the Widget Builder; unchanged
+    // JavaScript already in this widget may be kept. Checked before anything is written.
+    if (!class_exists('Wdkit_Widget_Writer')) {
+        require_once WDKIT_INCLUDES . 'widget-builder/class-wdkit-widget-writer.php';
+    }
+    $js_gate = Wdkit_Widget_Writer::check_custom_js($json_raw, $widget_dir . '/' . $file_name . '.json');
+    if (is_wp_error($js_gate)) {
+        return ['success' => false, 'message' => $js_gate->get_error_message()];
+    }
+
+    // A folder this call creates is removed again if the widget is not stored; it is empty
+    // by then (the writer cleans up its own temporary files), so rmdir() is enough.
+    $dir_existed = is_dir($widget_dir);
+    $drop_new_dir = static function () use ($dir_existed, $widget_dir) {
+        if (!$dir_existed && is_dir($widget_dir)) {
+            @rmdir($widget_dir); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- local uploads dir.
+        }
+    };
+
     if (!wp_mkdir_p($widget_dir)) {
         return ['success' => false, 'message' => "Could not create widget folder: {$builder}/{$folder_name}"];
+    }
+
+    $writable = Wdkit_Widget_Writer::check_writable($widget_dir);
+    if (is_wp_error($writable)) {
+        $drop_new_dir();
+        return ['success' => false, 'message' => $writable->get_error_message()];
     }
 
     // Realpath validation — ensure we're still inside WDKIT_BUILDER_PATH.
     $real_widget = realpath($widget_dir);
     $real_base   = realpath(WDKIT_BUILDER_PATH);
     if (!$real_widget || !$real_base || strpos($real_widget, $real_base . DIRECTORY_SEPARATOR) !== 0) {
+        $drop_new_dir();
         return ['success' => false, 'message' => 'Invalid widget path.'];
     }
 
     // Download and save thumbnail
+    $img_temp   = '';
+    $img_path   = '';
+    $prev_image = (string) ($json_raw['widget_data']['widgetdata']['w_image'] ?? '');
     if ($img_url !== '') {
         // SSRF guard (CWE-918): validate the resolved host before fetching.
         $img_resp = wdesignkit_safe_remote_get($img_url, ['timeout' => 30]);
@@ -336,19 +362,37 @@ function wdesignkit_mcp_download_widget(array $input): array {
             $img_ext  = wdesignkit_safe_image_extension($img_url, $img_body);
 
             if ($img_ext !== '') {
-                // Update w_image in JSON to local URL
-                if (defined('WDKIT_SERVER_PATH')) {
-                    $json_raw['widget_data']['widgetdata']['w_image'] = WDKIT_SERVER_PATH . "/{$builder}/{$folder_name}/{$file_name}.{$img_ext}";
+                // Written under a hidden temporary name and moved into place only once the
+                // widget is stored, so a refused update keeps the current thumbnail.
+                $img_path = $widget_dir . '/' . $file_name . '.' . $img_ext;
+                $img_temp = $widget_dir . '/.wdkit-tmp-' . wp_generate_password(8, false, false) . '-thumb';
+                // Point the JSON at the local thumbnail only when it was saved.
+                if (@file_put_contents($img_temp, $img_body) !== false) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- local uploads dir.
+                    if (defined('WDKIT_SERVER_PATH')) {
+                        $json_raw['widget_data']['widgetdata']['w_image'] = WDKIT_SERVER_PATH . "/{$builder}/{$folder_name}/{$file_name}.{$img_ext}";
+                    }
+                } else {
+                    $img_temp = '';
                 }
-                @file_put_contents($widget_dir . '/' . $file_name . '.' . $img_ext, $img_body);
             }
         }
     }
 
-    @file_put_contents(
-        $widget_dir . '/' . $file_name . '.json',
-        wp_json_encode($json_raw, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
-    );
+    // The JSON and the widget's PHP/JS/CSS are written together; the code files always come
+    // from WDesignKit's own generator, never from the downloaded data. PHP Editor widgets are
+    // left to the Pro add-on.
+    $stored = Wdkit_Widget_Writer::store($builder, $widget_dir, $file_name, $json_raw, ['call' => 'import']);
+    if (is_wp_error($stored)) {
+        if ($img_temp !== '' && file_exists($img_temp)) {
+            wp_delete_file($img_temp);
+        }
+        $drop_new_dir();
+        return ['success' => false, 'message' => 'Widget not installed: ' . $stored->get_error_message()];
+    }
+
+    if ($img_temp !== '') {
+        Wdkit_Widget_Writer::place_thumbnail($img_temp, $img_path, $widget_dir . '/' . $file_name . '.json', $prev_image);
+    }
 
     if (function_exists('wdesignkit_invalidate_widget_registry')) {
         wdesignkit_invalidate_widget_registry($builder);

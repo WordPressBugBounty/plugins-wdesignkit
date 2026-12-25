@@ -975,14 +975,18 @@ if ( ! class_exists( 'Wdkit_Import_Css' ) ) {
 		}
 
 		/**
-		 * Write the token file and the option TPGB reads it back from.
+		 * Hand the token CSS to Nexter Blocks, which owns plus-global.css.
 		 *
-		 * Mirrors what `plus_save_block_css` does for a real editor save — the same option and the
-		 * same path — so TPGB's own enqueue picks it up with no further involvement from us.
+		 * WDesignKit never writes into another plugin's uploads folder. The built CSS goes to
+		 * Nexter Blocks' own save routine (the one its editor calls), which stores
+		 * `_tpgb_global_css` and writes the file itself. On a Nexter Blocks build without that
+		 * routine only the option is stored; Nexter Blocks then creates the file from it on the
+		 * next front-end request.
 		 *
 		 * @since 2.7.2
+		 * @since 2.9.0 No longer writes the file directly.
 		 *
-		 * @return bool True when a file was written.
+		 * @return bool True when Nexter Blocks accepted the CSS.
 		 */
 		public static function write_global_css() {
 			$built = self::build_global_css();
@@ -991,25 +995,31 @@ if ( ! class_exists( 'Wdkit_Import_Css' ) ) {
 				return false;
 			}
 
-			$uploads = wp_upload_dir();
+			if ( class_exists( 'Tpgb_Core_Init_Blocks' ) && class_exists( 'WP_REST_Request' ) ) {
+				$core = Tpgb_Core_Init_Blocks::get_instance();
 
-			if ( empty( $uploads['basedir'] ) ) {
-				return false;
+				if ( is_object( $core ) && method_exists( $core, 'plus_save_block_css' ) ) {
+					// Nexter splits the Google Fonts @import back out of the CSS itself.
+					$raw = ( ! empty( $built['font_link'] ) ? '@import url(' . esc_url_raw( $built['font_link'] ) . ');' : '' ) . $built['css'];
+
+					$request = new WP_REST_Request( 'POST' );
+					$request->set_param( 'is_global', true );
+					$request->set_param( 'global_css', $raw );
+
+					try {
+						$core->plus_save_block_css( $request );
+
+						return ! empty( get_option( '_tpgb_global_css' ) );
+					} catch ( Throwable $e ) {
+						return false;
+					}
+				}
 			}
 
-			$dir = trailingslashit( $uploads['basedir'] ) . 'theplus_gutenberg/';
+			// Older Nexter Blocks: store what it reads; it writes the file when it is missing.
+			update_option( '_tpgb_global_css', $built );
 
-			if ( ! wp_mkdir_p( $dir ) ) {
-				return false;
-			}
-
-			$written = ( false !== file_put_contents( $dir . 'plus-global.css', $built['css'] ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- WP_Filesystem is not initialised on a cron/CLI request and this is the same path plus_save_block_css writes.
-
-			if ( $written ) {
-				update_option( '_tpgb_global_css', $built );
-			}
-
-			return $written;
+			return false;
 		}
 	}
 }

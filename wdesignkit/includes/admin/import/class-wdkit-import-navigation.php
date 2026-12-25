@@ -583,6 +583,11 @@ if ( ! class_exists( 'Wdkit_Import_Navigation' ) ) {
 				$replace[] = '"' . $esc_to . '"';
 				$search[]  = '"' . $esc . '"';
 				$replace[] = '"' . $esc_to . '"';
+				/* A link inside a block attribute's html has its quotes written as `\u0022`. */
+				$search[]  = '\\u0022' . $from . '/\\u0022';
+				$replace[] = '\\u0022' . $to . '\\u0022';
+				$search[]  = '\\u0022' . $from . '\\u0022';
+				$replace[] = '\\u0022' . $to . '\\u0022';
 				$search[]  = '\\"' . $esc . '\\/\\"';
 				$replace[] = '\\"' . $esc_to . '\\"';
 				$search[]  = '\\"' . $esc . '\\"';
@@ -706,8 +711,16 @@ if ( ! class_exists( 'Wdkit_Import_Navigation' ) ) {
 				);
 			}
 
-			$content = preg_replace_callback(
-				'#(\\\\?")((?:https?:)?(?:\\\\?/\\\\?/|//)[a-z0-9-]*templates\\.wdesignkit\\.com[^"]*?)(\\\\?")#i',
+			/* The url stops at whitespace (a srcset is not a link) and at an escaped quote or
+			 * backslash, so JSON nested inside a value keeps its own escaping. */
+			$url_pattern = '((?:https?:)?(?:\\\\?/\\\\?/|//)[a-z0-9-]*templates\\.wdesignkit\\.com(?:[^"\\\\\\s]|\\\\(?!["\\\\]|u0022|u005c))*+)';
+
+			/* The second pattern is a link inside a block attribute's html, quoted as `\u0022`. */
+			$scrubbed = preg_replace_callback(
+				array(
+					'#(\\\\?")' . $url_pattern . '(\\s*\\\\*")#i',
+					'#(\\\\u0022)' . $url_pattern . '(\\s*(?:\\\\u005c|\\\\\\\\)*\\\\u0022)#i',
+				),
 				static function ( $m ) use ( &$count ) {
 					$url = str_replace( '\\/', '/', $m[2] );
 
@@ -723,8 +736,8 @@ if ( ! class_exists( 'Wdkit_Import_Navigation' ) ) {
 			);
 
 			return array(
-				'content' => $content,
-				'count'   => $count,
+				'content' => null === $scrubbed ? $content : $scrubbed,
+				'count'   => null === $scrubbed ? 0 : $count,
 			);
 		}
 	}

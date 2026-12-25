@@ -2,9 +2,9 @@
 name: wdesignkit-abilities
 description: >
   Complete guide to building with the WDesignKit MCP abilities (wdesignkit/,
-  nexter-blocks/, nexter/) — create, edit, duplicate, push, and import
-  widgets, templates, kits, and code snippets, and manage workspaces and
-  licences, correctly on the first try. Invoke this BEFORE calling any
+  nexter-blocks/, nexter/) — find, import, push, and manage widgets,
+  templates, kits, code snippets, and workspaces correctly on the first
+  try. Invoke this BEFORE calling any
   wdesignkit/ or nexter-blocks/* ability. Grounded in the full live ability
   catalog and verified tool specs.
 ---
@@ -14,6 +14,8 @@ description: >
 The user wants a working widget/template/site — deliver that outcome. Work quietly; only surface things that change what the user should expect (which builder, which page, whether something gets replaced). Never narrate ability internals.
 
 Unsure of an ability's fields? Pull its spec (`sprout-gateway-tool-spec`) before a one-shot or irreversible call. Call `wdesignkit/list-abilities` whenever an ability isn't covered here, its name is unclear, or the builder/action is ambiguous — it enumerates the live catalog so you never guess a name.
+
+This guide covers the abilities the free WDesignKit plugin registers. Creating or editing widget code, signing in, licence activation, snippet save/import/download, one-call full-kit import, white label, rollback, and database removal are not part of it; the separate WDesignKit Pro add-on adds abilities for them. If `list-abilities` shows a `wdesignkit/` ability this guide does not mention, read its description and spec before calling it. If an ability named elsewhere is missing, it is not installed on this site — say so and do the step in wp-admin instead; never guess a substitute.
 
 ## 🔴 NEXTER BLOCKS — DEDICATED ABILITIES ONLY
 
@@ -29,26 +31,25 @@ Applies to edits too — route even a small tweak through `add-tpgb-*`, then `ve
 
 - **Read before write.** Resolve names → ids/folders via the matching list/find/get ability first; never guess.
 - **Login before cloud.** Push, save-template, workspaces, licences, pro downloads need cloud login — `get-login-status` when unsure.
-- **`dry_run: true` before `confirm: true`** on any irreversible ability (`delete-widget`, `delete-workspace`, `delete-licence`, `delete-snippet`, `remove-template`, `replace-template`, `remove-database`, `reset-white-label`, `rollback`) whose target was matched by name rather than a locked-in id.
+- **`dry_run: true` before `confirm: true`** on any irreversible ability (`delete-widget`, `delete-workspace`, `delete-snippet`, `delete-snippet-everywhere`, `remove-template`, `replace-template`, `pull-widget`) whose target was matched by name rather than a locked-in id.
 - **Search before creating** — avoid near-duplicates. Widget names are unique per builder (letters, numbers, spaces, hyphens, underscores; max 64 chars).
 - **Verify with the real mechanism** (`widget-preview`, `nexter-blocks/verify-page`, a live render) before reporting done.
-- **Confirm with the user before:** switching the active theme, rollback, `remove-database execute`, `delete-template-builder`, entering credentials or a licence key, or acting across an ambiguous workspace.
+- **Confirm with the user before:** switching the active theme, `delete-template-builder`, or acting across an ambiguous workspace.
 - **Clean up** scratch pages/imports created for your own verification.
 - **A declined call is usually a safeguard** (duplicate widget_id, unknown category) — resolve the underlying question, don't route around it. Retry only transient failures, a bounded number of times.
 
 ## DISCOVERY & PREREQUISITES
 
-- **`wdesignkit/categories`** (list/manage) — every widget and template save needs an existing category; `list-categories` first, `manage-categories` to add one before create-widget/save-template are called.
+- **`wdesignkit/categories`** (list/manage) — every widget and template save needs an existing category; `list-categories` first, `manage-categories` to add one before save-template is called.
 - **`check-dependencies`** — gates widgets, pro presets, and pro code snippets alike. Run it before any create/import/download that targets a pro builder or pro asset, not just widgets.
-- **`wdesignkit/list-abilities`** — the live catalog; use it to resolve an unfamiliar or ambiguous ability name instead of guessing. Narrow it instead of reading all 95: `namespace` filters by the part before the `/`, `only_public: true` returns just the abilities exposed to external clients, `category: ""` widens to every category, and `fields: ["name","description"]` trims each entry so a discovery call stays cheap. Entries also carry `required_capability` — an extra WordPress capability that ability needs beyond `manage_options` (`rollback` → `update_plugins`, `remove-database` → `delete_plugins`). If one of those comes back `ability_invalid_permissions`, the logged-in user lacks the capability; do not retry, report it.
+- **`wdesignkit/list-abilities`** — the live catalog; use it to resolve an unfamiliar or ambiguous ability name instead of guessing. Narrow it instead of reading the whole catalog: `namespace` filters by the part before the `/`, `only_public: true` returns just the abilities exposed to external clients, `category: ""` widens to every category, and `fields: ["name","description"]` trims each entry so a discovery call stays cheap. Entries may also carry `required_capability` — an extra WordPress capability that ability needs beyond `manage_options`. If one comes back `ability_invalid_permissions`, the logged-in user lacks the capability; do not retry, report it.
 
 ## AUTH
 
 Cloud abilities (push, save-template, workspaces, licences, pro downloads) all require a session.
 
 - `get-login-status` — check first; returns state, email, token expiry, credits.
-- `login` (`remember_me: true` = 90-day session), `login-api-key`, `signup`, `forgot-password`, and the social flow (`get-social-login-url` → user authorises in popup → `social-login` with state).
-- **Credentials and licence keys always need the user's confirmation in chat first** — never enter them silently.
+- Not logged in? Ask the user to sign in to WDesignKit in wp-admin, then check again. Never ask for, type, or store their password or licence key.
 
 ## WIDGETS
 
@@ -61,29 +62,15 @@ Cloud abilities (push, save-template, workspaces, licences, pro downloads) all r
 | "Nexter", "TPGB", "Nexter Blocks" | `gutenberg` — Nexter rule above governs all page work |
 | "Bricks" | `bricks` — needs the Bricks theme active to display (see Themes) |
 
-Never guess the builder — ask if ambiguous. `convert-widget` returns the recommended manual workflow for moving between builders (each builder has its own architecture); set that expectation and follow it.
+Never guess the builder — ask if ambiguous.
 
-### Create → code → verify
+### Find → inspect → verify
 
 1. `list-widgets` + `check-dependencies` (ask the user to install anything missing from wp-admin)
-2. `create-widget(name, builder, description, icon, keywords)` — let it generate boilerplate; omit `php_code` here
-3. `get-widget` — read the real class name, hash, paths
-4. `validate-widget(php_code)` — validate PHP syntax, namespace rules, class naming, get_name(), and asset dependencies before writing
-5. `update-widget` with your real code (pass `validate: true` for inline pre-write validation)
-6. `sync-widget-code(builder, folder, direction="code_to_section")` — resync `section_data` from `php_code` to prevent control drift
-7. `widget-preview` to verify (Elementor / Gutenberg / gutenberg_core; other builders: activation status + live render)
+2. `get-widget` — read the real name, `widget_id`, folder and builder
+3. `widget-preview` to verify (Elementor / Gutenberg / gutenberg_core; other builders: activation status + live render)
 
-**create-widget contract:** `category` must already exist in `list-categories` (`manage-categories` to add). Returned `widget_id` = 8-char hash, never changes; use it with activate/deactivate, and `folder` with get/update. `cdn_js[]` / `cdn_css[]` for third-party libraries.
-
-**PHP rules (when providing php_code):** one class per file, global namespace with `use Elementor\...` imports; class name `Wdkit_{name_snake}_{hash}`; `get_name()` returns `wb-{hash}` (unique across widgets); `get_script_depends()` + `get_style_depends()` required — they load the widget's CSS/JS on the frontend. Bricks extends `\Bricks\Element`; Gutenberg calls `register_block_type()` on `init`. `section_data` is auto-parsed from `register_controls()` — only pass it to override. Run `validate-widget` before updating PHP and `sync-widget-code` after raw `update-widget` code edits.
-
-**JS rule (Elementor):** runs in `element_ready` scope — use `$scope[0].querySelector('...')`, no jQuery wrapper. Omit `js_code` when no JS is needed.
-
-**update-widget contract:** each provided code field replaces the ENTIRE file — send complete content from a fresh `get-widget` read. Omitted fields stay untouched. `name` also updates `get_title()` / `get_label()`; `version` also updates asset enqueue strings. Folder + widget_id never change.
-
-### Duplicate
-
-`duplicate-widget(builder, folder, new_name)` — fresh `widget_id`, cloud records stay with the original (push separately if the user wants the copy in their cloud library). If the copy has real code, immediately: rename the class to its own id, make `get_name()` / `$name` /block-name unique, repoint hardcoded asset paths. Skip for boilerplate-only copies.
+New widgets and code changes are made in the WDesignKit Widget Builder in wp-admin; send the user there for that. Returned `widget_id` = 8-char hash, never changes; use it with activate/deactivate, and `folder` with get.
 
 ### Activate / deactivate / delete
 
@@ -113,19 +100,18 @@ Activation abilities only flip load status — files untouched. Use `deactivate-
 - Search results (find-marketplace-templates, browse-kits) carry `match`: prefer title/category/tags/keywords hits; `some_words` results contain only some of the search words and `loose` ones none of them — if all are loose, say nothing matched. `other_plan_results` are matches from the other free/pro tier: show them separately with their real tier. `requires_license: true` means a Pro licence is needed; `plugin_license_ids` are licence products, not plugins to install.
 - When `browse-kits` returns `other_plan_results`, show them separately from `results` and label the opposite plan from `filters.other_plan_free_pro`; never imply those kits satisfy the user's free/pro filter.
 - Use only the ids and URLs these abilities return; never construct or guess them. A null `thumbnail` / `demo_url` / `public_url` means the cloud had none — leave it out.
-- Import the chosen one: page/section → `import-template(template_id = its id, editor = its builder)` (needs login; pro needs licence + `check-dependencies`). Kit → `import-full-kit(kit_id, templates = browse-kit-pages results)`. A kit id is not an importable template id.
+- Import the chosen one: page/section → `import-template(template_id = its id, editor = its builder)` (needs login; pro needs licence + `check-dependencies`). Kit → import each page from `browse-kit-pages` (see below). A kit id is not an importable template id.
 - `raw: true` is for backward compatibility only: find / browse-kit-pages add the cloud payload; browse-kits adds the legacy browse_kit kit list (its pre-results format).
 
-**Full kit import:** find the kit with `browse-kits` → get the page list with `browse-kit-pages` → import each page and insert its content (check payload shape before saving) → finish every page before reporting done → set homepage + site settings → verify each page renders. `import-full-kit` does all of this, but not always in one call: when it returns `restart: true` it has just installed the kit's plugins, which only load in a new request — call it again with the same arguments plus the returned `session_id`, until `restart` is false. `status: "partial"` means some items failed: retry once with `session_id`; if the same errors return, stop and tell the user. `needs_attention: true` means `errors` has something to report even on a finished import — `dependency_failed` is a plugin that could not be installed or activated — a failed download may clear on that one retry, but a Pro plugin without a licence, one that will not activate, or one this user may not install will not; `reimport_needed` (a plugin installed after its pages were saved, so they still lack its widgets) never clears by retrying.
+**Full kit import:** find the kit with `browse-kits` → get the page list with `browse-kit-pages` → `get-template-plugins` and `check-dependencies` for what the kit needs (ask the user to install anything missing from wp-admin; never install plugins yourself) → import each page and insert its content (check payload shape before saving) → finish every page before reporting done → set homepage + site settings → verify each page renders. For a one-step import with plugins, themes and site settings, point the user to the Kit Import screen in wp-admin, where they choose which plugins to install.
 
 ## CODE SNIPPETS
 
-Local snippets = `nxt-code-snippet` posts OR Nexter Pro file storage; `list-local-snippets` returns both with the `post_id` / `file_id` used by `get-snippet-info`, `save-snippet`, `update-snippet-details`.
+Local snippets = `nxt-code-snippet` posts OR Nexter Pro file storage; `list-local-snippets` returns both with the `post_id` / `file_id` used by `get-snippet-info`.
 
-- `browse-snippets` / `download-snippet` — marketplace (pro needs login + licence). `get-snippet-kit` — snippets inside a bundle.
-- `import-snippet(name, type, code, ...)` — import a snippet payload directly into the local site (no cloud login required; PHP snippets start deactivated for safety; duplicate names declined unless `overwrite: true`).
-- `save-snippet` — `stype:"new"` first upload, `"existing"` + `snippet_id` to update (check `get-existing-snippet` first so the cloud library stays clean).
-- `update-snippet-details` — local-only; follow with `save-snippet "existing"` to sync the cloud copy.
+- `browse-snippets` — marketplace listing. `get-snippet-kit` — snippets inside a bundle. `get-my-snippets` / `get-my-favourite-snippets` / `favourite-snippet` — the user's cloud library.
+- Adding a snippet to the site is done from the WDesignKit snippet screen in wp-admin; every imported snippet starts switched off, and turning it on is the site owner's call in Nexter.
+- `get-existing-snippet` — check the cloud library for a snippet before the user uploads a near-duplicate.
 - `delete-snippet` — cloud copy only (`confirm: true`); the local post/file stays.
 - `delete-snippet-everywhere(snippet_id|file_id|post_id|name, confirm: true)` — atomically deletes BOTH local storage (post/file) AND the cloud record in one call. Guarded with `confirm: true` and `dry_run: true`.
 
@@ -148,12 +134,8 @@ Only the active theme's content displays. Make sure the right theme is active fo
 ## ACCOUNT & LICENCES
 
 - `get-login-status` — state, email, token expiry, credits.
-- `login` (`remember_me: true` = 90-day session), `login-api-key`, `signup`, `forgot-password`, social flow (`get-social-login-url` → user authorises in popup → `social-login` with state). **Credentials and licence keys always need the user's confirmation in chat first.**
-- `licence-overview` (`refresh: true` for live credits) — check before a licence-gated action so you can tell the user what their plan covers. `sync-licence` after an upgrade/renewal. `activate-licence` / `delete-licence` (`confirm`). `logout` clears session + cached licence.
+- `licence-overview` (`refresh: true` for live credits) — check before a licence-gated action so you can tell the user what their plan covers. Signing in, activating or removing a licence, and signing out are done by the user in wp-admin.
 
-## PLUGIN SETTINGS & LIFECYCLE
+## PLUGIN SETTINGS
 
 - Toggles (`toggle-features-manager`, `toggle-widget-builders`, `toggle-design-templates`, `update-settings`): **only keys you pass change** — read the matching `get-*` first, touch only what was asked. Widgets missing everywhere? Check `get-widget-builders` — the builder toggle may simply be off.
-- White label: `set-white-label` (`plugin_name` required, fields merge) / `reset-white-label` (`confirm`, restores default branding).
-- `list-rollback-versions` → `rollback` (`confirm`) — installs a previous stable version; the way back is rolling forward. Confirm with the user first.
-- `remove-database` — `get` / `configure` / `execute` (`confirm` + `dry_run`). Treat `execute` as data deletion.

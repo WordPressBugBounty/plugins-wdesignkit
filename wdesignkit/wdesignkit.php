@@ -3,7 +3,7 @@
  * Plugin Name: WDesignKit – AI Website Builder with MCP & AI Widget Builder
  * Plugin URI: https://wdesignkit.com/
  * Description: 3000+ Elementor & Gutenberg Templates, AI Templates, AI Widget Builder, AI Code Snippets, MCP Workflow, Cloud Workspace & 220+ Widgets Library.
- * Version: 2.8.6
+ * Version: 2.9.0
  * Author: POSIMYTH
  * Author URI: https://posimyth.com/
  * Text Domain: wdesignkit
@@ -36,7 +36,7 @@ if ( version_compare( PHP_VERSION, '7.4', '<' ) ) {
 	return;
 }
 
-define( 'WDKIT_VERSION', '2.8.6' );
+define( 'WDKIT_VERSION', '2.9.0' );
 define( 'WDKIT_FILE', __FILE__ );
 define( 'WDKIT_PATH', plugin_dir_path( __FILE__ ) );
 define( 'WDKIT_PBNAME', plugin_basename( __FILE__ ) );
@@ -74,6 +74,9 @@ posimyth_sdk_register( WDKIT_PATH . 'includes/posimyth-sdk' );
 /* Cloud login storage (options, not transients) - shared by admin, import and abilities. */
 require_once WDKIT_PATH . 'includes/wdkit-auth-store.php';
 
+/* Shared input sanitizers (wdkit_sanitize_deep, wdkit_decode_json). */
+require_once WDKIT_PATH . 'includes/wdkit-sanitize.php';
+
 /**
  * Whether this install has been rebranded.
  *
@@ -89,19 +92,7 @@ require_once WDKIT_PATH . 'includes/wdkit-auth-store.php';
  * @return bool
  */
 function wdkit_posimyth_is_white_labelled() {
-	$label = get_option( 'wkit_white_label', array() );
-
-	if ( ! is_array( $label ) ) {
-		return false;
-	}
-
-	foreach ( array( 'plugin_name', 'plugin_desc', 'plugin_logo', 'developer_name', 'website_url' ) as $key ) {
-		if ( ! empty( $label[ $key ] ) && is_scalar( $label[ $key ] ) && '' !== trim( (string) $label[ $key ] ) ) {
-			return true;
-		}
-	}
-
-	return false;
+	return class_exists( 'Wdkit_Extension_Api' ) && Wdkit_Extension_Api::brand()['is_rebranded'];
 }
 
 add_action(
@@ -120,18 +111,21 @@ add_action(
 		 * Consent still governs collection: on a rebranded site, as on any other, nothing is sent
 		 * until someone turns the switch on.
 		 */
-		$wl_label = get_option( 'wkit_white_label', array() );
-		$wl_label = is_array( $wl_label ) ? $wl_label : array();
-		$wl_name  = ! empty( $wl_label['plugin_name'] ) && is_scalar( $wl_label['plugin_name'] ) ? trim( (string) $wl_label['plugin_name'] ) : '';
-		$wl_name  = '' !== $wl_name ? $wl_name : 'WDesignKit';
-		// help_link is the reseller's "hide POSIMYTH documentation links" switch — honoured here the
-		// same way the editor stylesheets honour it.
-		$wl_hide_docs = ! empty( $wl_label['help_link'] );
-		// "Hide all Plugin Updates related News?" — the reseller's switch for plugin-authored admin
-		// notices. The consent bar is one, so it is not registered at all when this is on. The tracker
-		// and the Settings panel's Data Sharing card are unaffected: consent can still be given there,
-		// it is simply never asked for unprompted on a rebranded dashboard.
-		$wl_hide_notice = ! empty( $wl_label['plugin_news'] );
+		// Branding comes from Wdkit_Extension_Api::brand() (an add-on may rebrand through the
+		// wdkit_branding filter). Read at priority 20, after WDesignKit fired wdkit_loaded at 10,
+		// so an add-on's filter is already registered.
+		$wl_brand = class_exists( 'Wdkit_Extension_Api' ) ? Wdkit_Extension_Api::brand() : array(
+			'plugin_name'  => 'WDesignKit',
+			'hide_docs'    => false,
+			'hide_notices' => false,
+		);
+		$wl_name  = $wl_brand['plugin_name'];
+		// hide_docs: "hide documentation links" — honoured here the same way the editor stylesheets honour it.
+		$wl_hide_docs = $wl_brand['hide_docs'];
+		// hide_notices: the switch for plugin-authored admin notices. The consent bar is one, so its
+		// banner is not shown when this is on. The tracker and the Settings panel's Data Sharing card
+		// are unaffected: consent can still be given there, it is simply never asked for unprompted.
+		$wl_hide_notice = $wl_brand['hide_notices'];
 
 		// Shared base already loaded by the SDK loader at priority 0; the subclass is ours alone.
 		require_once WDKIT_PATH . 'includes/posimyth-sdk/class-posimyth-tracker-wdk.php';
@@ -309,7 +303,10 @@ add_action(
 		require_once WDKIT_INCLUDES . 'admin/notices/class-wdkit-deactivate-survey.php';
 
 		new Posimyth_Deactivation_Survey( Wdkit_Deactivate_Survey::args() );
-	}
+	},
+	// After WDesignKit loads its classes and fires wdkit_loaded (plugins_loaded, 10), so the
+	// branding read above includes any add-on's wdkit_branding filter.
+	20
 );
 
 /**

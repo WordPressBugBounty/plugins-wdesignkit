@@ -175,6 +175,13 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 		private $attempted = array();
 
 		/**
+		 * Names of the plugins kit_dependencies() left out because nobody approved them.
+		 *
+		 * @var string[]
+		 */
+		private $unapproved_plugins = array();
+
+		/**
 		 * Session id this run belongs to.
 		 *
 		 * @var string
@@ -276,7 +283,13 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 				);
 			}
 
-			Wdkit_Import_Session::start( $this->session_id );
+			/* null: the session is gone or was replaced by a newer import of this kit. */
+			if ( null === Wdkit_Import_Session::start( $this->session_id ) ) {
+				return array(
+					'success' => false,
+					'session' => Wdkit_Import_Session::get( $this->session_id ),
+				);
+			}
 
 			$this->seed_ai_payloads();
 
@@ -375,6 +388,12 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 								'context'   => array(
 									'failed' => count( $failed_items ),
 									'items'  => self::STAGE_DEPENDENCIES === $stage ? self::dependency_problems( $result ) : array(),
+
+									/* The progress rows of this attempt, so the wizard can still list
+									 * which plugins installed and which did not: with no stage-level
+									 * result written below, Wdkit_Import_Wizard::plugin_rows() has
+									 * nothing else to read them from. */
+									'rows'   => ( self::STAGE_DEPENDENCIES === $stage && ! empty( $result['rows'] ) && is_array( $result['rows'] ) ) ? array_values( $result['rows'] ) : array(),
 								),
 							)
 						);
@@ -903,7 +922,7 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 		 * whole-site payload and a caller supplying per-template payloads reach an identical
 		 * merge. Nothing downstream needs to know which happened.
 		 *
-		 * Idempotent by construction: has_payload() means a resume does not rewrite files, so
+		 * Idempotent by construction: has_payload() means a resume does not rewrite stored payloads, so
 		 * an interrupted run keeps whatever it already had on disk.
 		 *
 		 * @return array{written:int,skipped:int}
@@ -1173,6 +1192,25 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 				);
 			}
 
+			/* Replaced by a newer import of this kit: neither run nor settle it. The wizard
+			 * refuses such a session up front; this covers a request that passed that check
+			 * just before the replacement. */
+			if ( Wdkit_Import_Session::is_superseded( $this->session_id ) ) {
+				return array(
+					'success'  => false,
+					'stage'    => $stage,
+					'complete' => false,
+					'result'   => null,
+					'error'    => array(
+						'code'      => 'session_superseded',
+						'message'   => __( 'This import was replaced by a newer import of this kit. Start the import again to use these choices.', 'wdesignkit' ),
+						'retryable' => false,
+						'skippable' => false,
+					),
+					'session'  => Wdkit_Import_Session::get( $this->session_id ),
+				);
+			}
+
 			/* Already done on a previous attempt — a refresh, or a double-fired effect. Still
 			 * settle the status: on a resume the later stages are already complete, so without
 			 * this the run never leaves `running` and the shutdown handler marks it
@@ -1192,7 +1230,23 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 				);
 			}
 
-			Wdkit_Import_Session::start( $this->session_id );
+			/* null: replaced between the check above and now (start() refuses it). */
+			if ( null === Wdkit_Import_Session::start( $this->session_id ) ) {
+				return array(
+					'success'  => false,
+					'stage'    => $stage,
+					'complete' => false,
+					'result'   => null,
+					'error'    => array(
+						'code'      => 'session_superseded',
+						'message'   => __( 'This import was replaced by a newer import of this kit. Start the import again to use these choices.', 'wdesignkit' ),
+						'retryable' => false,
+						'skippable' => false,
+					),
+					'session'  => Wdkit_Import_Session::get( $this->session_id ),
+				);
+			}
+
 			$this->seed_ai_payloads();
 			Wdkit_Import_Session::set_stage( $this->session_id, $stage );
 
@@ -1424,6 +1478,8 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 				);
 			}
 
+			$this->require_active_builder( (array) $installed['failed'] );
+
 			/* WDK-07: not blocking, but said out loud - the pages render in the active theme. */
 			$warnings = array();
 			if ( ! empty( $missing_theme ) ) {
@@ -1431,6 +1487,13 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 					/* translators: %s: theme slug(s). */
 					__( 'The kit\'s theme could not be installed or activated on this site, so the pages use your current theme. Install and activate it manually for the intended design: %s', 'wdesignkit' ),
 					implode( ', ', $missing_theme )
+				);
+			}
+			if ( ! empty( $this->unapproved_plugins ) ) {
+				$warnings[] = sprintf(
+					/* translators: %s: comma-separated plugin names. */
+					__( 'These plugins were not installed because you did not approve them. Pages that use them may not display correctly until you install and activate them: %s', 'wdesignkit' ),
+					implode( ', ', array_unique( $this->unapproved_plugins ) )
 				);
 			}
 			$installed['warnings'] = $warnings;
@@ -1540,13 +1603,85 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 		}
 
 		/**
-		 * Whether this kit uses The Plus Addons for Elementor (an Elementor kit that lists it
-		 * among its plugins). A Gutenberg kit, or one that never uses TPAE, is not affected by
-		 * TPAE pausing itself, so it must not be stopped for it.
+		 * Stop an Elementor kit when Elementor is still not active after the install stage.
 		 *
-		 * @param array $dependencies From kit_dependencies().
-		 * @return bool
+		 * Any other plugin that was not approved or not installed only degrades the pages. Without
+		 * the builder every single page fails, and it used to do so after this stage had already
+		 * shown a green tick, with a message that named no cause (ClickUp 14ynqxzrh8e).
+		 *
+		 * @param array $failed Failed items of the dependency install.
+		 * @return void
+		 * @throws Wdkit_Import_Exception When Elementor is not active.
 		 */
+		private function require_active_builder( $failed ) {
+			if ( ! isset( $this->context['builder'] ) || 'elementor' !== $this->context['builder'] ) {
+				return;
+			}
+
+			if ( ! function_exists( 'is_plugin_active' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/plugin.php';
+			}
+
+			if ( did_action( 'elementor/loaded' ) || is_plugin_active( 'elementor/elementor.php' ) ) {
+				return;
+			}
+
+			if ( file_exists( WP_PLUGIN_DIR . '/elementor/elementor.php' ) ) {
+				$message = __( 'This kit is built with Elementor, but Elementor is not active on this site. Activate it from Plugins > Installed Plugins, then use Retry.', 'wdesignkit' );
+			} else {
+				$message = __( 'This kit is built with Elementor, but Elementor is not installed on this site. Install and activate it from Plugins > Add Plugin, then use Retry.', 'wdesignkit' );
+			}
+
+			foreach ( $failed as $item ) {
+				$reason = is_array( $item ) && isset( $item['slug'], $item['message'] ) && 'elementor' === $item['slug']
+					? trim( wp_strip_all_tags( (string) $item['message'] ) )
+					: '';
+
+				if ( '' !== $reason ) {
+					$message .= ' (' . $reason . ')';
+					break;
+				}
+			}
+
+			throw new Wdkit_Import_Exception(
+				$message, // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- returned as JSON and rendered as text.
+				'builder_missing',
+				self::STAGE_DEPENDENCIES,
+				array( 'builder' => 'elementor' )
+			);
+		}
+
+		/**
+		 * The distinct reasons behind a content stage's failed items, at most two.
+		 *
+		 * @param array $failed Failed records of this slice.
+		 * @return string[]
+		 */
+		private function content_failure_reasons( $failed ) {
+			$session = Wdkit_Import_Session::get( $this->session_id );
+			$steps   = isset( $session['failed'] ) && is_array( $session['failed'] ) ? $session['failed'] : array();
+
+			/* Only the per-item records: the stage's own record is the generic text. */
+			foreach ( $steps as $step => $record ) {
+				if ( preg_match( '/^(page|post|product)_/', (string) $step ) ) {
+					$failed[] = $record;
+				}
+			}
+
+			$reasons = array();
+			foreach ( $failed as $item ) {
+				$reason = is_array( $item ) && isset( $item['message'] ) && is_scalar( $item['message'] )
+					? trim( wp_strip_all_tags( (string) $item['message'] ) )
+					: '';
+
+				if ( '' !== $reason ) {
+					$reasons[ $reason ] = rtrim( $reason, '.' ) . '.';
+				}
+			}
+
+			return array_slice( array_values( $reasons ), 0, 2 );
+		}
+
 		/**
 		 * A user-facing reason for a stage that ended with failed items.
 		 *
@@ -1555,7 +1690,8 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 		 * @return array { code, message, retryable, skippable }
 		 */
 		private function stage_incomplete_error( $stage, $failed ) {
-			$lines = array();
+			$lines   = array();
+			$message = '';
 			if ( self::STAGE_DEPENDENCIES === $stage ) {
 				foreach ( $failed as $item ) {
 					if ( ! is_array( $item ) || empty( $item['slug'] ) ) {
@@ -1576,9 +1712,23 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 				}
 			}
 
-			$message = empty( $lines )
-				? __( 'Some items in this stage did not import. Use Retry to try again, or Skip to continue.', 'wdesignkit' )
-				: implode( ' ', array_unique( $lines ) ) . ' ' . __( 'Use Retry to try again, or Skip to continue without it.', 'wdesignkit' );
+			if ( self::STAGE_CONTENT === $stage ) {
+				$reasons = $this->content_failure_reasons( $failed );
+
+				if ( ! empty( $reasons ) ) {
+					$message = sprintf(
+						/* translators: %s: reason(s) the items failed. */
+						__( 'Some items did not import: %s Use Retry to try again, or Skip to continue.', 'wdesignkit' ),
+						implode( ' ', $reasons )
+					);
+				}
+			}
+
+			if ( empty( $message ) ) {
+				$message = empty( $lines )
+					? __( 'Some items in this stage did not import. Use Retry to try again, or Skip to continue.', 'wdesignkit' )
+					: implode( ' ', array_unique( $lines ) ) . ' ' . __( 'Use Retry to try again, or Skip to continue without it.', 'wdesignkit' );
+			}
 
 			return array(
 				'code'      => 'stage_incomplete',
@@ -1588,6 +1738,14 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 			);
 		}
 
+		/**
+		 * Whether this kit uses The Plus Addons for Elementor (an Elementor kit that lists it
+		 * among its plugins). A Gutenberg kit, or one that never uses TPAE, is not affected by
+		 * TPAE pausing itself, so it must not be stopped for it.
+		 *
+		 * @param array $dependencies From kit_dependencies().
+		 * @return bool
+		 */
 		private function kit_needs_tpae( $dependencies ) {
 			if ( isset( $this->context['builder'] ) && 'gutenberg' === $this->context['builder'] ) {
 				return false;
@@ -1649,6 +1807,18 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 						'type'          => 'theme',
 					);
 				}
+			} else {
+				/* Toggle off: no theme is installed or activated. A kit template can list the
+				 * Nexter theme in its plugins_id, and that used to switch the active theme even
+				 * though the user had said no. */
+				$dependencies = array_values(
+					array_filter(
+						$dependencies,
+						function ( $dependency ) {
+							return ! ( is_array( $dependency ) && isset( $dependency['type'] ) && 'theme' === $dependency['type'] );
+						}
+					)
+				);
 			}
 
 			/* The builder the kit is written for.
@@ -1662,9 +1832,13 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 			 *
 			 * Gutenberg is skipped: it is WordPress core, so there is nothing to install. The
 			 * descriptor comes from the catalogue rather than being hardcoded here, so the
-			 * slug and file path stay whatever the catalogue says they are. */
+			 * slug and file path stay whatever the catalogue says they are.
+			 *
+			 * These are plugin ids (`p_id`). 1001 is the id of the Elementor BUILDER
+			 * (`plugin_builder`), and looking that up as a plugin never matched anything, so
+			 * Elementor was silently left out (ClickUp 14ynqxzrh8e). */
 			$builder_ids = array(
-				'elementor' => 1001,
+				'elementor' => 1003,
 			);
 
 			$kit_builder = isset( $this->context['builder'] ) ? (string) $this->context['builder'] : '';
@@ -1683,9 +1857,19 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 				if ( ! $have ) {
 					$entry = Wdkit_Import_Dependencies::builder_entry( $catalogue, $want );
 
-					if ( ! empty( $entry ) ) {
-						$dependencies[] = $entry;
-					}
+					/* The catalogue can come back empty (cloud unreachable when the wizard opened).
+					 * The builder is still needed, so fall back to its fixed WordPress.org descriptor
+					 * instead of silently leaving it out. */
+					$dependencies[] = ! empty( $entry )
+						? $entry
+						: array(
+							'p_id'          => 1003,
+							'plugin_name'   => 'Elementor',
+							'plugin_slug'   => 'elementor/elementor.php',
+							'original_slug' => 'elementor',
+							'freepro'       => '0',
+							'type'          => 'plugin',
+						);
 				}
 			}
 
@@ -1739,7 +1923,7 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 			 * and the "site already has posts" limit. */
 			$wants_posts = ! empty( $this->context['blog_post'] )
 				&& class_exists( 'Wdkit_Import_Posts' )
-				&& count( get_posts( array( 'post_type' => 'post', 'post_status' => 'any', 'numberposts' => Wdkit_Import_Posts::EXISTING_POST_LIMIT + 1, 'fields' => 'ids' ) ) ) <= Wdkit_Import_Posts::EXISTING_POST_LIMIT;
+				&& ! Wdkit_Import_Posts::over_existing_post_limit();
 
 			if ( $wants_posts ) {
 				$have_blocks = false;
@@ -1865,7 +2049,74 @@ if ( ! class_exists( 'Wdkit_Import_Runner' ) ) {
 			 */
 			$dependencies = apply_filters( 'wdkit_import_runner_dependencies', $dependencies, $this->context['kit_id'], $this->context );
 
-			return is_array( $dependencies ) ? $dependencies : array();
+			$dependencies = is_array( $dependencies ) ? $dependencies : array();
+
+			return $this->approved_dependencies( $dependencies );
+		}
+
+		/**
+		 * Drop every dependency the admin did not approve on the feature screen.
+		 *
+		 * WP.org review: a plugin is installed or activated only after the user's own action
+		 * for that plugin. The wizard lists each plugin the kit needs with its own checkbox
+		 * and sends the ticked slugs as `approved_plugins`, together with the plugins of the
+		 * optional feature switches the admin turned on. The context's `features` is not
+		 * trusted for this: it counts required cards as on, which would approve their plugins
+		 * without a tick. The theme has its own toggle. Anything else that is
+		 * not already active is left alone here, and reported as a warning so it is not
+		 * silently missing.
+		 *
+		 * A context without the list (a caller that never showed the screen) approved
+		 * nothing: only plugins that are already active are kept, the rest are reported.
+		 * The one exception is the programmatic `wdkit_create_full_site` entry point called
+		 * without a list, which marks its context `trust_kit_dependencies`.
+		 *
+		 * @param array[] $dependencies Resolved dependencies.
+		 * @return array[]
+		 */
+		private function approved_dependencies( $dependencies ) {
+			$this->unapproved_plugins = array();
+
+			$has_list = isset( $this->context['approved_plugins'] ) && is_array( $this->context['approved_plugins'] );
+
+			/* The programmatic full-site entry point, called without a list: its caller asked
+			 * for the whole kit, dependencies included (see Wdkit_Import_Bridge::build_context()). */
+			if ( ! $has_list && ! empty( $this->context['trust_kit_dependencies'] ) ) {
+				return $dependencies;
+			}
+
+			$approved = $has_list ? $this->context['approved_plugins'] : array();
+
+			$kept = array();
+
+			foreach ( $dependencies as $dependency ) {
+				if ( ! is_array( $dependency ) ) {
+					continue;
+				}
+
+				/* The theme is governed by its own toggle, already applied above. */
+				if ( isset( $dependency['type'] ) && 'theme' === $dependency['type'] ) {
+					$kept[] = $dependency;
+					continue;
+				}
+
+				$slug = ! empty( $dependency['original_slug'] ) ? (string) $dependency['original_slug'] : '';
+				if ( '' === $slug && ! empty( $dependency['plugin_slug'] ) ) {
+					$slug = dirname( (string) $dependency['plugin_slug'] );
+				}
+				$slug = sanitize_key( $slug );
+
+				/* Already active: nothing is installed or activated, and later checks (the
+				 * Elementor version gate) still need to see it. */
+				if ( in_array( $slug, $approved, true ) || Wdkit_Import_Dependencies::is_satisfied( $dependency ) ) {
+					$kept[] = $dependency;
+					continue;
+				}
+
+				$this->unapproved_plugins[] = ! empty( $dependency['plugin_name'] ) ? (string) $dependency['plugin_name'] : $slug;
+			}
+
+			return $kept;
 		}
 
 		/**

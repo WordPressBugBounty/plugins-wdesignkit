@@ -168,27 +168,8 @@ function wdkit_handle_kit_import_hook( array $output, array $args ): array {
 		$decoded         = json_decode( (string) $response['content'], true );
 
 		if ( $current_post_id && is_array( $decoded ) && ! empty( $decoded['custom_meta'] ) ) {
-			foreach ( $decoded['custom_meta'] as $meta_key => $meta_val ) {
-				$value = $meta_val[0] ?? null;
-				if ( is_string( $value ) && is_serialized( $value ) ) {
-					// allowed_classes => false: $value comes from the imported kit body, so a
-					// serialized object here would be instantiated and could fire a POP gadget
-					// chain in any loaded plugin or theme (CWE-502, ClickUp 86d41zauw).
-					//
-					// maybe_unserialize() CANNOT express this — WP core declares it as
-					// maybe_unserialize( $data ) and calls @unserialize( trim( $data ) ) with no
-					// options, so an options array passed to it is silently ignored and the object
-					// is still built. The is_serialized() check above already gates this call, so
-					// unserialize() direct is an exact drop-in. Legitimate values here are arrays
-					// (theme-builder conditions and similar); anything object-shaped is not.
-					$value = unserialize( $value, array( 'allowed_classes' => false ) );
-				}
-				if ( get_post_meta( $current_post_id, $meta_key, true ) === '' ) {
-					add_post_meta( $current_post_id, $meta_key, $value );
-				} else {
-					update_post_meta( $current_post_id, $meta_key, $value );
-				}
-			}
+			// Key allow-list, object-safe unserialize, kses and slashing: see wdkit_import_post_meta().
+			wdkit_import_post_meta( $current_post_id, $decoded['custom_meta'], true );
 		}
 	}
 
@@ -246,6 +227,9 @@ function wdkit_handle_kit_import_hook( array $output, array $args ): array {
  *   @type array    $plugin_catalogue  Catalogue the templates' plugins_id resolve against.
  *   @type array    $site_global       Site-level globals (container width, body background).
  *   @type bool     $allow_destructive_cleanup  Default false. Gates every permanent deletion.
+ *   @type string[] $approved_plugins  Plugin slugs the caller approves. Omit it to install every
+ *                                     plugin the kit needs, as this hook always has; pass a list
+ *                                     (even an empty one) and only those slugs are installed.
  * }
  * @return array{success:bool,message:string,site_url:string,home_page_id:int,shop_page_id:int,pages:array,steps:array,errors:array,session_id:string,status:string}
  */
@@ -390,7 +374,7 @@ function wdkit_kit_import_resolve_token(): string {
 /**
  * Ask the cloud whether a stored login token is still accepted.
  *
- * The site keeps its copy of the login for up to a year, but the cloud can stop accepting the
+ * The site keeps its copy of the login for up to 90 days, but the cloud can stop accepting the
  * token long before that (a logout or password change elsewhere blacklists it). The site then
  * still looks signed in, the person walks through the whole wizard, and the import fails at
  * "Importing Site Content" with "Login Error" after plugins are already installed (WDK-05).
@@ -477,6 +461,101 @@ function wdkit_forget_cloud_token( string $token ): void {
 			wdkit_auth_delete( (string) $key );
 		}
 	}
+}
+
+/**
+ * Ask the cloud whether it still accepts this site's own poll token.
+ *
+ * A site without a stored login fetches kit content with its poll token (Pro remote import, or
+ * a sandbox). The token stays stored after the site was removed from the account, and then
+ * every page is refused after the plugins and theme were installed. This makes the same
+ * request the page import makes, for a template that does not exist: the cloud checks the
+ * credential first, so nothing is imported or counted.
+ *
+ * @since 2.9.0
+ *
+ * @return string 'none' (no poll token), 'valid', 'rejected' or 'unknown' (no clear answer).
+ */
+function wdkit_cloud_site_state(): string {
+	$identity = wdkit_kit_import_with_site_identity( array() );
+
+	if ( empty( $identity['poll_token'] ) ) {
+		return 'none';
+	}
+
+	$response = wp_remote_post(
+		WDKIT_SERVER_API_URL . 'api/wp/import_template',
+		array(
+			'timeout' => 15,
+			'headers' => array( 'Accept' => 'application/json' ),
+			'body'    => array_merge( $identity, array( 'template_id' => 0 ) ),
+		)
+	);
+
+	if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
+		return 'unknown';
+	}
+
+	$body    = json_decode( (string) wp_remote_retrieve_body( $response ), true );
+	$message = is_array( $body ) && isset( $body['message'] ) && is_string( $body['message'] ) ? $body['message'] : '';
+
+	if ( 0 === strpos( $message, 'Login Error' ) || 'User Deactivated' === $message ) {
+		return 'rejected';
+	}
+
+	return 'Invalid Template' === $message ? 'valid' : 'unknown';
+}
+
+/**
+ * Whether the user has to log in to WDesignKit before a kit import can start.
+ *
+ * Asked before anything is installed or generated. When the cloud cannot be reached the answer
+ * is no: only a refusal, or a site with nothing to authenticate with, stops an import.
+ *
+ * @since 2.9.0
+ *
+ * @return bool
+ */
+function wdkit_kit_import_login_required(): bool {
+	$token    = wdkit_kit_import_resolve_token();
+	$state    = '' === $token ? 'none' : wdkit_cloud_login_state( $token );
+	$rejected = ( 'rejected' === $state );
+
+	/* The refused login is forgotten below, so a second click on Import would find no
+	 * login at all and go ahead. Remember the refusal for this user for a while. */
+	$refused_key = 'wdkit_login_refused_' . get_current_user_id();
+	if ( ! $rejected && 'none' === $state && get_transient( $refused_key ) ) {
+		$rejected = true;
+	}
+
+	/* Written before the login is forgotten: the import screen asks twice at the same time (its
+	 * AI check and the first stage), and the other request must not see a bare "no login". */
+	if ( $rejected ) {
+		set_transient( $refused_key, 1, 30 * MINUTE_IN_SECONDS );
+	}
+
+	/* A refused login is forgotten and the next stored one (another account on this
+	 * site) is tried, so one dead token does not hide a working login. Bounded: each
+	 * pass removes the token it rejected. */
+	for ( $attempt = 0; 'rejected' === $state && $attempt < 5; $attempt++ ) {
+		wdkit_forget_cloud_token( $token );
+		$token = wdkit_kit_import_resolve_token();
+		$state = '' === $token ? 'none' : wdkit_cloud_login_state( $token );
+	}
+
+	if ( 'valid' === $state ) {
+		delete_transient( $refused_key );
+	}
+
+	if ( 'none' !== $state ) {
+		return 'rejected' === $state;
+	}
+
+	/* No login left: the cloud refused the stored one (WDK-N1), or the site never had one while
+	 * the browser still looks signed in (ClickUp 14ynqxzrh8e). A site the cloud knows by its
+	 * own poll token (Pro remote import, sandbox) needs no login, as long as the cloud still
+	 * accepts that token. */
+	return $rejected || in_array( wdkit_cloud_site_state(), array( 'none', 'rejected' ), true );
 }
 
 /**

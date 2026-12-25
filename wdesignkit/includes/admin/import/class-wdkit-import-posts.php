@@ -458,6 +458,10 @@ if ( ! class_exists( 'Wdkit_Import_Posts' ) ) {
 
 			// If cloud call succeeded with posts, cache and return
 			if ( is_array( $doc ) && ! empty( $doc['posts'] ) ) {
+				/* Cloud-generated records: post titles, category and tag names are plain text.
+				 * Posts already went through normalize_post(); categories/tags have not. */
+				$doc = wdkit_sanitize_deep( $doc, 'sanitize_text_field' );
+
 				if ( '' !== $session_id ) {
 					set_transient( 'wdkit_ai_posts_' . $session_id, $doc, HOUR_IN_SECONDS );
 				}
@@ -984,6 +988,32 @@ if ( ! class_exists( 'Wdkit_Import_Posts' ) ) {
 			}
 
 			return array_values( array_unique( $ids ) );
+		}
+
+		/**
+		 * Whether the site already has more posts (any status) than EXISTING_POST_LIMIT.
+		 *
+		 * The runner's dependency stage reads this to decide whether to install Nexter Blocks
+		 * for the post kit, and the wizard reads the same answer (wdkitData.post_limit_reached)
+		 * to decide whether to list that plugin while it installs. One rule in one place, so
+		 * the progress preview never shows a plugin the runner then skips.
+		 *
+		 * Not existing_post_count(): that is the post import's own gate (published only, and it
+		 * excludes the run's own posts), and the dependency stage has always counted this way.
+		 *
+		 * @return bool
+		 */
+		public static function over_existing_post_limit() {
+			$ids = get_posts(
+				array(
+					'post_type'   => 'post',
+					'post_status' => 'any',
+					'numberposts' => self::EXISTING_POST_LIMIT + 1,
+					'fields'      => 'ids',
+				)
+			);
+
+			return count( (array) $ids ) > self::EXISTING_POST_LIMIT;
 		}
 
 		/**

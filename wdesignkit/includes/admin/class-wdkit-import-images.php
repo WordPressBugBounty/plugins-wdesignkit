@@ -914,13 +914,11 @@ if ( ! class_exists( 'Wdkit_Import_Images' ) ) {
 				return $attachment;
 			}
 
-			// On REST requests.
+			// On REST requests. Only image.php is needed: is_image_payload() above admits images
+			// alone, so wp_generate_attachment_metadata() never reaches its video/audio branch
+			// (the only part that calls into wp-admin/includes/media.php).
 			if ( ! function_exists( 'wp_generate_attachment_metadata' ) ) {
-				require_once ABSPATH . '/wp-admin/includes/image.php';
-			}
-
-			if ( ! function_exists( 'wp_read_video_metadata' ) ) {
-				require_once ABSPATH . '/wp-admin/includes/media.php';
+				require_once ABSPATH . 'wp-admin/includes/image.php';
 			}
 
 			wp_update_attachment_metadata( $post_id, wp_generate_attachment_metadata( $post_id, $upload_data['file'] ) );

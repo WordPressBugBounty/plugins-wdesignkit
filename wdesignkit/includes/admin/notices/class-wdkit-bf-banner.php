@@ -87,11 +87,9 @@ if ( ! class_exists( 'Wdkit_Blackfriday_Banner' ) ) {
 		private function wdkit_has_pro_license() {
 			// White label active (a custom plugin name is saved), or its plugin news hidden:
 			// a WDesignKit-branded sale banner would undo the white label.
-			$white_label = get_option( 'wkit_white_label', false );
-			if ( ! empty( $white_label ) && is_array( $white_label ) ) {
-				if ( ! empty( $white_label['plugin_name'] ) || ! empty( $white_label['plugin_news'] ) ) {
-					return true;
-				}
+			$brand = \Wdkit_Extension_Api::brand();
+			if ( $brand['is_rebranded'] || $brand['hide_notices'] ) {
+				return true;
 			}
 
 			// Check for WDesignKit Pro license.

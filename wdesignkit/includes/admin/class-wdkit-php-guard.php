@@ -4,12 +4,15 @@
  *
  * The Widget Builder writes generated PHP into wp-content/uploads and the
  * builder loaders require_once those files on every request. That makes the
- * write path — not the browser — the only place where a control can actually be
- * enforced, so every check the PHP Editor relies on lives here:
+ * write path — not the browser — the place where the checks are enforced:
  *
- *   - can_edit_php()  who is allowed to author PHP at all
- *   - lint()          the file parses, so it can never fatal at require_once time
- *   - scan()          no code-execution primitives reached the file
+ *   - lint()                     the file parses (in memory, no shell, no temp file)
+ *   - scan()                     no code-execution primitives reached the file
+ *   - check_generated_profile()  the file contains only what the generators emit
+ *
+ * Hand-written widget PHP (the PHP Editor) is not part of WDesignKit; saves
+ * that carry it are refused unless an add-on accepts them through the
+ * wdkit_authored_widget_files filter.
  *
  * @link       https://posimyth.com/
  * @since      2.6.4
@@ -30,56 +33,12 @@ if ( ! class_exists( 'Wdkit_Php_Guard' ) ) {
 	/**
 	 * Validates and gates widget PHP before it is written to disk.
 	 *
-	 * Error contract: every check returns WP_Error on failure and null (or true,
-	 * for can_edit_php) on success. Callers convert that to whatever JSON envelope
-	 * their boundary already uses — the AJAX handlers to
-	 * { success, message, description }, the abilities to { success, message } —
-	 * so there is one internal contract and no new wire format.
+	 * Error contract: every check returns WP_Error on failure and null on
+	 * success. Callers convert that to the JSON envelope their boundary already
+	 * uses ({ success, message, description }).
 	 *
-	 * On the exec() asymmetry: this class shells out (`php -l`) while
-	 * forbidding widget code from doing the same. That is deliberate, not an
-	 * oversight. The two are different trust levels — the arguments here are a
-	 * binary path this class resolved itself and a temp file it just wrote, both
-	 * passed through escapeshellarg(), with no caller-controlled component
-	 * anywhere. Widget code, by contrast, is arbitrary author input. Linting is
-	 * also the one job that genuinely requires PHP's own parser: the alternative
-	 * is guessing at syntax with regexes, which is exactly the approach this class
-	 * replaced. If exec() is unavailable, lint() falls back to
-	 * token_get_all( TOKEN_PARSE ), which parses without executing.
-	 *
-	 * Scope: widget PHP only. Code snippets are deliberately NOT routed through
-	 * this class, and the asymmetry is intentional rather than an omission.
-	 *
-	 *  - Snippets are Nexter's execution path, not ours. WDesignKit stores and
-	 *    syncs them; Nexter_Builder_Code_Snippets_Executor::nexter_run_eval()
-	 *    runs them, and Nexter validates on its own save with token_get_all()
-	 *    plus `php -l`, disabling a snippet that fails rather than storing it
-	 *    broken, with a ParseError catch around the eval() as a backstop. Adding
-	 *    a second, different verdict on this side would not add a check; it would
-	 *    add a way for the two to disagree about the same string.
-	 *  - The blocklist is wrong for snippets by design. scan() rejects include,
-	 *    require, eval and the shell family because a widget template has no
-	 *    business calling them. A code-snippets feature exists precisely so an
-	 *    administrator can, and applying BLOCKED_CALLS there would stop
-	 *    legitimate snippets from saving.
-	 *  - The import path already fails safe: wdesignkit-import-snippet.php forces
-	 *    every imported PHP snippet to draft regardless of the requested status,
-	 *    so nothing WDesignKit writes executes until a human activates it in
-	 *    Nexter, where Nexter's own validation applies.
-	 *  - Authorisation is Nexter's too, for the same reason. The capability,
-	 *    multisite and DISALLOW_FILE_EDIT rules in can_edit_php() gate the surface
-	 *    WDesignKit owns and executes — widget PHP. Snippets are authored, stored
-	 *    and run through Nexter's own code-snippet feature, which enforces its own
-	 *    access policy; WDesignKit's snippet abilities are a storage/sync conduit
-	 *    into Nexter's post meta. Bolting can_edit_php() onto only the WDesignKit
-	 *    entry point would create a split gate — a snippet saved through Nexter's
-	 *    UI would follow one policy and the same snippet saved through a WDesignKit
-	 *    ability another — which is worse than a single clear owner. If snippet
-	 *    editing must honour DISALLOW_FILE_EDIT or a stricter capability, that
-	 *    belongs in Nexter, where every snippet entry point passes through it.
-	 *
-	 * If snippets ever move to a WDesignKit-owned execution path, that decision
-	 * changes and this class becomes the right gate for them too.
+	 * Linting is in memory only (token_get_all with TOKEN_PARSE). Nothing here
+	 * writes a temporary file or runs a shell command.
 	 *
 	 * @since 2.6.4
 	 */
@@ -337,14 +296,6 @@ if ( ! class_exists( 'Wdkit_Php_Guard' ) ) {
 		const INSPECT_CACHE_TTL = 300;
 
 		/**
-		 * Cached CLI binary path. Null = not resolved yet, false = unavailable.
-		 *
-		 * @since 2.6.4
-		 * @var string|false|null
-		 */
-		private static $php_binary = null;
-
-		/**
 		 * Drop any cached copy of a freshly written PHP file.
 		 *
 		 * Widget PHP is written at runtime and then pulled in with require_once by
@@ -449,92 +400,6 @@ if ( ! class_exists( 'Wdkit_Php_Guard' ) ) {
 			// autoload off — see the orphaned-transient cleanup in
 			// class-wdkit-wdesignkit.php for why that matters here.
 			update_option( self::WRITE_LOG_OPTION, $log, false );
-		}
-
-		/**
-		 * May the current user author PHP that this site will execute?
-		 *
-		 * Security only — there is no licence check: the PHP Editor is free.
-		 *
-		 * DISALLOW_FILE_EDIT is honoured by default. It is WordPress's standard
-		 * signal that no administrator may edit executable code through the admin
-		 * UI — core uses it to remove the theme and plugin editors — and a
-		 * manage_options admin who cannot edit wp-config cannot lift it. Ignoring
-		 * it would hand that user an arbitrary-PHP path the site owner had
-		 * deliberately closed, so the safe default is to respect it.
-		 *
-		 * Managed hosts (WP Engine, Kinsta, Flywheel, Pantheon) set it as blanket
-		 * hardening, and a site that still wants the PHP Editor there opts back in
-		 * with one line rather than opting out — a security default must fail
-		 * closed:
-		 *
-		 *     add_filter( 'wdkit_allow_php_when_file_edit_disabled', '__return_true' );
-		 *
-		 * The multisite rule stays: manage_options is held by every sub-site
-		 * administrator, who is deliberately not permitted to run code, so that
-		 * one is a genuine privilege boundary rather than a policy preference.
-		 *
-		 * This is a guard-rail on WHO may author PHP, not a sandbox on WHAT the
-		 * PHP may do. Authored code runs with the site's full WordPress/PHP
-		 * privileges; the feature is for trusted administrators only.
-		 *
-		 * @since 2.6.4
-		 *
-		 * @return true|WP_Error True when allowed, otherwise why not.
-		 */
-		public static function can_edit_php() {
-			$allowed = true;
-
-			if ( ! current_user_can( 'manage_options' ) ) {
-				$allowed = new WP_Error(
-					'wdkit_php_forbidden',
-					__( 'You do not have permission to edit widget PHP.', 'wdesignkit' )
-				);
-			} elseif ( is_multisite() && ! is_super_admin() ) {
-				$allowed = new WP_Error(
-					'wdkit_php_multisite',
-					__( 'Only network administrators can edit widget PHP on a multisite installation.', 'wdesignkit' )
-				);
-			} elseif ( defined( 'DISALLOW_FILE_EDIT' ) && DISALLOW_FILE_EDIT
-				&& ! apply_filters( 'wdkit_allow_php_when_file_edit_disabled', false ) ) {
-				/**
-				 * Filters whether the PHP Editor stays available when the site has
-				 * set DISALLOW_FILE_EDIT.
-				 *
-				 * Default false: the constant is respected and PHP editing is
-				 * denied. Return true to opt back in — for a managed host that
-				 * sets the constant as blanket policy but still wants the feature.
-				 *
-				 * @since 2.6.4
-				 *
-				 * @param bool $allow Whether to permit PHP editing despite the constant.
-				 */
-				$allowed = new WP_Error(
-					'wdkit_php_file_edit_disabled',
-					__( 'Widget PHP editing is disabled because this site sets DISALLOW_FILE_EDIT. A site owner can re-enable it with the wdkit_allow_php_when_file_edit_disabled filter.', 'wdesignkit' )
-				);
-			}
-
-			/**
-			 * Filters whether the current user may author widget PHP.
-			 *
-			 * Runs last so it can both grant and revoke. Return true to allow, or
-			 * a WP_Error (or a string, which is wrapped) to deny. This is the
-			 * site-wide kill switch and always has the final word.
-			 *
-			 * @since 2.6.4
-			 *
-			 * @param true|WP_Error $allowed True when allowed, else why not.
-			 */
-			$allowed = apply_filters( 'wdkit_can_edit_php', $allowed );
-
-			// A filter may hand back a bare string; normalise so every caller can
-			// rely on is_wp_error() alone.
-			if ( is_string( $allowed ) && '' !== $allowed ) {
-				return new WP_Error( 'wdkit_php_forbidden', $allowed );
-			}
-
-			return true === $allowed ? true : $allowed;
 		}
 
 		/**
@@ -663,6 +528,24 @@ if ( ! class_exists( 'Wdkit_Php_Guard' ) ) {
 		}
 
 		/**
+		 * Is the widget set to the PHP Editor, whatever its pane holds?
+		 *
+		 * Only ever use this to send a save to the PHP Editor add-on, never to
+		 * let one skip it: the caller controls the flag.
+		 *
+		 * @since 2.9.0
+		 *
+		 * @param string $json_file Raw widget JSON.
+		 *
+		 * @return bool
+		 */
+		public static function json_uses_php_editor( $json_file ) {
+			$decoded = is_string( $json_file ) ? json_decode( $json_file, true ) : null;
+
+			return isset( $decoded['widget_data']['widgetdata']['editor'] ) && 'php' === $decoded['widget_data']['widgetdata']['editor'];
+		}
+
+		/**
 		 * Is this save authoring, changing or removing widget PHP?
 		 *
 		 * Both sides matter. The incoming JSON catches PHP being added, and the
@@ -707,88 +590,6 @@ if ( ! class_exists( 'Wdkit_Php_Guard' ) ) {
 			$code = preg_replace( '#^\s*(//|\#).*$#m', '', (string) $code );
 
 			return trim( (string) $code );
-		}
-
-		/**
-		 * Resolve a PHP CLI binary usable with the -l lint flag.
-		 *
-		 * PHP_BINARY is php-fpm or php-cgi under most web SAPIs and neither
-		 * supports -l, so a sibling `php` is preferred before falling back to
-		 * asking the shell.
-		 *
-		 * @since 2.6.4
-		 *
-		 * @return string|false Path, or false when no CLI binary is available.
-		 */
-		private static function php_binary() {
-			if ( null !== self::$php_binary ) {
-				return self::$php_binary;
-			}
-
-			/**
-			 * Persist the answer across requests, not just within one.
-			 *
-			 * Under Apache mod_php PHP_BINARY is an empty string, so every branch
-			 * below fails and resolution always reached a `which php` shell-out (since removed) — on a
-			 * host with a long or network-mounted PATH that is milliseconds, paid
-			 * again on every request that lints.
-			 *
-			 * Keyed on PHP_VERSION and the SAPI so a PHP upgrade, or the same site
-			 * being reached through a different SAPI, resolves afresh rather than
-			 * inheriting a path that may no longer exist. A stored path is still
-			 * is_file()-checked before use, so a host that moves its binary
-			 * mid-TTL re-resolves instead of handing back something broken.
-			 */
-			$cache_key = 'wdkit_php_bin_' . md5( PHP_VERSION . '|' . php_sapi_name() );
-			$cached    = get_transient( $cache_key );
-
-			// An empty string is the stored form of "no CLI binary here". Distinct
-			// from get_transient()'s false, which means the key is simply absent.
-			if ( '' === $cached ) {
-				self::$php_binary = false;
-
-				return false;
-			}
-
-			if ( is_string( $cached ) && '' !== $cached && is_file( $cached ) ) {
-				self::$php_binary = $cached;
-
-				return $cached;
-			}
-
-			self::$php_binary = false;
-
-			$bin = defined( 'PHP_BINARY' ) ? PHP_BINARY : '';
-
-			if ( $bin && stripos( $bin, 'php-cgi.exe' ) !== false ) {
-				$candidate = str_replace( 'php-cgi.exe', 'php.exe', $bin );
-
-				if ( is_file( $candidate ) ) {
-					self::$php_binary = $candidate;
-				}
-			} elseif ( $bin && preg_match( '/(php-fpm|php-cgi)(\.\d+)?$/', basename( $bin ) ) ) {
-				$candidate = dirname( $bin ) . '/php';
-
-				if ( is_file( $candidate ) ) {
-					self::$php_binary = $candidate;
-				}
-			} elseif ( $bin && is_file( $bin ) ) {
-				self::$php_binary = $bin;
-			}
-
-			// No `which php` shell-out: PHP_BINARY (and its CLI sibling above) is the only
-			// source. Without one, lint() falls back to the in-process tokenizer.
-
-			// A negative result is cached too, for a shorter window: without it a
-			// host with no CLI binary shells out on every single lint forever. The
-			// hour means a host that installs one is picked up soon enough.
-			set_transient(
-				$cache_key,
-				self::$php_binary ? self::$php_binary : '',
-				self::$php_binary ? DAY_IN_SECONDS : HOUR_IN_SECONDS
-			);
-
-			return self::$php_binary;
 		}
 
 		/**
@@ -987,30 +788,6 @@ if ( ! class_exists( 'Wdkit_Php_Guard' ) ) {
 		}
 
 		/**
-		 * Is a function listed in disable_functions?
-		 *
-		 * function_exists() still returns true for disabled functions on some
-		 * builds, so calling one would emit a warning instead of failing over.
-		 *
-		 * @since 2.6.4
-		 *
-		 * @param string $name Function name.
-		 *
-		 * @return bool
-		 */
-		private static function is_function_disabled( $name ) {
-			$disabled = (string) ini_get( 'disable_functions' );
-
-			if ( '' === $disabled ) {
-				return false;
-			}
-
-			$list = array_map( 'trim', explode( ',', strtolower( $disabled ) ) );
-
-			return in_array( strtolower( $name ), $list, true );
-		}
-
-		/**
 		 * Check that PHP source parses.
 		 *
 		 * Parse errors are compile-time failures: a try/catch inside render()
@@ -1036,94 +813,8 @@ if ( ! class_exists( 'Wdkit_Php_Guard' ) ) {
 				$code = '<?php ' . $code;
 			}
 
-			/**
-			 * Tokenizer first, as a fast reject — not as a replacement.
-			 *
-			 * token_get_all( TOKEN_PARSE ) runs the real parser in-process for a
-			 * fraction of the cost of forking `php -l`: measured here at 0.05 ms
-			 * against 60 ms, because the subprocess cost is process startup and is
-			 * therefore flat in file size. Rejecting here means a user iterating on
-			 * a syntax error — the common case, and the one that gets retried most —
-			 * never pays for a fork at all.
-			 *
-			 * It cannot be the only check. TOKEN_PARSE raises ParseError for syntax
-			 * errors but says nothing about compile errors that the parser accepts
-			 * and the compiler rejects. Two verified examples:
-			 *
-			 *     foo( a: 1, 2 );                              // positional after named
-			 *     switch ( 1 ) { default: break; default: ; }   // two default clauses
-			 *
-			 * `php -l` reports both as fatal; TOKEN_PARSE throws nothing. Either one
-			 * written to disk is a site-wide fatal, since the builder loaders
-			 * require_once these files on every request and no try/catch inside
-			 * render() can contain a compile error. So valid-looking code still goes
-			 * to the CLI for the stricter verdict; only the cost of the failing case
-			 * is removed.
-			 */
-			$tokenized = self::lint_with_tokenizer( $code );
-
-			// "No tokenizer on this server" is not a verdict about the code — it has
-			// to fall through so a host without ext/tokenizer still gets linted by
-			// the CLI, and only reports the failure if that is missing too.
-			if ( is_wp_error( $tokenized ) && 'wdkit_php_no_validator' !== $tokenized->get_error_code() ) {
-				return $tokenized;
-			}
-
-			$binary = self::php_binary();
-
-			if ( $binary && function_exists( 'exec' ) && ! self::is_function_disabled( 'exec' ) ) {
-				$result = self::lint_with_cli( $binary, $code );
-
-				// A WP_Error or null is a verdict; false means the lint could not be
-				// performed, so keep the tokenizer's verdict instead.
-				if ( false !== $result ) {
-					return $result;
-				}
-			}
-
-			return $tokenized;
-		}
-
-		/**
-		 * Lint via `php -l` in a throwaway file.
-		 *
-		 * @since 2.6.4
-		 *
-		 * @param string $binary Path to the PHP CLI binary.
-		 * @param string $code   PHP source.
-		 *
-		 * @return WP_Error|null|false Error, null when valid, false when the
-		 *                             lint could not be performed at all.
-		 */
-		private static function lint_with_cli( $binary, $code ) {
-			$temp_file = tempnam( sys_get_temp_dir(), 'wdkit_lint_' );
-
-			if ( ! $temp_file ) {
-				return false;
-			}
-
-			try {
-				if ( false === file_put_contents( $temp_file, $code ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
-					return false;
-				}
-
-				$output = array();
-				$status = 0;
-
-				@exec( escapeshellarg( $binary ) . ' -l ' . escapeshellarg( $temp_file ) . ' 2>&1', $output, $status ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.PHP.DiscouragedPHPFunctions.system_calls_exec
-
-				if ( 0 === $status ) {
-					return null;
-				}
-
-				return self::clean_lint_message( implode( "\n", $output ), $temp_file );
-			} finally {
-				// Always remove the temp file: it holds the user's source, and
-				// the early returns above used to leak one per failed request.
-				if ( is_file( $temp_file ) ) {
-					@unlink( $temp_file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.unlink_unlink
-				}
-			}
+			// In-memory parse only: no temp file and no shell, the plugin never runs `php -l`.
+			return self::lint_with_tokenizer( $code );
 		}
 
 		/**
@@ -1197,41 +888,6 @@ if ( ! class_exists( 'Wdkit_Php_Guard' ) ) {
 				&& '(' === $flat[ $j - 3 ]['text']
 				&& 'defined' === self::normalise_call_name( $flat[ $j - 4 ]['text'] )
 				&& '!' === $flat[ $j - 5 ]['text'];
-		}
-
-		/**
-		 * Normalise linter output into one line, without the temp path.
-		 *
-		 * The raw `php -l` text names the file it linted, which used to be
-		 * echoed straight back to the browser.
-		 *
-		 * @since 2.6.4
-		 *
-		 * @param string $message   Raw linter output.
-		 * @param string $temp_file Temp file path to redact.
-		 *
-		 * @return WP_Error
-		 */
-		private static function clean_lint_message( $message, $temp_file ) {
-			if ( preg_match( '/(?:Parse|Fatal) error:\s+(.+?)\s+(?:in\s+\S+\s+)?on line (\d+)/', $message, $m ) ) {
-				return new WP_Error(
-					'wdkit_php_parse_error',
-					sprintf(
-						/* translators: 1: error message, 2: line number */
-						__( 'Parse error: %1$s on line %2$d', 'wdesignkit' ),
-						trim( $m[1] ),
-						(int) $m[2]
-					)
-				);
-			}
-
-			$message = str_replace( array( $temp_file, dirname( $temp_file ) ), '', $message );
-			$message = trim( preg_replace( '/\s+/', ' ', $message ) );
-
-			return new WP_Error(
-				'wdkit_php_parse_error',
-				'' !== $message ? $message : __( 'PHP could not be validated.', 'wdesignkit' )
-			);
 		}
 
 		/**
@@ -1507,95 +1163,6 @@ if ( ! class_exists( 'Wdkit_Php_Guard' ) ) {
 		}
 
 		/**
-		 * Is this refusal about the caller's permissions rather than their code?
-		 *
-		 * Callers phrase the two differently: "the PHP was rejected: %s" is right
-		 * for a parse error or a blocked call, and wrong for "you need a Pro
-		 * licence", which is already a complete sentence and says nothing about the
-		 * code. Lives here so the list of authorisation codes has one home instead
-		 * of a copy in every ability.
-		 *
-		 * @since 2.6.4
-		 *
-		 * @param WP_Error $error Error returned by gate_php_write().
-		 *
-		 * @return bool
-		 */
-		public static function is_authz_error( $error ) {
-			if ( ! is_wp_error( $error ) ) {
-				return false;
-			}
-
-			return in_array(
-				$error->get_error_code(),
-				array( 'wdkit_php_forbidden', 'wdkit_php_multisite', 'wdkit_php_pro_required' ),
-				true
-			);
-		}
-
-		/**
-		 * The single gate every path that writes caller-authored PHP should call.
-		 *
-		 * Capability and code inspection in one place, in that order, so a new
-		 * write path inherits both instead of picking up whichever the author
-		 * remembered. Sync (regenerates register_controls() from the widget's own
-		 * stored section_data) is not authoring and is deliberately not gated here.
-		 *
-		 * @since 2.6.4
-		 *
-		 * @param string $code              PHP about to be written.
-		 * @param string $existing_php_path Optional. Unused since the PHP Editor
-		 *                                  became free; kept for callers. Default ''.
-		 *
-		 * @return WP_Error|null Null when the write may proceed, else why not.
-		 */
-		public static function gate_php_write( $code, $existing_php_path = '' ) {
-			$allowed = self::can_edit_php();
-
-			if ( is_wp_error( $allowed ) ) {
-				return $allowed;
-			}
-
-			return self::inspect( $code );
-		}
-
-		/**
-		 * Gate for writing a widget JSON that carries hand-written PHP to disk.
-		 *
-		 * The import, pull and download abilities write the widget JSON without
-		 * generating its .php. The builder's next save then generates and runs that
-		 * PHP, so a user who may not edit PHP must not be able to bring it in this
-		 * way. Refusing the JSON here closes that path at its source.
-		 *
-		 * @since 2.7.2
-		 *
-		 * @param array|string $widget_json Decoded or raw widget JSON.
-		 *
-		 * @return WP_Error|null Null when the write may proceed, else why not.
-		 */
-		public static function gate_php_json_import( $widget_json ) {
-			// Read the pane straight from an array: re-encoding can fail on bad
-			// UTF-8, and a false there would let the PHP through unchecked.
-			if ( is_array( $widget_json ) ) {
-				$php = isset( $widget_json['Editor_data']['php'] ) ? $widget_json['Editor_data']['php'] : '';
-
-				if ( '' === self::strip_php_noise( is_scalar( $php ) ? (string) $php : 'x' ) ) {
-					return null;
-				}
-			} elseif ( ! self::json_has_authored_php( $widget_json ) ) {
-				return null;
-			}
-
-			$allowed = self::can_edit_php();
-
-			if ( is_wp_error( $allowed ) ) {
-				return $allowed;
-			}
-
-			return null;
-		}
-
-		/**
 		 * Full check applied before PHP is written to disk.
 		 *
 		 * A pass is memoised against a hash of the exact bytes, because the builder
@@ -1605,10 +1172,8 @@ if ( ! class_exists( 'Wdkit_Php_Guard' ) ) {
 		 *
 		 * Safe to memoise because this is a pure function of the code: lint() parses
 		 * it and scan() matches it against a static blocklist. Nothing here consults
-		 * the user, the licence or the request. The authorisation checks that do —
-		 * can_edit_php() — is deliberately outside this method and are
-		 * never cached, so the write path still re-authorises every save even when
-		 * the verdict on the bytes is reused.
+		 * the user, the licence or the request; authorisation is checked by the
+		 * caller on every save and never cached.
 		 *
 		 * The key carries WDKIT_VERSION, so an update that changes the blocklist or
 		 * the linter invalidates every stored verdict rather than trusting one made
@@ -1645,216 +1210,6 @@ if ( ! class_exists( 'Wdkit_Php_Guard' ) ) {
 			set_transient( $key, 'ok', self::INSPECT_CACHE_TTL );
 
 			return null;
-		}
-
-		/**
-		 * Check the PHP Editor pane the way it actually runs: inside render().
-		 *
-		 * inspect() looks at a whole file, which is right for the generated widget
-		 * but wrong for the pane on its own: linted as a top-level file the pane
-		 * could pass and still break once placed in a method (a nested class, a
-		 * pane ending in HTML), and errors from the generated file carried that
-		 * file's line numbers. Here the pane is wrapped on its first line, so line
-		 * numbers stay the author's.
-		 *
-		 * @since 2.7.1
-		 *
-		 * @param string $code Pane PHP, with or without the opening tag.
-		 *
-		 * @return WP_Error|null
-		 */
-		public static function inspect_pane( $code ) {
-			// Replaced in place rather than removed, so pane line N stays line N.
-			$code = preg_replace( '/^(\s*)<\?php\b/i', '$1', (string) $code, 1 );
-
-			if ( '' === trim( $code ) ) {
-				return null;
-			}
-
-			$pane_lines = substr_count( $code, "\n" ) + 1;
-
-			// A pane ending in HTML mode is re-opened, as the generators do.
-			if ( function_exists( 'token_get_all' ) ) {
-				$tokens = @token_get_all( '<?php ' . $code ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
-				$last   = end( $tokens );
-
-				if ( is_array( $last ) && in_array( $last[0], array( T_INLINE_HTML, T_CLOSE_TAG ), true ) ) {
-					$code .= "\n<?php\n";
-				}
-			}
-
-			$error = self::check_pane_declarations( $code );
-
-			if ( is_wp_error( $error ) ) {
-				return $error;
-			}
-
-			$error = self::lint( '<?php function wdkit_pane_lint( $settings ) { try { ' . $code . "\n} catch ( \\Throwable \$e ) {} }" );
-
-			if ( is_wp_error( $error ) ) {
-				// Past the last pane line the parser is reading the wrapper, so the
-				// raw message ("unexpected token catch") describes code the author
-				// never wrote. That only happens when a block is left open.
-				if ( preg_match( '/on line (\d+)/', $error->get_error_message(), $m ) && (int) $m[1] > $pane_lines ) {
-					return new WP_Error(
-						'wdkit_php_parse_error',
-						__( 'Parse error: a block in your code is not closed — check that every { has a matching }.', 'wdesignkit' )
-					);
-				}
-
-				return $error;
-			}
-
-			return self::scan( $code );
-		}
-
-		/**
-		 * Reject declarations that break the second time render() runs.
-		 *
-		 * The pane runs on every render, so a named function is declared again
-		 * when the widget appears twice on a page ("Cannot redeclare", an
-		 * uncatchable fatal), and a class may not be declared inside a method at
-		 * all. A function wrapped in "if ( ! function_exists( 'name' ) )" is
-		 * declared once and is allowed.
-		 *
-		 * @since 2.7.1
-		 *
-		 * @param string $code Pane PHP without the opening tag.
-		 *
-		 * @return WP_Error|null
-		 */
-		private static function check_pane_declarations( $code ) {
-			if ( ! function_exists( 'token_get_all' ) ) {
-				return null;
-			}
-
-			$flat = array();
-
-			foreach ( @token_get_all( '<?php ' . $code ) as $token ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
-				if ( is_array( $token ) && in_array( $token[0], array( T_WHITESPACE, T_COMMENT, T_DOC_COMMENT, T_OPEN_TAG ), true ) ) {
-					continue;
-				}
-
-				$flat[] = is_array( $token ) ? $token : array( null, $token );
-			}
-
-			$type_ids = array( T_CLASS, T_INTERFACE, T_TRAIT );
-
-			if ( defined( 'T_ENUM' ) ) {
-				$type_ids[] = T_ENUM;
-			}
-
-			// Brace depth at which each anonymous class body closes; methods
-			// inside "new class { ... }" are part of an object, not redeclared.
-			$anon  = array();
-			$depth = 0;
-			$count = count( $flat );
-
-			for ( $i = 0; $i < $count; $i++ ) {
-				list( $id, $text ) = $flat[ $i ];
-				$prev              = $i > 0 ? $flat[ $i - 1 ][0] : null;
-
-				if ( '{' === $text || T_CURLY_OPEN === $id || T_DOLLAR_OPEN_CURLY_BRACES === $id ) {
-					++$depth;
-				} elseif ( '}' === $text ) {
-					if ( $anon && end( $anon ) === $depth ) {
-						array_pop( $anon );
-					}
-					--$depth;
-				}
-
-				if ( T_CLASS === $id && T_NEW === $prev ) {
-					// The body opens at the next "{"; it closes back at this depth + 1.
-					$anon[] = $depth + 1;
-					continue;
-				}
-
-				if ( in_array( $id, $type_ids, true ) && T_DOUBLE_COLON !== $prev && T_NEW !== $prev ) {
-					return new WP_Error(
-						'wdkit_php_pane_class',
-						__( 'Classes, interfaces and traits cannot be declared in the PHP Editor, because the code runs inside the widget\'s render method. Use functions guarded with function_exists(), closures or arrays instead.', 'wdesignkit' )
-					);
-				}
-
-				if ( T_FUNCTION !== $id || $anon ) {
-					continue;
-				}
-
-				$n = $i + 1;
-
-				if ( isset( $flat[ $n ] ) && '&' === $flat[ $n ][1] ) {
-					++$n;
-				}
-
-				// Closures and arrow functions have no name.
-				if ( ! isset( $flat[ $n ] ) || T_STRING !== $flat[ $n ][0] ) {
-					continue;
-				}
-
-				$name = $flat[ $n ][1];
-
-				if ( preg_match( '/function_exists\s*\(\s*([\'"])\\\\?' . preg_quote( $name, '/' ) . '\1\s*\)/i', $code ) ) {
-					continue;
-				}
-
-				return new WP_Error(
-					'wdkit_php_pane_function',
-					sprintf(
-						/* translators: %s: function name */
-						__( 'Function %1$s() would be declared again when this widget is used twice on a page, which stops the page with a fatal error. Wrap it in if ( ! function_exists( \'%1$s\' ) ) { ... }.', 'wdesignkit' ),
-						$name
-					)
-				);
-			}
-
-			return null;
-		}
-
-		/**
-		 * May the current user bring a PHP code snippet onto this site?
-		 *
-		 * The Nexter snippet import runs cloud-supplied PHP through Nexter's own
-		 * executor, so it is an authoring path for PHP like the widget editor.
-		 * Same privilege boundary — capability plus the multisite super-admin
-		 * rule — but deliberately NOT can_edit_php(): that one also honours
-		 * DISALLOW_FILE_EDIT, which Nexter's own hardening toggle and most
-		 * managed hosts define, and would switch snippet import off for exactly
-		 * the sites this feature serves. Sites that want the strict reading can
-		 * return false from the filter.
-		 *
-		 * @since 2.7.1
-		 *
-		 * @return true|WP_Error True when allowed, otherwise why not.
-		 */
-		public static function can_import_php_snippet() {
-			$allowed = true;
-
-			if ( ! current_user_can( 'manage_options' ) ) {
-				$allowed = new WP_Error(
-					'wdkit_snippet_php_forbidden',
-					__( 'You do not have permission to import PHP snippets.', 'wdesignkit' )
-				);
-			} elseif ( is_multisite() && ! is_super_admin() ) {
-				$allowed = new WP_Error(
-					'wdkit_snippet_php_multisite',
-					__( 'Only network administrators can import PHP snippets on a multisite installation.', 'wdesignkit' )
-				);
-			}
-
-			/**
-			 * Filters whether the current user may import a PHP snippet.
-			 *
-			 * @since 2.7.1
-			 *
-			 * @param true|WP_Error $allowed True when allowed, else why not.
-			 */
-			$allowed = apply_filters( 'wdkit_can_import_php_snippet', $allowed );
-
-			if ( false === $allowed ) {
-				return new WP_Error( 'wdkit_snippet_php_forbidden', __( 'PHP snippet import is disabled on this site.', 'wdesignkit' ) );
-			}
-
-			return true === $allowed ? true : ( is_wp_error( $allowed ) ? $allowed : new WP_Error( 'wdkit_snippet_php_forbidden', __( 'PHP snippet import is not permitted.', 'wdesignkit' ) ) );
 		}
 
 		/**
@@ -1913,17 +1268,18 @@ if ( ! class_exists( 'Wdkit_Php_Guard' ) ) {
 		 * PROFILE_ALLOW: 'log' records violations and lets the save through,
 		 * 'enforce' rejects it, 'off' skips the check. Filterable per site.
 		 *
-		 * Ships as 'log' so the list can be proven against every builder before
-		 * it can block anyone.
+		 * Defaults to 'enforce': every file the generators emit stays inside the
+		 * list (checked against all existing widgets of every builder), so a file
+		 * that steps outside it carries hand-written PHP and is refused.
 		 *
 		 * @since 2.7.1
 		 *
 		 * @return string
 		 */
 		public static function profile_mode() {
-			$mode = apply_filters( 'wdkit_generated_php_profile_mode', 'log' );
+			$mode = apply_filters( 'wdkit_generated_php_profile_mode', 'enforce' );
 
-			return in_array( $mode, array( 'log', 'enforce', 'off' ), true ) ? $mode : 'log';
+			return in_array( $mode, array( 'log', 'enforce', 'off' ), true ) ? $mode : 'enforce';
 		}
 
 		/**
@@ -2016,9 +1372,8 @@ if ( ! class_exists( 'Wdkit_Php_Guard' ) ) {
 		 * @param string $code   PHP about to be written.
 		 * @param string $widget Widget folder name, for the log.
 		 * @param string $source Where the save came from, for the log.
-		 * @param bool   $strict Optional. Enforce whatever the site mode is. Used
-		 *                       when the user may not edit PHP at all, so the file
-		 *                       field cannot carry PHP past can_edit_php(). Default false.
+		 * @param bool   $strict Optional. Enforce whatever the site mode is.
+		 *                       Default false.
 		 *
 		 * @return WP_Error|null Null to proceed; an error only in 'enforce' mode.
 		 */

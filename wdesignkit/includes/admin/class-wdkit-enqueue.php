@@ -209,9 +209,8 @@ if ( ! class_exists( 'Wdkit_Enqueue' ) ) {
 		public function wdkit_elementor_editor_style() {
 			wp_enqueue_style( 'wdkit-elementor-editor-css', WDKIT_URL . 'assets/css/elementor/wdkit_enqueue_editor_styles.css', array(), WDKIT_VERSION );
 
-			// Hide WDesignKit logo icon when white label is enabled
-			$white_label = get_option( 'wkit_white_label', false );
-			if ( ! empty( $white_label['help_link'] ) ) {
+			// Hide the WDesignKit logo icon when branding hides WDesignKit's links.
+			if ( \Wdkit_Extension_Api::brand()['hide_docs'] ) {
 				wp_add_inline_style( 'wdkit-elementor-editor-css', '.elementor-element .icon i.tpae-wdkit-logo:after { display: none !important; }' );
 			}
 		}
@@ -225,9 +224,8 @@ if ( ! class_exists( 'Wdkit_Enqueue' ) ) {
 				wp_enqueue_style( 'wdkit-bricks-editor-css', WDKIT_URL . 'assets/css/bricks/wdkit_enqueue_editor_styles.css', array(), WDKIT_VERSION );
 				// Cross-domain copy/paste for Bricks is marked "Coming Soon" — do not enqueue yet.
 
-				// Hide WDesignKit logo icon when white label is enabled
-				$white_label = get_option( 'wkit_white_label', false );
-				if ( ! empty( $white_label['help_link'] ) ) {
+				// Hide the WDesignKit logo icon when branding hides WDesignKit's links.
+				if ( \Wdkit_Extension_Api::brand()['hide_docs'] ) {
 					wp_add_inline_style( 'wdkit-bricks-editor-css', '.element-data .element-icon i.tpae-wdkit-logo:after { display: none !important; } .bricks-panel-controls .control-group[data-control-group*="Need"]{display:none!important;}' );
 				}
 			}
@@ -240,9 +238,8 @@ if ( ! class_exists( 'Wdkit_Enqueue' ) ) {
 			wp_enqueue_style( 'wdkit-gutenberg-editor-css', WDKIT_URL . 'assets/css/gutenberg/wdkit_enqueue_editor_styles.css', array(), WDKIT_VERSION );
 			$this->wdkit_cross_copy_paste_script( 'gutenberg' );
 
-			// Hide WDesignKit logo icon + Need Help panel when white label is enabled
-			$white_label = get_option( 'wkit_white_label', false );
-			if ( ! empty( $white_label['help_link'] ) ) {
+			// Hide the WDesignKit logo icon + Need Help panel when branding hides WDesignKit's links.
+			if ( \Wdkit_Extension_Api::brand()['hide_docs'] ) {
 				wp_add_inline_style( 'wdkit-gutenberg-editor-css', '.block-editor-block-types-list__list-item .block-editor-block-icon i.tpae-wdkit-logo:after, .tpgb-head-panel-tabs .components-panel__body.wdkit-panel-need-help { display: none !important; }' );
 			}
 		}
@@ -352,11 +349,14 @@ if ( ! class_exists( 'Wdkit_Enqueue' ) ) {
 				$script_deps = array_merge( $script_deps, array( 'wdkit-editor-i18n' ) );
 			}
 
+			// An add-on's script that adds JS filters must run before the app renders.
+			$script_deps = \Wdkit_Extension_Api::app_script_dependencies( $script_deps );
+
 			wp_enqueue_script( 'wdkit-editor-js', WDKIT_URL . 'build/index.min.js', $script_deps, $asset['version'], array( 'in_footer' => true, 'strategy' => 'defer' ) );
 			wp_set_script_translations( 'wdkit-editor-js', 'wdesignkit' );
 
 			$onbording_end = get_option( $this->wdkit_onbording_end );
-			$white_label   = get_option( 'wkit_white_label', false );
+			$brand         = \Wdkit_Extension_Api::brand();
 			$dark_mode     = get_option( 'wdkit_dark_mode', 'light' );
 
 			wp_localize_script(
@@ -391,6 +391,11 @@ if ( ! class_exists( 'Wdkit_Enqueue' ) ) {
 					 * Fully qualified: this file is namespaced, and an unqualified reference here
 					 * resolved to wdkit\WdKit_enqueue\Wdkit_Import_Wizard and fatalled. */
 					'use_php_runner'                => ( class_exists( '\\Wdkit_Import_Wizard' ) && \Wdkit_Import_Wizard::is_enabled() ) ? 'yes' : 'no',
+					/* 'yes' when the runner will skip Nexter Blocks for blog posts (the site
+					 * already has posts), so the Kit Import progress list does not show it as
+					 * "Installing ..." and then drop it. Admins only, like kit_nonce: nobody
+					 * else can run an import. A five-id query. */
+					'post_limit_reached'            => ( current_user_can( 'manage_options' ) && class_exists( '\\Wdkit_Import_Posts' ) && \Wdkit_Import_Posts::over_existing_post_limit() ) ? 'yes' : 'no',
 					'post_id'                       => get_the_ID(),
 					'post_type'                     => get_post_type(),
 					'text_domain'                   => WDKIT_TEXT_DOMAIN,
@@ -399,13 +404,22 @@ if ( ! class_exists( 'Wdkit_Enqueue' ) ) {
 					'theme_builder_default'         => did_action( 'elementor/loaded' ) ? '1001' : '1002', // Builder filter ids: 1001 Elementor, 1002 Gutenberg.
 					'post_type_list'                => $this->wdkit_get_post_type_list(),
 					'WDKIT_onbording_end'           => $onbording_end,
-					'wdkit_white_label'             => $white_label,
+					/** Branding (see Wdkit_Extension_Api::brand()). */
+					'brand'                         => $brand,
+					/** Same branding in the field names older scripts read; false when nothing is rebranded. */
+					'wdkit_white_label'             => \Wdkit_Extension_Api::legacy_brand(),
 					'WDKIT_dark_mode'               => $dark_mode,
 					/** Widget Builder — public URL only, no server filesystem paths */
 					'WDKIT_SITE_URL'                => WDKIT_GET_SITE_URL,
 					'WDKIT_DOC_URL'                 => WDKIT_DOCUMENT,
 					'WDKIT_SERVER_PATH'             => WDKIT_SERVER_PATH,
 					'WDKIT_VERSION'                 => WDKIT_VERSION,
+
+					/** Libraries bundled in assets/vendor/: the widget builder's library picker and link resolver. */
+					'wdkit_libraries'               => class_exists( '\\Wdkit_Library_Map' ) ? \Wdkit_Library_Map::editor_data() : array(),
+
+					/** Add-on API version and what is installed (see Wdkit_Extension_Api). */
+					'extension_api'                 => \Wdkit_Extension_Api::localize_data(),
 
 					/** One-time in-app prompts: review request and the first-import "What next" panel. */
 					'user_prompts'                  => class_exists( '\\Wdkit_User_Prompts' ) ? \Wdkit_User_Prompts::get_flags() : array(),
@@ -445,10 +459,10 @@ if ( ! class_exists( 'Wdkit_Enqueue' ) ) {
 					 * Reseller's product name, for the Data Sharing copy that would otherwise say
 					 * "WDesignKit" on a plugin they have rebranded as their own.
 					 */
-					'wdkit_data_sharing_name'       => ! empty( $white_label['plugin_name'] ) ? $white_label['plugin_name'] : 'WDesignKit',
+					'wdkit_data_sharing_name'       => $brand['plugin_name'],
 
 					/** help_link is the reseller's "hide POSIMYTH documentation links" switch. */
-					'wdkit_data_sharing_docs'       => empty( $white_label['help_link'] ) ? WDKIT_DOCUMENT . 'data-sharing/' : ''
+					'wdkit_data_sharing_docs'       => $brand['hide_docs'] ? '' : WDKIT_DOCUMENT . 'data-sharing/',
 				)
 			);
 
@@ -542,9 +556,9 @@ if ( ! class_exists( 'Wdkit_Enqueue' ) ) {
 		public function wdkit_admin_menu() {
 			$capability = 'manage_options';
 
-			$options      = get_option( 'wkit_white_label' );
-			$setting_name = ! empty( $options['plugin_name'] ) ? $options['plugin_name'] : __( 'WDesignKit', 'wdesignkit' );
-			$setting_logo = ! empty( $options['plugin_logo'] ) ? $options['plugin_logo'] : WDKIT_ASSETS . 'images/svg/logo-icon.svg';
+			$brand        = \Wdkit_Extension_Api::brand();
+			$setting_name = $brand['plugin_name'];
+			$setting_logo = $brand['menu_icon'];
 
 			if ( current_user_can( $capability ) ) {
 				$hook = add_menu_page( $setting_name, $setting_name, 'manage_options', 'wdesign-kit', array( $this, 'wdkit_menu_page_template' ), $setting_logo, 67 );
@@ -566,9 +580,7 @@ if ( ! class_exists( 'Wdkit_Enqueue' ) ) {
 		 * @since   2.2.4
 		 */
 		public function wdkit_elementor_hide_help_tab() {
-			$white_label = get_option( 'wkit_white_label', false );
-			
-			if ( ! empty( $white_label['help_link'] ) ) {
+			if ( \Wdkit_Extension_Api::brand()['hide_docs'] ) {
 				wp_add_inline_style(
 					'elementor-editor',
 					'.elementor-control.elementor-control-Need.Help.elementor-control-type-section{display:none!important;}'

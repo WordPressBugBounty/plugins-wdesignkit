@@ -113,14 +113,15 @@ function wdesignkit_mcp_import_widget(array $input): array {
         return ['success' => false, 'message' => "Unsupported builder type: {$builder}."];
     }
 
-    // A JSON carrying hand-written PHP needs the same PHP permission as the builder's
-    // save; otherwise the next save would generate and run PHP this user may not write.
-    if (!class_exists('Wdkit_Php_Guard')) {
-        require_once WDKIT_INCLUDES . 'admin/class-wdkit-php-guard.php';
-    }
-    $php_gate = Wdkit_Php_Guard::gate_php_json_import($widget_json);
+    // PHP Editor code in the JSON is stored as data only; WDesignKit never runs it.
+    // With the Pro add-on (which does run PHP widgets) its PHP permission applies.
+    $php_gate = wdesignkit_mcp_gate_authored_php_json($widget_json);
     if (is_wp_error($php_gate)) {
         return ['success' => false, 'message' => $php_gate->get_error_message()];
+    }
+
+    if (!class_exists('Wdkit_Widget_Writer')) {
+        require_once WDKIT_INCLUDES . 'widget-builder/class-wdkit-widget-writer.php';
     }
 
     $overwrite   = !empty($input['overwrite']);
@@ -140,6 +141,8 @@ function wdesignkit_mcp_import_widget(array $input): array {
     // whose name ends with "_{$widget_id}" is also treated as a match even if the JSON is
     // unreadable or has an unexpected structure.
     $existing_folders = @scandir($builder_dir) ?: [];
+    $replace_dir      = '';
+    $replace_json     = '';
     foreach (array_diff($existing_folders, ['.', '..']) as $ef) {
         $jf = $builder_dir . '/' . $ef;
         if (!is_dir($jf)) {
@@ -157,7 +160,8 @@ function wdesignkit_mcp_import_widget(array $input): array {
             $raw = @file_get_contents($jf . '/' . $sf);
             $jd  = ($raw !== false) ? json_decode($raw, true) : null;
             if (is_array($jd) && ($jd['widget_data']['widgetdata']['widget_id'] ?? '') === $widget_id) {
-                $found = true;
+                $found        = true;
+                $replace_json = $jf . '/' . $sf;
                 break;
             }
         }
@@ -174,11 +178,23 @@ function wdesignkit_mcp_import_widget(array $input): array {
                     'message' => "A widget with widget_id '{$widget_id}' already exists in folder '{$ef}'. Pass overwrite: true to force.",
                 ];
             }
-            // overwrite=true: delete the existing folder so only one copy exists after import.
-            wdesignkit_mcp_import_widget_rmdir($jf);
+            // overwrite=true: the existing folder is removed only once the new copy is stored,
+            // so a refused or failed import leaves the widget that was there untouched.
+            $replace_dir = $jf;
             break;
         }
     }
+
+    // Custom widget JavaScript needs unfiltered_html, as in the Widget Builder; unchanged
+    // JavaScript of the widget being overwritten may be kept, as in download and pull.
+    $js_gate = Wdkit_Widget_Writer::check_custom_js($widget_json, $overwrite ? $replace_json : '');
+    if (is_wp_error($js_gate)) {
+        return ['success' => false, 'message' => $js_gate->get_error_message()];
+    }
+
+    // A folder this import creates is removed again if the import does not complete; one
+    // that was already there (the widget being overwritten in place) is left alone.
+    $dir_existed = is_dir($widget_dir);
 
     if (!wp_mkdir_p($widget_dir)) {
         return ['success' => false, 'message' => "Could not create widget folder: {$builder}/{$folder_name}"];
@@ -191,11 +207,12 @@ function wdesignkit_mcp_import_widget(array $input): array {
         return ['success' => false, 'message' => 'Invalid widget path.'];
     }
 
-    $json_path = $widget_dir . '/' . $file_name . '.json';
-    $written   = @file_put_contents($json_path, wp_json_encode($widget_json, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-
-    if ($written === false) {
-        return ['success' => false, 'message' => 'Could not write widget JSON file.'];
+    $writable = Wdkit_Widget_Writer::check_writable($widget_dir);
+    if (is_wp_error($writable)) {
+        if (!$dir_existed) {
+            wdesignkit_mcp_import_widget_rmdir($widget_dir);
+        }
+        return ['success' => false, 'message' => $writable->get_error_message()];
     }
 
     // Thumbnail. Prefer an inline base64 image — this is how a .wdk ZIP's OWN bundled
@@ -207,8 +224,9 @@ function wdesignkit_mcp_import_widget(array $input): array {
     $image_base64 = (string) ($input['image_base64'] ?? '');
     $image_url    = sanitize_url((string) ($input['image_url'] ?? ''));
 
-    $img_bytes = '';
-    $img_ext   = '';
+    $img_bytes  = '';
+    $img_ext    = '';
+    $prev_image = (string) ($widgetdata['w_image'] ?? '');
 
     if ($image_base64 !== '') {
         $b64 = $image_base64;
@@ -244,24 +262,54 @@ function wdesignkit_mcp_import_widget(array $input): array {
         $img_ext = wdesignkit_safe_image_extension('image.' . strtolower((string) $img_ext), $img_bytes);
     }
 
+    // The thumbnail goes to a hidden temporary name first and is moved into place only after
+    // the widget itself is stored, so a refused import cannot replace an existing thumbnail.
+    $img_path = '';
+    $img_temp = '';
     if ($img_bytes !== '' && $img_ext !== '') {
         $img_path = $widget_dir . '/' . $file_name . '.' . $img_ext;
-        if (@file_put_contents($img_path, $img_bytes) !== false) {
+        $img_temp = $widget_dir . '/.wdkit-tmp-' . wp_generate_password(8, false, false) . '-thumb';
+        if (@file_put_contents($img_temp, $img_bytes) !== false) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- local uploads dir.
             $image_saved = true;
             // Point the JSON at the local thumbnail so it renders in the library and push finds it.
             if (defined('WDKIT_SERVER_PATH')) {
                 $widget_json['widget_data']['widgetdata']['w_image'] = WDKIT_SERVER_PATH . "/{$builder}/{$folder_name}/{$file_name}.{$img_ext}";
             }
             $widget_json['widget_data']['widgetdata']['img_ext'] = $img_ext;
-            @file_put_contents($json_path, wp_json_encode($widget_json, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
         }
+    }
+
+    // The JSON and the widget's PHP/JS/CSS are written together; the code files always come
+    // from WDesignKit's own generator, never from the imported data. PHP Editor widgets are
+    // left to the Pro add-on.
+    $stored = Wdkit_Widget_Writer::store($builder, $widget_dir, $file_name, $widget_json, ['call' => 'import', 'existing_json' => $replace_json]);
+    if (is_wp_error($stored)) {
+        if ($img_temp !== '' && file_exists($img_temp)) {
+            wp_delete_file($img_temp);
+        }
+        // Nothing usable was written: remove the folder only if this import created it. A
+        // widget being overwritten keeps its own folder, files and thumbnail.
+        if (!$dir_existed) {
+            wdesignkit_mcp_import_widget_rmdir($widget_dir);
+        }
+        return ['success' => false, 'message' => 'Widget not imported: ' . $stored->get_error_message()];
+    }
+
+    if ($image_saved && !Wdkit_Widget_Writer::place_thumbnail($img_temp, $img_path, $widget_dir . '/' . $file_name . '.json', $prev_image)) {
+        $image_saved = false;
+    }
+
+    // The new copy is in place: only now remove the folder it replaces, when that was a
+    // different folder (an earlier name of the same widget).
+    if ($replace_dir !== '' && realpath($replace_dir) !== realpath($widget_dir)) {
+        wdesignkit_mcp_import_widget_rmdir($replace_dir);
     }
 
     $thumb_note = $image_saved
         ? ($image_source === 'bundled' ? ' Bundled thumbnail imported.' : ' Thumbnail downloaded.')
         // Say so rather than failing silently: the widget still imported, and the
         // caller should know their thumbnail was not what it claimed to be.
-        : ($img_bytes !== '' ? ' Thumbnail rejected — the supplied data is not a PNG, JPEG, GIF or WebP image.' : '');
+        : ($img_bytes !== '' ? ' Thumbnail rejected — the supplied data is not a PNG, JPEG or WebP image.' : '');
 
     if (function_exists('wdesignkit_invalidate_widget_registry')) {
         wdesignkit_invalidate_widget_registry($builder);

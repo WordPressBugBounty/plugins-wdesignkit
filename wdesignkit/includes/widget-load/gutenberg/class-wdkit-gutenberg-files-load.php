@@ -95,10 +95,20 @@ if ( ! class_exists( 'Wdkit_Gutenberg_Files_Load' ) ) {
 				// Skip a widget that does not parse; see wdkit_php_loadable(). The registry
 				// list is cached until the widget tree changes, but this verdict follows the
 				// PHP file's own mtime, so it stays correct after an out-of-band edit.
+				if ( ! Wdkit_Extension_Api::should_load_entry( $entry, 'gutenberg' ) ) {
+					continue;
+				}
+
 				if ( file_exists( $entry['file'] ) && Wdkit_Widget_Load_Files::wdkit_php_loadable( $entry['file'] ) ) {
-					include $entry['file'];
+					try {
+						include $entry['file'];
+					} catch ( \Throwable $error ) {
+						Wdkit_Widget_Load_Files::wdkit_report_load_error( $entry['file'], $error );
+					}
 				}
 			}
+
+			Wdkit_Extension_Api::widgets_registered( 'gutenberg' );
 		}
 	}
 

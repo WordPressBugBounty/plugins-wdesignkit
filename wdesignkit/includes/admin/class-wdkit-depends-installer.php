@@ -29,15 +29,6 @@ if ( ! class_exists( 'Wdkit_Depends_Installer' ) ) {
 		private static $instance;
 
 		/**
-		 * Instance
-		 *
-		 * @since 1.0.17
-		 * 
-		 * @var w_d_s_i_g_n_k_i_t_slug
-		 */
-		public $w_d_s_i_g_n_k_i_t_slug = 'wdesignkit/wdesignkit.php';
-
-		/**
 		 *  Initiator
 		 */
 		public static function get_instance() {
@@ -56,6 +47,106 @@ if ( ! class_exists( 'Wdkit_Depends_Installer' ) ) {
 		}
 
 		/**
+		 * Plugins a WDesignKit template or kit may install or activate.
+		 *
+		 * Fixed list, keyed by WordPress.org slug (the plugin directory). A request can only
+		 * pick from it; it can never name another plugin. Pro plugins are never downloaded,
+		 * they are only activated when the user already installed them.
+		 *
+		 * @since 2.9.0
+		 *
+		 * @return string[] Plugin directory slugs.
+		 */
+		public static function allowed_plugins() {
+			$allowed = array(
+				'elementor',
+				'elementor-pro',
+				'the-plus-addons-for-elementor-page-builder',
+				'theplus_elementor_addon',
+				'the-plus-addons-for-block-editor',
+				'the-plus-addons-for-block-editor-pro',
+				'nexter-extension',
+				'woocommerce',
+				'contact-form-7',
+				'sticky-header-effects-for-elementor',
+				'advanced-custom-fields',
+				'all-in-one-wp-security-and-firewall',
+				'fluent-smtp',
+				'seo-by-rank-math',
+				'updraftplus',
+				'wp-optimize',
+			);
+
+			/**
+			 * Narrow the plugins WDesignKit may install or activate.
+			 *
+			 * Entries not in the default list are ignored, so this can only remove plugins.
+			 *
+			 * @param string[] $allowed Plugin directory slugs.
+			 */
+			$filtered = apply_filters( 'wdkit_allowed_dependency_plugins', $allowed );
+
+			return array_values( array_intersect( $allowed, (array) $filtered ) );
+		}
+
+		/**
+		 * Whether a plugin file (`dir/file.php`) belongs to an allowed dependency.
+		 *
+		 * @since 2.9.0
+		 *
+		 * @param string $plugin_file Plugin basename.
+		 * @return bool
+		 */
+		public static function is_allowed_plugin_file( $plugin_file ) {
+			$plugin_file = (string) $plugin_file;
+
+			if ( '' === $plugin_file || 0 !== validate_file( $plugin_file ) || false === strpos( $plugin_file, '/' ) ) {
+				return false;
+			}
+
+			$dir = strtok( $plugin_file, '/' );
+
+			return in_array( $dir, self::allowed_plugins(), true );
+		}
+
+		/**
+		 * Whether the current user may activate this plugin from a WDesignKit import.
+		 *
+		 * Activation is always for the current site only. On multisite a plugin marked
+		 * "Network: true" can only be activated network wide, which WDesignKit never does,
+		 * so it is refused and the user is told to ask a network admin.
+		 *
+		 * @since 2.9.0
+		 *
+		 * @param string $plugin_file Plugin basename.
+		 * @return true|WP_Error
+		 */
+		public static function can_activate( $plugin_file ) {
+			if ( ! function_exists( 'get_plugins' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/plugin.php';
+			}
+
+			if ( ! self::is_allowed_plugin_file( $plugin_file ) ) {
+				return new WP_Error( 'wdkit_plugin_not_allowed', __( 'This plugin cannot be activated from WDesignKit.', 'wdesignkit' ) );
+			}
+
+			$installed = get_plugins();
+			if ( ! isset( $installed[ $plugin_file ] ) ) {
+				return new WP_Error( 'wdkit_plugin_missing', __( 'Plugin not installed.', 'wdesignkit' ) );
+			}
+
+			if ( ! current_user_can( 'activate_plugin', $plugin_file ) ) {
+				return new WP_Error( 'wdkit_cannot_activate', __( 'You do not have permission to activate plugins on this site.', 'wdesignkit' ) );
+			}
+
+			if ( is_multisite() && is_network_only_plugin( $plugin_file ) ) {
+				return new WP_Error( 'wdkit_network_only_plugin', __( 'This plugin can only be activated by a network administrator.', 'wdesignkit' ) );
+			}
+
+			return true;
+		}
+
+		/**
 		 * Install Plugin For Template
 		 *
 		 * @since   1.0.0
@@ -68,10 +159,27 @@ if ( ! class_exists( 'Wdkit_Depends_Installer' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
 			include_once ABSPATH . 'wp-admin/includes/plugin-install.php';
 
-			$all_plugins = get_plugins();
-			$installed   = isset( $all_plugins[ $plugin_data['plugin_slug'] ] );
+			$plugin_data = is_array( $plugin_data ) ? $plugin_data : array();
+			$original    = isset( $plugin_data['original_slug'] ) ? sanitize_key( (string) $plugin_data['original_slug'] ) : '';
+			$plugin_file = isset( $plugin_data['plugin_slug'] ) ? (string) $plugin_data['plugin_slug'] : '';
 
-			if ( isset( $plugin_data['freepro'] ) && 1 === $plugin_data['freepro'] ) {
+			// Only plugins from the fixed list, and the file must live in that plugin's folder.
+			if ( ! in_array( $original, self::allowed_plugins(), true ) || 0 !== strpos( $plugin_file, $original . '/' ) || ! self::is_allowed_plugin_file( $plugin_file ) ) {
+				return array(
+					'p_id'    => ! empty( $plugin_data['p_id'] ) ? $plugin_data['p_id'] : '',
+					'success' => false,
+					'status'  => 'not_allowed',
+					'message' => __( 'This plugin cannot be installed from WDesignKit.', 'wdesignkit' ),
+				);
+			}
+
+			$plugin_data['original_slug'] = $original;
+			$plugin_data['plugin_slug']   = $plugin_file;
+
+			$all_plugins = get_plugins();
+			$installed   = isset( $all_plugins[ $plugin_file ] );
+
+			if ( isset( $plugin_data['freepro'] ) && 1 === (int) $plugin_data['freepro'] ) {
 				if ( ! $installed ) {
 					return array(
 						'p_id'    => ! empty( $plugin_data['p_id'] ) ? $plugin_data['p_id'] : '',
@@ -85,8 +193,17 @@ if ( ! class_exists( 'Wdkit_Depends_Installer' ) ) {
 			if ( $installed ) {
 				$activate_status = $this->wdkit_activate_plugin( $plugin_data['plugin_slug'] );
 
+				if ( is_wp_error( $activate_status ) ) {
+					return array(
+						'p_id'    => ! empty( $plugin_data['p_id'] ) ? $plugin_data['p_id'] : '',
+						'success' => false,
+						'status'  => $activate_status->get_error_code(),
+						'message' => $activate_status->get_error_message(),
+					);
+				}
+
 				$status = array(
-					'p_id'    => !empty( $plugin_data['p_id'] ) ? $plugin_data['p_id'] : '',
+					'p_id'    => ! empty( $plugin_data['p_id'] ) ? $plugin_data['p_id'] : '',
 					'success' => true,
 					'status'  => 'active',
 				);
@@ -168,104 +285,6 @@ if ( ! class_exists( 'Wdkit_Depends_Installer' ) ) {
 		}
 
 		/**
-         * Update Plugin For Template
-         *
-         * @since 1.0.17
-         */
-        public function wdkit_update_plugin() {
-
-            // Include necessary WordPress files
-            // class-wp-upgrader.php also loads Plugin_Upgrader and Automatic_Upgrader_Skin.
-            require_once ABSPATH . 'wp-admin/includes/file.php';
-            require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-
-            // Plugin slug and basename
-            $plugin_basename = $this->w_d_s_i_g_n_k_i_t_slug;
-
-            // Check if the plugin is installed
-            $installed_plugins = get_plugins();
-            if (!isset($installed_plugins[$plugin_basename])) {
-                wp_send_json_error(array('content' => __('Plugin not installed.', 'wdesignkit')));
-            }
-
-            // Get current plugin version
-            $current_version = $installed_plugins[$plugin_basename]['Version'];
-
-            // Make a request to the WordPress.org API to get plugin information
-            $response = wp_remote_post(
-                'https://api.wordpress.org/plugins/info/1.0/wdesignkit.json',
-                array('timeout' => 15)
-            );
-
-            // Check for errors in the API response
-            if (is_wp_error($response)) {
-				$result['message'] = __('Failed to retrieve plugin information.', 'wdesignkit');
-                $result['description'] = __('Failed to retrieve plugin information.', 'wdesignkit');
-                $result['success'] = false;
-
-				wp_send_json($result);
-            }
-
-            // Parse the response body
-            $plugin_info = json_decode(wp_remote_retrieve_body($response));
-
-            // Check if the plugin information is available
-            if (!$plugin_info || !isset($plugin_info->version)) {
-
-				$result['message'] = __('Failed to retrieve plugin information.', 'wdesignkit');
-                $result['description'] = __('Failed to retrieve plugin information.', 'wdesignkit');
-                $result['success'] = false;
-
-				wp_send_json($result);
-            }
-
-            // Compare current version with the latest version
-            if (version_compare($current_version, $plugin_info->version, '>=')) {
-
-				$result['message'] = __('Plugin is already up to date.', 'wdesignkit');
-                $result['description'] = __('Plugin is already up to date.', 'wdesignkit');
-                $result['success'] = false;
-
-				wp_send_json( $result );
-            }
-
-            // Initialize the upgrader classes
-            $skin = new Automatic_Upgrader_Skin();
-            $upgrader = new Plugin_Upgrader($skin);
-
-            // Install the plugin update
-            $install_result = $upgrader->upgrade($plugin_basename);
-
-            if (is_wp_error($install_result)) {
-				$result['message'] = __('Failed to install the plugin update.', 'wdesignkit');
-                $result['description'] = __('Failed to install the plugin update.', 'wdesignkit');
-                $result['success'] = false;
-
-				wp_send_json($result);
-            }
-
-            // Activate the plugin
-            $activation_result = activate_plugin($plugin_basename);
-
-            // Check if activation was successful
-            $success = is_null($activation_result);
-
-            // Prepare the result message
-            if ($success) {
-                $result['message'] = __('Successfully updated WDesignKit', 'wdesignkit');
-                $result['description'] = __('Successfully updated WDesignKit', 'wdesignkit');
-                $result['success'] = true;
-            } else {
-                $result['message'] = __('Failed to activate WDesignKit', 'wdesignkit');
-                $result['description'] = __('Failed to activate WDesignKit', 'wdesignkit');
-                $result['success'] = false;
-            }
-
-            // Send the result as a JSON response
-            wp_send_json($result);
-        }
-
-		/**
 		 * Active Plugin For Template
 		 *
 		 * @since   1.0.0
@@ -274,8 +293,14 @@ if ( ! class_exists( 'Wdkit_Depends_Installer' ) ) {
 		 */
 		private function wdkit_activate_plugin( $plugin_file ) {
 
-			if ( current_user_can( 'activate_plugin', $plugin_file ) && is_plugin_inactive( $plugin_file ) ) {
-				$result = activate_plugin( $plugin_file, false, false );
+			$allowed = self::can_activate( $plugin_file );
+			if ( is_wp_error( $allowed ) ) {
+				return $allowed;
+			}
+
+			if ( is_plugin_inactive( $plugin_file ) ) {
+				// Current site only: never network wide.
+				$result = activate_plugin( $plugin_file, '', false );
 
 				if ( is_wp_error( $result ) ) {
 					return $result;

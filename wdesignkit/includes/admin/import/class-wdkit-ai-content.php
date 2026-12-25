@@ -2578,58 +2578,78 @@ if ( ! class_exists( 'Wdkit_Ai_Content' ) ) {
 
 		/*
 		|--------------------------------------------------------------------------
-		| 5. Payload store (.ai.json)
+		| 5. Payload store (transients)
 		|--------------------------------------------------------------------------
 		*/
 
 		/**
-		 * Directory holding a session's AI payloads.
-		 *
-		 * Lives under the plugin's existing uploads directory (WDKIT_BUILDER_PATH) rather than
-		 * a new location, so it inherits whatever the site already permits there.
-		 *
-		 * @param string $session_id Session id.
-		 * @return string Absolute path with trailing slash, or '' when unavailable.
+		 * How long a stored payload lives. A run finishes within minutes; the TTL only bounds
+		 * how long an abandoned session's payloads can linger before WordPress drops them.
 		 */
-		public static function payload_dir( $session_id ) {
-			$session_id = Wdkit_Import_Session::sanitize_id( $session_id );
-
-			if ( '' === $session_id || ! defined( 'WDKIT_BUILDER_PATH' ) ) {
-				return '';
-			}
-
-			return trailingslashit( WDKIT_BUILDER_PATH ) . 'ai-sessions/' . $session_id . '/';
-		}
+		const PAYLOAD_TTL = DAY_IN_SECONDS;
 
 		/**
-		 * Path of one template's payload file.
+		 * Transient name of one template's payload.
+		 *
+		 * Hashed, so neither id needs to be trusted for length or characters; the transient
+		 * lives in the database (or object cache), never in a web-reachable file.
 		 *
 		 * @param string $session_id  Session id.
 		 * @param string $template_id Template id.
-		 * @return string
+		 * @return string Transient name, or '' when either id is unusable.
 		 */
-		public static function payload_path( $session_id, $template_id ) {
-			$dir = self::payload_dir( $session_id );
-
-			if ( '' === $dir ) {
-				return '';
-			}
-
+		private static function payload_key( $session_id, $template_id ) {
+			$session_id  = Wdkit_Import_Session::sanitize_id( $session_id );
 			$template_id = preg_replace( '/[^A-Za-z0-9_\-]/', '', (string) $template_id );
 
-			if ( '' === $template_id ) {
+			if ( '' === $session_id || '' === $template_id ) {
 				return '';
 			}
 
-			return $dir . $template_id . '.ai.json';
+			return 'wdkit_aip_' . md5( $session_id . '|' . $template_id );
+		}
+
+		/**
+		 * Transient name of a session's payload index (the template ids it stored), so
+		 * clear_payloads() can remove every payload without a LIKE query on the options table -
+		 * which would miss payloads held in a persistent object cache.
+		 *
+		 * @param string $session_id Session id.
+		 * @return string Transient name, or '' when the id is unusable.
+		 */
+		private static function payload_index_key( $session_id ) {
+			$session_id = Wdkit_Import_Session::sanitize_id( $session_id );
+
+			return '' === $session_id ? '' : 'wdkit_aip_idx_' . md5( $session_id );
+		}
+
+		/**
+		 * Sanitizer for one string of AI-generated payload copy.
+		 *
+		 * A bare URL (image, link, social, mailto/tel) goes through esc_url_raw(), because
+		 * wp_kses_post() would entity-encode the `&` in its query string and break the image
+		 * download or link it feeds. Everything else is page copy and gets wp_kses_post().
+		 *
+		 * @param string $value Raw string.
+		 * @return string
+		 */
+		public static function clean_payload_string( $value ) {
+			$value   = (string) $value;
+			$trimmed = trim( $value );
+
+			if ( '' !== $trimmed && preg_match( '#^(?:(?:https?:)?//|mailto:|tel:)#i', $trimmed ) && ! preg_match( '/[\s<>"]/', $trimmed ) ) {
+				return esc_url_raw( $trimmed );
+			}
+
+			return wp_kses_post( $value );
 		}
 
 		/**
 		 * Store one template's canonical payload.
 		 *
-		 * A file rather than an option because these are write-once, read-once blobs that can
-		 * run to hundreds of kilobytes for a large page — exactly what the options table is
-		 * the wrong home for.
+		 * The payload is AI-generated copy (from the cloud or relayed by the browser), so every
+		 * string in it is cleaned before it is stored (see clean_payload_string()): page text
+		 * may carry the markup a post may carry, nothing more. Keys and shape are kept.
 		 *
 		 * @param string $session_id  Session id.
 		 * @param string $template_id Template id.
@@ -2637,25 +2657,45 @@ if ( ! class_exists( 'Wdkit_Ai_Content' ) ) {
 		 * @return bool
 		 */
 		public static function save_payload( $session_id, $template_id, $payload ) {
-			$path = self::payload_path( $session_id, $template_id );
+			$key = self::payload_key( $session_id, $template_id );
 
-			if ( '' === $path ) {
+			if ( '' === $key || ! is_array( $payload ) ) {
 				return false;
 			}
 
-			$dir = dirname( $path );
+			$payload = wdkit_sanitize_deep( $payload, array( __CLASS__, 'clean_payload_string' ) );
 
-			if ( ! wp_mkdir_p( $dir ) ) {
-				return false;
+			/* set_transient() reports false when the stored value is already identical, which
+			 * for a resumed run is still a successful save. */
+			$saved = set_transient( $key, $payload, self::PAYLOAD_TTL ) || get_transient( $key ) === $payload;
+
+			/* A persistent object cache refuses items over its size limit (Memcached: 1 MB by
+			 * default), and then the transient never lands anywhere. Keep the payload in a
+			 * non-autoloaded option instead: the database copy is authoritative even when the
+			 * cache drops it. clear_payloads() removes both forms. */
+			if ( ! $saved ) {
+				update_option( $key, $payload, false );
+				$saved = get_option( $key ) === $payload;
 			}
 
-			$json = wp_json_encode( $payload );
+			if ( $saved ) {
+				/* Lanes of one run can append here at the same moment, and the read-append-write
+				 * is not locked, so an entry can be lost. clear_payloads() then misses that one
+				 * payload: a transient still expires after PAYLOAD_TTL; an over-size option
+				 * fallback stays until the uninstall sweep of `wdkit_` options. Both need the
+				 * cache refusal and the race in the same run, and hold only generated page copy. */
+				$index_key   = self::payload_index_key( $session_id );
+				$index       = get_transient( $index_key );
+				$index       = is_array( $index ) ? $index : array();
+				$template_id = preg_replace( '/[^A-Za-z0-9_\-]/', '', (string) $template_id );
 
-			if ( false === $json ) {
-				return false;
+				if ( ! in_array( $template_id, $index, true ) ) {
+					$index[] = $template_id;
+					set_transient( $index_key, $index, self::PAYLOAD_TTL );
+				}
 			}
 
-			return false !== file_put_contents( $path, $json ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+			return $saved;
 		}
 
 		/**
@@ -2666,21 +2706,20 @@ if ( ! class_exists( 'Wdkit_Ai_Content' ) ) {
 		 * @return array|null Canonical payload, or null when absent/unreadable.
 		 */
 		public static function load_payload( $session_id, $template_id ) {
-			$path = self::payload_path( $session_id, $template_id );
+			$key = self::payload_key( $session_id, $template_id );
 
-			if ( '' === $path || ! file_exists( $path ) ) {
+			if ( '' === $key ) {
 				return null;
 			}
 
-			$raw = file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_get_contents
+			$payload = get_transient( $key );
 
-			if ( false === $raw ) {
-				return null;
+			if ( ! is_array( $payload ) ) {
+				// Stored by the over-size fallback in save_payload().
+				$payload = get_option( $key );
 			}
 
-			$decoded = json_decode( $raw, true );
-
-			return is_array( $decoded ) ? $decoded : null;
+			return is_array( $payload ) ? $payload : null;
 		}
 
 		/**
@@ -2691,32 +2730,34 @@ if ( ! class_exists( 'Wdkit_Ai_Content' ) ) {
 		 * @return bool
 		 */
 		public static function has_payload( $session_id, $template_id ) {
-			$path = self::payload_path( $session_id, $template_id );
-
-			return '' !== $path && file_exists( $path );
+			return null !== self::load_payload( $session_id, $template_id );
 		}
 
 		/**
-		 * Remove a session's payload directory once the run is done.
+		 * Remove every payload a session stored, once the run is done or the session deleted.
 		 *
 		 * @param string $session_id Session id.
 		 * @return void
 		 */
 		public static function clear_payloads( $session_id ) {
-			$dir = self::payload_dir( $session_id );
+			$index_key = self::payload_index_key( $session_id );
 
-			if ( '' === $dir || ! is_dir( $dir ) ) {
+			if ( '' === $index_key ) {
 				return;
 			}
 
-			foreach ( (array) glob( $dir . '*.ai.json' ) as $file ) {
-				if ( is_file( $file ) ) {
-					wp_delete_file( $file );
+			$index = get_transient( $index_key );
+
+			foreach ( is_array( $index ) ? $index : array() as $template_id ) {
+				$key = self::payload_key( $session_id, $template_id );
+
+				if ( '' !== $key ) {
+					delete_transient( $key );
+					delete_option( $key );
 				}
 			}
 
-			/** only removes it when empty, which is the behaviour we want */
-			@rmdir( $dir ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- local uploads dir; WP_Filesystem would trigger FTP credential prompts.
+			delete_transient( $index_key );
 		}
 	}
 }

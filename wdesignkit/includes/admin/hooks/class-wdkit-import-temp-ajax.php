@@ -60,7 +60,7 @@ if ( ! class_exists( 'Wdkit_Import_temp_Ajax' ) ) {
 		 * Define the core functionality of the plugin.
 		 */
 		public function __construct() {
-			add_filter( 'wp_wdkit_import_temp_ajax', array( $this, 'wdkit_import_temp_ajax_call' ) );
+			add_filter( 'wdkit_import_temp_ajax', array( $this, 'wdkit_import_temp_ajax_call' ) );
 		}
 
 		/**
@@ -130,6 +130,28 @@ if ( ! class_exists( 'Wdkit_Import_temp_Ajax' ) ) {
 		}
 
 		/**
+		 * Cloud token for this request: the one the browser sent, else the site's own login.
+		 *
+		 * The browser's login can end before the site's (logged in again without "Remember me",
+		 * or a second browser). An import authenticates with the site's login, so its AI and
+		 * credit calls have to as well.
+		 *
+		 * @since 2.9.0
+		 *
+		 * @return string
+		 */
+		private function request_token() {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in wdkit_import_temp_ajax_call().
+			$token = isset( $_POST['token'] ) ? sanitize_text_field( wp_unslash( $_POST['token'] ) ) : '';
+
+			if ( '' === $token && function_exists( 'wdkit_kit_import_resolve_token' ) ) {
+				$token = wdkit_kit_import_resolve_token();
+			}
+
+			return $token;
+		}
+
+		/**
 		 *
 		 * select team image for import kit 
 		 *
@@ -137,10 +159,10 @@ if ( ! class_exists( 'Wdkit_Import_temp_Ajax' ) ) {
 		 */
 		public function wdkit_select_team_img() {
 			$result = $this->wdkit_team_images_data(
-				isset($_POST['folder_id']) ? sanitize_text_field($_POST['folder_id']) : '',
-				isset($_POST['img_type']) ? sanitize_text_field($_POST['img_type']) : 'default',
-				isset($_POST['image_count']) ? intval($_POST['image_count']) : 5,
-				isset($_POST['token']) ? sanitize_text_field($_POST['token']) : ''
+				isset($_POST['folder_id']) ? sanitize_text_field( wp_unslash( $_POST['folder_id'] ) ) : '',
+				isset($_POST['img_type']) ? sanitize_key( wp_unslash( $_POST['img_type'] ) ) : 'default',
+				isset($_POST['image_count']) ? absint( $_POST['image_count'] ) : 5,
+				$this->request_token()
 			);
 
 			if ( empty( $result['success'] ) ) {
@@ -211,14 +233,14 @@ if ( ! class_exists( 'Wdkit_Import_temp_Ajax' ) ) {
 		 */
 		protected function wkit_ai_desc_keyword (){
             $array_data = array(
-				'site_name' => isset($_POST['site_type']) ? sanitize_text_field($_POST['site_type']) : '',
+				'site_name' => isset($_POST['site_type']) ? sanitize_text_field( wp_unslash( $_POST['site_type'] ) ) : '',
 				// intval() on a prose paragraph. The site description is what the classifier is
 				// meant to categorise from, and intval( 'Indulge in a cheesy pizza...' ) is 0 -
 				// so it has never received one, and every category pick has been made from the
 				// site name alone. sanitize_textarea_field() keeps the newlines the prompt reads.
 				'description' => isset($_POST['site_desc']) ? sanitize_textarea_field(wp_unslash($_POST['site_desc'])) : '',
-				'type' => isset($_POST['api_type']) ? sanitize_text_field($_POST['api_type']) : 'description',
-				'token' => isset($_POST['token']) ? sanitize_text_field($_POST['token']) : '',
+				'type' => isset($_POST['api_type']) ? sanitize_key( wp_unslash( $_POST['api_type'] ) ) : 'description',
+				'token' => $this->request_token(),
 			);
 
 			$response = $this->wkit_api_call( $array_data, 'ai/metadata' );
@@ -248,11 +270,11 @@ if ( ! class_exists( 'Wdkit_Import_temp_Ajax' ) ) {
 		 */
 		protected function wkit_ai_credit_update (){
             $array_data = array(
-				'kit_id' => isset($_POST['kit_id']) ? sanitize_text_field($_POST['kit_id']) : '',
-				'site_url' => isset($_POST['site_url']) ? sanitize_text_field($_POST['site_url']) : '',
-				'ids_failed' => isset($_POST['ids_failed']) ? sanitize_text_field($_POST['ids_failed']) : '',
-				'ids_success' => isset($_POST['ids_success']) ? sanitize_text_field($_POST['ids_success']) : '',
-				'token' => isset($_POST['token']) ? sanitize_text_field($_POST['token']) : '',
+				'kit_id' => isset($_POST['kit_id']) ? sanitize_text_field( wp_unslash( $_POST['kit_id'] ) ) : '',
+				'site_url' => isset($_POST['site_url']) ? esc_url_raw( wp_unslash( $_POST['site_url'] ) ) : '',
+				'ids_failed' => isset($_POST['ids_failed']) ? sanitize_text_field( wp_unslash( $_POST['ids_failed'] ) ) : '',
+				'ids_success' => isset($_POST['ids_success']) ? sanitize_text_field( wp_unslash( $_POST['ids_success'] ) ) : '',
+				'token' => $this->request_token(),
 			);
 
 			$response = $this->wkit_api_call( $array_data, 'ai/history/set' );
@@ -363,10 +385,10 @@ if ( ! class_exists( 'Wdkit_Import_temp_Ajax' ) ) {
 		protected function wkit_generate_product_data (){
 			
 			$array_data = array(
-				'site_type' => isset( $_POST['site_type'] ) ? sanitize_text_field( $_POST['site_type'] ) : '',
-				'site_desc' => isset( $_POST['site_desc'] ) ? sanitize_text_field( $_POST['site_desc'] ) : '',
-				'site_title' => isset( $_POST['site_title'] ) ? sanitize_text_field( $_POST['site_title'] ) : '',
-				'token' => isset($_POST['token']) ? sanitize_text_field($_POST['token']) : '',
+				'site_type' => isset( $_POST['site_type'] ) ? sanitize_text_field( wp_unslash( $_POST['site_type'] ) ) : '',
+				'site_desc' => isset( $_POST['site_desc'] ) ? sanitize_text_field( wp_unslash( $_POST['site_desc'] ) ) : '',
+				'site_title' => isset( $_POST['site_title'] ) ? sanitize_text_field( wp_unslash( $_POST['site_title'] ) ) : '',
+				'token' => $this->request_token(),
 			);
 
 			$response = $this->wkit_api_call( $array_data, 'ai/template/product/generate' );
@@ -400,14 +422,14 @@ if ( ! class_exists( 'Wdkit_Import_temp_Ajax' ) ) {
 		protected function wkit_cteate_product() {
 			$response = $this->wdkit_create_product_data(
 				array(
-					'product_title'    => isset($_POST['product_title']) ? sanitize_text_field($_POST['product_title']) : '',
-					'product_image'    => isset($_POST['product_image']) ? esc_url_raw($_POST['product_image']) : '',
+					'product_title'    => isset($_POST['product_title']) ? sanitize_text_field( wp_unslash( $_POST['product_title'] ) ) : '',
+					'product_image'    => isset($_POST['product_image']) ? esc_url_raw( wp_unslash( $_POST['product_image'] ) ) : '',
 					// Placeholder attachment the browser sideloaded once for the whole batch.
-					'product_image_id' => isset($_POST['product_image_id']) ? absint($_POST['product_image_id']) : 0,
-					'product_desc'     => isset($_POST['product_desc']) ? sanitize_textarea_field($_POST['product_desc']) : '',
-					'product_price'    => isset($_POST['product_price']) ? floatval($_POST['product_price']) : 0,
-					'product_type'     => isset($_POST['product_type']) ? sanitize_text_field($_POST['product_type']) : '',
-					'product_category' => isset($_POST['product_category']) ? json_decode(wp_unslash($_POST['product_category']), true) : [],
+					'product_image_id' => isset($_POST['product_image_id']) ? absint( $_POST['product_image_id'] ) : 0,
+					'product_desc'     => isset($_POST['product_desc']) ? sanitize_textarea_field( wp_unslash( $_POST['product_desc'] ) ) : '',
+					'product_price'    => isset($_POST['product_price']) ? (float) sanitize_text_field( wp_unslash( $_POST['product_price'] ) ) : 0,
+					'product_type'     => isset($_POST['product_type']) ? sanitize_key( wp_unslash( $_POST['product_type'] ) ) : '',
+					'product_category' => isset($_POST['product_category']) ? (array) wdkit_decode_json( sanitize_text_field( wp_unslash( $_POST['product_category'] ) ), 'sanitize_text_field', true, array() ) : [],
 				)
 			);
 
@@ -611,11 +633,11 @@ if ( ! class_exists( 'Wdkit_Import_temp_Ajax' ) ) {
 		protected function wkit_generate_post_data (){			
 
 			$array_data = array(
-				'site_type' => isset( $_POST['site_type'] ) ? sanitize_text_field( $_POST['site_type'] ) : '',
-				'site_desc' => isset( $_POST['site_desc'] ) ? sanitize_text_field( $_POST['site_desc'] ) : '',
-				'site_title' => isset( $_POST['site_title'] ) ? sanitize_text_field( $_POST['site_title'] ) : '',
-				'builder' => isset( $_POST['builder'] ) ? sanitize_text_field( $_POST['builder'] ) : 'elementor',
-				'token' => isset($_POST['token']) ? sanitize_text_field($_POST['token']) : '',
+				'site_type' => isset( $_POST['site_type'] ) ? sanitize_text_field( wp_unslash( $_POST['site_type'] ) ) : '',
+				'site_desc' => isset( $_POST['site_desc'] ) ? sanitize_text_field( wp_unslash( $_POST['site_desc'] ) ) : '',
+				'site_title' => isset( $_POST['site_title'] ) ? sanitize_text_field( wp_unslash( $_POST['site_title'] ) ) : '',
+				'builder' => isset( $_POST['builder'] ) ? sanitize_key( wp_unslash( $_POST['builder'] ) ) : 'elementor',
+				'token' => $this->request_token(),
 			);
 
 			$t_ai_call = microtime( true );
@@ -658,14 +680,15 @@ if ( ! class_exists( 'Wdkit_Import_temp_Ajax' ) ) {
 		protected function wkit_generate_ai_content (){
 			$result = $this->wdkit_generate_ai_content_data(
 				array(
-					'text_array'  => isset( $_POST['text_array'] ) ? json_decode( wp_unslash( $_POST['text_array'] ), true ) : '',
-					'type'        => isset( $_POST['site_type'] ) ? sanitize_text_field( $_POST['site_type'] ) : '',
-					'title'       => isset( $_POST['site_title'] ) ? sanitize_text_field( $_POST['site_title'] ) : '',
-					'language'    => isset( $_POST['site_lang'] ) ? sanitize_text_field( $_POST['site_lang'] ) : 'english',
-					'agency'      => isset( $_POST['site_agency'] ) ? sanitize_text_field( $_POST['site_agency'] ) : '',
-					'description' => isset( $_POST['site_desc'] ) ? sanitize_text_field( $_POST['site_desc'] ) : '',
-					'builder'     => isset( $_POST['site_builder'] ) ? sanitize_text_field( $_POST['site_builder'] ) : '',
-					'token'       => isset($_POST['token']) ? sanitize_text_field($_POST['token']) : '',
+					// Page copy the AI rewrites; may carry inline markup, so each string goes through wp_kses_post.
+					'text_array'  => isset( $_POST['text_array'] ) ? wdkit_decode_json( wp_unslash( $_POST['text_array'] ), 'wp_kses_post', true, '' ) : '', // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every leaf is sanitized by wdkit_decode_json() with wp_kses_post.
+					'type'        => isset( $_POST['site_type'] ) ? sanitize_text_field( wp_unslash( $_POST['site_type'] ) ) : '',
+					'title'       => isset( $_POST['site_title'] ) ? sanitize_text_field( wp_unslash( $_POST['site_title'] ) ) : '',
+					'language'    => isset( $_POST['site_lang'] ) ? sanitize_text_field( wp_unslash( $_POST['site_lang'] ) ) : 'english',
+					'agency'      => isset( $_POST['site_agency'] ) ? sanitize_text_field( wp_unslash( $_POST['site_agency'] ) ) : '',
+					'description' => isset( $_POST['site_desc'] ) ? sanitize_text_field( wp_unslash( $_POST['site_desc'] ) ) : '',
+					'builder'     => isset( $_POST['site_builder'] ) ? sanitize_key( wp_unslash( $_POST['site_builder'] ) ) : '',
+					'token'       => $this->request_token(),
 				)
 			);
 
@@ -794,18 +817,19 @@ if ( ! class_exists( 'Wdkit_Import_temp_Ajax' ) ) {
 		 * @since 2.6.2
 		 */
 		protected function wkit_generate_ai_content_batch() {
-			$pages = isset( $_POST['pages'] ) ? json_decode( wp_unslash( $_POST['pages'] ), true ) : array();
+			// Same per-page copy as text_array above: each string goes through wp_kses_post.
+			$pages = isset( $_POST['pages'] ) ? wdkit_decode_json( wp_unslash( $_POST['pages'] ), 'wp_kses_post', true, array() ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every leaf is sanitized by wdkit_decode_json() with wp_kses_post.
 
 			return $this->wdkit_generate_ai_content_batch_data(
 				array(
 					'pages'       => $pages,
-					'type'        => isset( $_POST['site_type'] ) ? sanitize_text_field( $_POST['site_type'] ) : '',
-					'title'       => isset( $_POST['site_title'] ) ? sanitize_text_field( $_POST['site_title'] ) : '',
-					'language'    => isset( $_POST['site_lang'] ) ? sanitize_text_field( $_POST['site_lang'] ) : 'english',
-					'agency'      => isset( $_POST['site_agency'] ) ? sanitize_text_field( $_POST['site_agency'] ) : '',
-					'description' => isset( $_POST['site_desc'] ) ? sanitize_text_field( $_POST['site_desc'] ) : '',
-					'builder'     => isset( $_POST['site_builder'] ) ? sanitize_text_field( $_POST['site_builder'] ) : '',
-					'token'       => isset( $_POST['token'] ) ? sanitize_text_field( $_POST['token'] ) : '',
+					'type'        => isset( $_POST['site_type'] ) ? sanitize_text_field( wp_unslash( $_POST['site_type'] ) ) : '',
+					'title'       => isset( $_POST['site_title'] ) ? sanitize_text_field( wp_unslash( $_POST['site_title'] ) ) : '',
+					'language'    => isset( $_POST['site_lang'] ) ? sanitize_text_field( wp_unslash( $_POST['site_lang'] ) ) : 'english',
+					'agency'      => isset( $_POST['site_agency'] ) ? sanitize_text_field( wp_unslash( $_POST['site_agency'] ) ) : '',
+					'description' => isset( $_POST['site_desc'] ) ? sanitize_text_field( wp_unslash( $_POST['site_desc'] ) ) : '',
+					'builder'     => isset( $_POST['site_builder'] ) ? sanitize_key( wp_unslash( $_POST['site_builder'] ) ) : '',
+					'token'       => $this->request_token(),
 				)
 			);
 		}
@@ -967,7 +991,8 @@ if ( ! class_exists( 'Wdkit_Import_temp_Ajax' ) ) {
 		 * @since 2.0.7
 		 */
 		protected function wdkit_remove_header_footer() {
-			$post_id = isset($_POST['post_id']) ? json_decode($_POST['post_id']) : [];
+			$post_id = isset( $_POST['post_id'] ) ? wdkit_decode_json( sanitize_text_field( wp_unslash( $_POST['post_id'] ) ), 'absint', true, array() ) : array();
+			$post_id = array_values( array_filter( array_map( 'absint', (array) $post_id ) ) );
 
 			$response = $this->wdkit_delete_posts_data( $post_id );
 
@@ -1071,7 +1096,7 @@ if ( ! class_exists( 'Wdkit_Import_temp_Ajax' ) ) {
 		 * @since 2.0.0
 		 */
 		protected function wkit_check_post_count() {
-			$builder = isset($_POST['builder']) ? sanitize_text_field($_POST['builder']) : '';
+			$builder = isset($_POST['builder']) ? sanitize_key( wp_unslash( $_POST['builder'] ) ) : '';
 
 			$args = [
 				'post_type'      => 'any',

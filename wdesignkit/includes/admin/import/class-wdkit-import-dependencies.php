@@ -107,11 +107,24 @@ if ( ! class_exists( 'Wdkit_Import_Dependencies' ) ) {
 
 			$catalogue = array();
 
+			/* Remote data, cached for a day: clean every string before it is stored. Links and
+			 * icons stay usable URLs (esc_url_raw keeps their query strings intact); names,
+			 * slugs and flags are plain text. */
+			$clean_string = static function ( $value ) {
+				$value = trim( (string) $value );
+
+				if ( preg_match( '#^https?://#i', $value ) && ! preg_match( '/\s/', $value ) ) {
+					return esc_url_raw( $value );
+				}
+
+				return sanitize_text_field( $value );
+			};
+
 			foreach ( array( 'plugin', 'builder' ) as $key ) {
 				if ( ! empty( $data[ $key ] ) && is_array( $data[ $key ] ) ) {
 					foreach ( $data[ $key ] as $entry ) {
 						if ( is_array( $entry ) ) {
-							$catalogue[] = $entry;
+							$catalogue[] = wdkit_sanitize_deep( $entry, $clean_string );
 						}
 					}
 				}
@@ -264,7 +277,8 @@ if ( ! class_exists( 'Wdkit_Import_Dependencies' ) ) {
 				if ( '' === $slug || ! wp_get_theme( $slug )->exists() ) {
 					return false;
 				}
-				if ( ! current_user_can( 'switch_themes' ) || ! wp_get_theme( $slug )->is_allowed() ) {
+				$allowed_themes = (array) apply_filters( 'wdkit_installable_themes', array( 'nexter' ) );
+				if ( ! in_array( $slug, $allowed_themes, true ) || ! current_user_can( 'switch_themes' ) || ! wp_get_theme( $slug )->is_allowed() ) {
 					return 'not_activated';
 				}
 
@@ -286,11 +300,13 @@ if ( ! class_exists( 'Wdkit_Import_Dependencies' ) ) {
 			if ( ! isset( $plugins[ $slug ] ) ) {
 				return false;
 			}
-			if ( ! current_user_can( 'activate_plugins' ) ) {
+			// Same fixed list and multisite rule as the wizard's installer.
+			if ( ! class_exists( 'Wdkit_Depends_Installer' ) || is_wp_error( Wdkit_Depends_Installer::can_activate( $slug ) ) ) {
 				return 'not_activated';
 			}
 
-			$activated = activate_plugin( $slug );
+			// Current site only: never network wide.
+			$activated = activate_plugin( $slug, '', false );
 
 			return ( ! is_wp_error( $activated ) && self::is_satisfied( $dependency ) ) ? true : 'not_activated';
 		}

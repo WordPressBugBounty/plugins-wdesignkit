@@ -70,11 +70,29 @@ if ( ! class_exists( 'Wdkit_Empty_Search_Handling' ) ) {
 				wp_send_json_error( array( 'content' => __( 'Insufficient permissions.', 'wdesignkit' ) ) );
 			}
 
+			/* The search term and account id go to wdesignkit.com's analytics, so this follows the
+			 * same usage-data opt-in as the other analytics events (QA N5). Without consent nothing is
+			 * sent; the library search itself is unaffected. */
+			$consent = class_exists( 'Posimyth_Tracker_WDK' ) ? (bool) get_site_option( Posimyth_Tracker_WDK::OPT_IN_OPTION, false ) : false;
+			if ( ! $consent ) {
+				wp_send_json_success(
+					array(
+						'success' => true,
+						'message' => __( 'Not sent: usage data sharing is off.', 'wdesignkit' ),
+					)
+				);
+			}
+
 			$search_type = isset( $_POST['search_type'] ) ? sanitize_text_field( wp_unslash( $_POST['search_type'] ) ) : 'plugin'; // plugin or server.
 			$search      = isset( $_POST['search'] ) ? sanitize_text_field( wp_unslash( $_POST['search'] ) ) : ''; // search keyword.
 			$platform    = isset( $_POST['platform'] ) ? sanitize_text_field( wp_unslash( $_POST['platform'] ) ) : ''; // platform name.
 			$user_id     = isset( $_POST['user_id'] ) ? sanitize_text_field( wp_unslash( $_POST['user_id'] ) ) : ''; // user id.
-			$filters     = isset( $_POST['filters'] ) ? sanitize_textarea_field( wp_unslash( $_POST['filters'] ) ) : ''; // filters.
+			$filters     = isset( $_POST['filters'] ) ? sanitize_textarea_field( wp_unslash( $_POST['filters'] ) ) : ''; // filters: a JSON object from the browser.
+
+			/* Decoded and cleaned value by value, then re-encoded for the cloud. */
+			if ( '' !== $filters ) {
+				$filters = (string) wp_json_encode( wdkit_decode_json( $filters, 'sanitize_text_field' ) );
+			}
 
 			if ( empty( $search ) ) {
 				$data = array(

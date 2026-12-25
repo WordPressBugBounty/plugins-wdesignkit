@@ -283,12 +283,60 @@ $wdkit_purge_import_state = static function () use ( $wpdb ) {
 	);
 };
 
+/*
+ * Licence record, site id and scheduled events - removed UNCONDITIONALLY (QA SC-10 / SEC-L-01).
+ * wdkit_licence_data is a copy of the cloud account's licence (name, email, plan), written on login
+ * and refreshed from the cloud: personal data, not site content, so it goes with the logins above.
+ * wdkit_unique_id is the random id this site sends with cloud requests (downloads, imports and the
+ * analytics events); a reinstall makes a new one. The widget files stay behind the "remove data"
+ * choice: they are the user's own work.
+ * Cron events are cleared by hook name with wp_unschedule_hook(), which also removes events
+ * scheduled with arguments (the per-page sideload events carry the post id and image list).
+ * posimyth_track_wdk is the tracker's one-off send; purge_state() clears it on this site only.
+ */
+$wdkit_purge_site_leftovers = static function () {
+	delete_option( 'wdkit_licence_data' );
+	delete_option( 'wdkit_licence_account' );
+	delete_option( 'wdkit_licence_autoload_off' );
+	delete_option( 'wdkit_unique_id' );
+
+	// Sign-in and import-queue state from before the add-on split, and the MCP session owner.
+	// wdkit_migrate_addon_split() only removed these on a site it migrated.
+	$wdkit_options = array( 'wdkit_import_wake_nonce', 'wdkit_import_tidy_done', 'wdkit_mcp_session_user' );
+
+	// The remote-import queue options are the add-on's own since the split. While the add-on is
+	// still installed they are its live state and are left to it; once it is gone they go here.
+	if ( ! file_exists( WP_PLUGIN_DIR . '/wdesignkit-pro/wdesignkit-pro.php' ) ) {
+		$wdkit_options = array_merge( $wdkit_options, array( 'wdkit_import_poll_token', 'wdkit_import_poll_user', 'wdkit_import_active_job', 'wdk_poll_token' ) );
+	}
+
+	foreach ( $wdkit_options as $wdkit_option ) {
+		delete_option( $wdkit_option );
+	}
+
+	foreach ( array( 'wdkit_import_poll_jobs', 'wdesignkit_purge_widget_trash_cron', 'wdkit_async_sideload_page_images', 'wdkit_regenerate_import_thumbnails', 'wdkit_warm_imported_front', 'posimyth_heartbeat_wdk', 'posimyth_track_wdk' ) as $wdkit_cron_hook ) {
+		wp_unschedule_hook( $wdkit_cron_hook );
+	}
+};
+
+/*
+ * Per-user WDesignKit state - removed UNCONDITIONALLY: prompt and notice flags, the widget-count
+ * used by the review prompt, and the MCP session owner. None of it is the user's work. User meta is
+ * one table for the whole network, so this runs once.
+ */
+foreach ( array( 'wdkit_widgets_created', 'wdkit_review_prompt_done', 'wdkit_first_import_done', 'wdkit_mcp_session_user', 'wdkit_php_widgets_notice_dismissed' ) as $wdkit_user_meta_key ) {
+	delete_metadata( 'user', 0, $wdkit_user_meta_key, '', true );
+}
+
+// One pass over the network for both purges.
 if ( is_multisite() && function_exists( 'get_sites' ) ) {
 	foreach ( get_sites( array( 'fields' => 'ids', 'number' => 0 ) ) as $wdkit_site_id ) {
 		switch_to_blog( $wdkit_site_id );
 		$wdkit_purge_import_state();
+		$wdkit_purge_site_leftovers();
 		restore_current_blog();
 	}
 } else {
 	$wdkit_purge_import_state();
+	$wdkit_purge_site_leftovers();
 }

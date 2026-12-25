@@ -351,11 +351,17 @@ if ( ! class_exists( 'Wdkit_Import_Bridge' ) ) {
 				 * of whatever the last import left active. A caller that genuinely wants the
 				 * old templates left alone can opt out with skip => ['reset_builders']. */
 				'reset_builders' => ! in_array( 'reset_builders', $skip, true ),
+
+				/* A programmatic caller that sent no `approved_plugins` list asked for the whole
+				 * kit: install its dependencies as this entry point always did. A caller that
+				 * sends a list is held to it. See Wdkit_Import_Context::normalize().
+				 * Any value counts as a list, so one in the wrong shape installs nothing rather than everything. */
+				'trust_kit_dependencies' => ! isset( $args['approved_plugins'] ),
 			);
 
 			/* Everything below is additive: the inline version had no concept of any of it, so
 			 * a caller that passes nothing gets exactly the old behaviour. */
-			foreach ( array( 'import_type', 'site_type', 'site_description', 'site_lang', 'site_agency', 'site_category_id', 'blog_post', 'ai_blog', 'wirefram_import', 'products', 'ecommerce', 'features', 'ai_document', 'images', 'plugin_catalogue', 'site_global', 'allow_destructive_cleanup', 'update_existing_products', 'theme_setting', 'kit_global', 'font_family' ) as $key ) {
+			foreach ( array( 'import_type', 'site_type', 'site_description', 'site_lang', 'site_agency', 'site_category_id', 'blog_post', 'ai_blog', 'wirefram_import', 'products', 'ecommerce', 'features', 'ai_document', 'images', 'plugin_catalogue', 'site_global', 'allow_destructive_cleanup', 'update_existing_products', 'theme_setting', 'approved_plugins', 'kit_global', 'font_family' ) as $key ) {
 				if ( isset( $args[ $key ] ) ) {
 					$context[ $key ] = $args[ $key ];
 				}

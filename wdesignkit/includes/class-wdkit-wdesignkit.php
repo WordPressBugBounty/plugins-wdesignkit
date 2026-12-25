@@ -58,6 +58,12 @@ if ( ! class_exists( 'Wdkit_Wdesignkit' ) ) {
 			register_deactivation_hook( WDKIT_FILE, array( __CLASS__, 'wdkit_deactivation' ) );
 
 			add_action( 'plugins_loaded', array( $this, 'wdkit_plugin_loaded' ) );
+			// The licence record is written by the add-on too, with update_option() and no autoload
+			// argument, which adds a new row autoloaded. Turn it off whenever the row is created.
+			add_action( 'add_option_wdkit_licence_data', array( __CLASS__, 'wdkit_licence_added_autoload_off' ) );
+
+			add_action( 'admin_notices', array( __CLASS__, 'wdkit_abilities_optin_notice' ) );
+			add_action( 'admin_init', array( __CLASS__, 'wdkit_dismiss_abilities_notice' ) );
 		}
 
 		/**
@@ -242,11 +248,12 @@ if ( ! class_exists( 'Wdkit_Wdesignkit' ) ) {
 		 * @return void
 		 */
 		public static function wdkit_deactivation() {
-			$get_white_label = get_option( 'wkit_white_label' );
+			/* wkit_white_label is not touched here: White Label belongs to the WDesignKit Pro
+			 * add-on, which owns and removes that option. Deleting it whenever WDesignKit was
+			 * switched off erased a reseller's branding. */
 
-			if ( ! empty( $get_white_label ) ) {
-				delete_option( 'wkit_white_label' );
-			}
+			// Import poll from before 2.9.0, when the import queue was part of WDesignKit.
+			wp_clear_scheduled_hook( 'wdkit_import_poll_jobs' );
 
 			/*
 			 * Stop the analytics heartbeat.
@@ -273,6 +280,13 @@ if ( ! class_exists( 'Wdkit_Wdesignkit' ) ) {
 			if ( $timestamp ) {
 				wp_unschedule_event( $timestamp, 'wdesignkit_purge_widget_trash_cron' );
 			}
+
+			// One-off import follow-ups (image sideload, thumbnail regeneration, front-end warm-up).
+			// Cleared by hook name, which also removes the events scheduled with arguments; left
+			// in place they would fire against a hook nothing listens to any more.
+			foreach ( array( 'wdkit_async_sideload_page_images', 'wdkit_regenerate_import_thumbnails', 'wdkit_warm_imported_front' ) as $hook ) {
+				wp_unschedule_hook( $hook );
+			}
 		}
 
 		/**
@@ -282,6 +296,10 @@ if ( ! class_exists( 'Wdkit_Wdesignkit' ) ) {
 		 */
 		public function wdkit_plugin_loaded() {
 			$this->load_textdomain();
+			// Before wdkit_maybe_upgrade(): it tells an existing install from a fresh one by
+			// the version flag that wdkit_maybe_upgrade() writes.
+			self::wdkit_migrate_addon_split();
+			self::wdkit_licence_autoload_off();
 			$this->wdkit_maybe_upgrade();
 			$this->wdkit_load_dependencies();
 		}
@@ -311,9 +329,200 @@ if ( ! class_exists( 'Wdkit_Wdesignkit' ) ) {
 			// this would otherwise never get the directory hardened.
 			self::wdkit_protect_builder_dir();
 
+			self::wdkit_delete_legacy_ai_sessions();
+
 			// Stored with autoload off — a flag that tracks autoload cleanup has no
 			// business being autoloaded itself.
 			update_option( 'wdkit_cleanup_version', WDKIT_VERSION, false );
+		}
+
+		/**
+		 * One-time: stop autoloading the stored licence record.
+		 *
+		 * The licence record holds the account's name and email and is read only in wp-admin
+		 * (banners, licence checks), yet it was autoloaded on every request, front end
+		 * included. New writes store it with autoload off, but update_option() leaves an
+		 * existing row's flag alone while the value is unchanged, so it is turned off here
+		 * once (QA SEC-L-02). Keyed on its own flag, not on the plugin version, so it runs on
+		 * sites already on this version too.
+		 *
+		 * @since 2.8.6
+		 *
+		 * @return void
+		 */
+		public static function wdkit_licence_autoload_off() {
+			if ( '1' === get_option( 'wdkit_licence_autoload_off' ) ) {
+				return;
+			}
+
+			$licence = get_option( 'wdkit_licence_data', false );
+
+			if ( false !== $licence ) {
+				if ( function_exists( 'wp_set_option_autoload' ) ) {
+					wp_set_option_autoload( 'wdkit_licence_data', false );
+				} elseif ( delete_option( 'wdkit_licence_data' ) ) {
+					// WordPress before 6.4 can set autoload only when the row is added.
+					add_option( 'wdkit_licence_data', $licence, '', 'no' );
+				}
+			}
+
+			// Read on every request, so the flag itself stays autoloaded.
+			update_option( 'wdkit_licence_autoload_off', '1', true );
+		}
+
+		/**
+		 * Keeps a newly added licence record out of autoload, whoever wrote it.
+		 *
+		 * @since 2.8.6
+		 *
+		 * @return void
+		 */
+		public static function wdkit_licence_added_autoload_off() {
+			if ( function_exists( 'wp_set_option_autoload' ) ) {
+				wp_set_option_autoload( 'wdkit_licence_data', false );
+				return;
+			}
+
+			// WordPress before 6.4: flip the flag on the row and drop the stale alloptions copy.
+			global $wpdb;
+
+			$wpdb->update( $wpdb->options, array( 'autoload' => 'no' ), array( 'option_name' => 'wdkit_licence_data' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			wp_cache_delete( 'alloptions', 'options' );
+		}
+
+		/**
+		 * One-time migration for 2.9.0, when administrative features moved to the add-on.
+		 *
+		 * Runs once per site, keyed on its own flag rather than on the version, so it also
+		 * runs on sites that were already on a 2.9.0 build.
+		 *
+		 * - Abilities became opt-in. A site that explicitly saved the switch keeps its
+		 *   choice. A site that never saved it gets it saved as off, and administrators
+		 *   see a one-time notice on the WDesignKit screen.
+		 * - The import queue for wdesignkit.com moved to the add-on and needs an opt-in
+		 *   there. Its poll is unscheduled and its registration dropped, so the site stops
+		 *   contacting wdesignkit.com for it. The add-on registers again after the opt-in.
+		 *
+		 * @since 2.9.0
+		 *
+		 * @return void
+		 */
+		public static function wdkit_migrate_addon_split() {
+			if ( '1' === get_option( 'wdkit_addon_split_migrated' ) ) {
+				return;
+			}
+
+			$settings = get_option( 'wkit_settings_panel', false );
+
+			$existing_install = false !== get_option( 'wdkit_cleanup_version', false ) || is_array( $settings );
+
+			/* An existing install that never saved the switch had abilities on by default.
+			 * Save it as off (a missing key already reads as off) and tell the administrator
+			 * once. A fresh install never had them on and needs no notice. */
+			if ( $existing_install && ! ( is_array( $settings ) && array_key_exists( 'abilities', $settings ) ) ) {
+				if ( is_array( $settings ) ) {
+					$settings['abilities'] = false;
+					update_option( 'wkit_settings_panel', $settings );
+				}
+
+				update_option( 'wdkit_abilities_optin_notice', '1', false );
+			}
+
+			wp_clear_scheduled_hook( 'wdkit_import_poll_jobs' );
+
+			// The add-on's copy of the queue keeps these only after its own opt-in.
+			if ( ! defined( 'WDKIT_PRO_VERSION' ) || '1' !== get_option( 'wdkit_pro_remote_import_enabled', '0' ) ) {
+				foreach ( array( 'wdkit_import_poll_token', 'wdkit_import_poll_user', 'wdkit_import_active_job', 'wdk_poll_token', 'wdkit_import_next_claim_at', 'wdkit_import_wake_nonce', 'wdkit_import_tidy_done' ) as $option ) {
+					delete_option( $option );
+				}
+
+				delete_transient( 'wdkit_import_admin_poll' );
+				delete_transient( 'wdkit_import_register_backoff' );
+				delete_transient( 'wdkit_import_wake_throttle' );
+			}
+
+			update_option( 'wdkit_addon_split_migrated', '1', false );
+		}
+
+		/**
+		 * One-time notice: abilities are now off until an administrator turns them on.
+		 *
+		 * Only on the WDesignKit screen, only for administrators, only once per site.
+		 *
+		 * @since 2.9.0
+		 *
+		 * @return void
+		 */
+		public static function wdkit_abilities_optin_notice() {
+			if ( '1' !== get_option( 'wdkit_abilities_optin_notice' ) || ! current_user_can( 'manage_options' ) ) {
+				return;
+			}
+
+			$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+
+			if ( ! $screen || 'toplevel_page_wdesign-kit' !== $screen->id ) {
+				return;
+			}
+
+			$dismiss = wp_nonce_url( add_query_arg( 'wdkit_dismiss_abilities_notice', '1', admin_url( 'admin.php?page=wdesign-kit' ) ), 'wdkit_dismiss_abilities_notice' );
+
+			printf(
+				'<div class="notice notice-info"><p>%s</p><p><a href="%s">%s</a></p></div>',
+				esc_html__( 'WDesignKit abilities (the actions AI assistants can run on this site over MCP) are now off until you turn them on. To use them, go to Settings > Features Manager and switch on Abilities.', 'wdesignkit' ),
+				esc_url( $dismiss ),
+				esc_html__( 'Dismiss', 'wdesignkit' )
+			);
+		}
+
+		/**
+		 * Dismiss the abilities notice for good.
+		 *
+		 * @since 2.9.0
+		 *
+		 * @return void
+		 */
+		public static function wdkit_dismiss_abilities_notice() {
+			if ( ! isset( $_GET['wdkit_dismiss_abilities_notice'] ) || ! current_user_can( 'manage_options' ) ) {
+				return;
+			}
+
+			check_admin_referer( 'wdkit_dismiss_abilities_notice' );
+
+			delete_option( 'wdkit_abilities_optin_notice' );
+
+			wp_safe_redirect( admin_url( 'admin.php?page=wdesign-kit' ) );
+			exit;
+		}
+
+		/**
+		 * Remove the AI payload files written by versions before 2.8.7.
+		 *
+		 * AI import payloads used to be JSON files under {builder dir}/ai-sessions/{session}/.
+		 * They are transients now, so any folder left by an abandoned session is deleted here.
+		 *
+		 * @since 2.8.7
+		 *
+		 * @return void
+		 */
+		private static function wdkit_delete_legacy_ai_sessions() {
+			if ( ! defined( 'WDKIT_BUILDER_PATH' ) ) {
+				return;
+			}
+
+			$dir = trailingslashit( WDKIT_BUILDER_PATH ) . 'ai-sessions';
+			if ( ! is_dir( $dir ) ) {
+				return;
+			}
+
+			global $wp_filesystem;
+			if ( empty( $wp_filesystem ) ) {
+				require_once ABSPATH . 'wp-admin/includes/file.php';
+				WP_Filesystem();
+			}
+
+			if ( ! empty( $wp_filesystem ) ) {
+				$wp_filesystem->delete( $dir, true, 'd' );
+			}
 		}
 
 		/**
@@ -363,10 +572,8 @@ if ( ! class_exists( 'Wdkit_Wdesignkit' ) ) {
 		 */
 		private function wdkit_load_dependencies() {
 
-			/**
-			 * The class responsible for defining all actions that occur in the admin area.
-			 */
-			require_once WDKIT_INCLUDES . 'admin/white_label/class-wdkit-white-label.php';
+			// Hook contract for add-ons. Loaded first so every file below can call it.
+			require_once WDKIT_INCLUDES . 'class-wdkit-extension-api.php';
 
 			require_once WDKIT_INCLUDES . 'admin/notices/class-wdkit-notice-main.php';
 
@@ -408,7 +615,12 @@ if ( ! class_exists( 'Wdkit_Wdesignkit' ) ) {
 
 			require_once WDKIT_INCLUDES . 'widget-load/widget-load-files.php';
 			require_once WDKIT_INCLUDES . 'widget-load/class-wdkit-script-dedupe.php';
+			// Serves bundled copies (assets/vendor/) for wdkit-lib:// and known CDN library URLs of builder widgets.
+			require_once WDKIT_INCLUDES . 'widget-load/class-wdkit-library-map.php';
 			require_once WDKIT_INCLUDES . 'widget-load/dynamic-listing/dynamic-listing.php';
+
+			// Everything is loaded: add-ons can bootstrap now.
+			\Wdkit_Extension_Api::fire_loaded();
 		}
 
 	}

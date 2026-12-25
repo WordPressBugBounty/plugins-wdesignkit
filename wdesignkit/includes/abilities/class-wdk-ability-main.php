@@ -59,11 +59,138 @@ if ( ! function_exists( 'wdesignkit_mcp_php_permission_callback' ) ) {
 	 * @return bool Whether the current user may author widget PHP.
 	 */
 	function wdesignkit_mcp_php_permission_callback( $input = null ) {
-		if ( ! class_exists( 'Wdkit_Php_Guard' ) ) {
-			require_once WDKIT_INCLUDES . 'admin/class-wdkit-php-guard.php';
+		// The abilities that author PHP ship with the WDesignKit Pro add-on, which owns
+		// the PHP permission check. Without it, the built-in rule applies: on multisite
+		// only a super admin, elsewhere manage_options. Deliberately not tied to
+		// DISALLOW_FILE_EDIT: Nexter's hardening toggle and most managed hosts define it,
+		// and it switches off the core file editor, not plugin features (QA N8).
+		if ( class_exists( 'Wdkit_Pro_Php_Guard' ) && method_exists( 'Wdkit_Pro_Php_Guard', 'can_edit_php' ) ) {
+			return true === Wdkit_Pro_Php_Guard::can_edit_php();
 		}
 
-		return true === Wdkit_Php_Guard::can_edit_php();
+		$allowed = is_multisite() ? is_super_admin() : current_user_can( 'manage_options' );
+
+		/**
+		 * Filters whether the current user may author widget PHP through an ability.
+		 *
+		 * Return false to refuse it, for example on a site that wants the strict reading
+		 * of DISALLOW_FILE_EDIT.
+		 *
+		 * @since 2.6.4
+		 *
+		 * @param bool|WP_Error $allowed Whether the current user may author widget PHP. The Pro
+		 *                              add-on passes true or a WP_Error; a WP_Error refuses.
+		 */
+		$filtered = apply_filters( 'wdkit_can_edit_php', $allowed );
+
+		return $allowed && ! is_wp_error( $filtered ) && (bool) $filtered;
+	}
+}
+
+if ( ! function_exists( 'wdesignkit_mcp_json_has_authored_php' ) ) {
+	/**
+	 * Whether a widget JSON carries PHP written in the PHP Editor.
+	 *
+	 * @since 2.9.0
+	 *
+	 * @param array|string $widget_json Decoded or raw widget JSON.
+	 * @return bool
+	 */
+	function wdesignkit_mcp_json_has_authored_php( $widget_json ) {
+		if ( is_string( $widget_json ) ) {
+			$widget_json = json_decode( $widget_json, true );
+		}
+
+		if ( ! is_array( $widget_json ) ) {
+			return false;
+		}
+
+		$php    = isset( $widget_json['Editor_data']['php'] ) && is_scalar( $widget_json['Editor_data']['php'] ) ? trim( (string) $widget_json['Editor_data']['php'] ) : '';
+		$editor = isset( $widget_json['widget_data']['widgetdata']['editor'] ) ? (string) $widget_json['widget_data']['widgetdata']['editor'] : '';
+
+		return '' !== $php || 'php' === $editor;
+	}
+}
+
+if ( ! function_exists( 'wdesignkit_mcp_gate_authored_php_json' ) ) {
+	/**
+	 * Gate for saving a widget JSON (import, pull, download) that may carry PHP Editor code.
+	 *
+	 * These abilities write the JSON only. WDesignKit never writes or runs the PHP
+	 * Editor pane from it: PHP widgets are loaded by the WDesignKit Pro add-on. So
+	 * without the add-on the pane is kept as data. With the add-on, its PHP
+	 * permission check applies, because the add-on would run that code.
+	 *
+	 * @since 2.9.0
+	 *
+	 * @param array|string $widget_json Decoded or raw widget JSON.
+	 * @return WP_Error|null Null when the JSON may be saved.
+	 */
+	function wdesignkit_mcp_gate_authored_php_json( $widget_json ) {
+		if ( ! wdesignkit_mcp_json_has_authored_php( $widget_json ) ) {
+			return null;
+		}
+
+		if ( class_exists( 'Wdkit_Pro_Php_Guard' ) && method_exists( 'Wdkit_Pro_Php_Guard', 'gate_php_json_import' ) ) {
+			$gate = Wdkit_Pro_Php_Guard::gate_php_json_import( $widget_json );
+
+			return is_wp_error( $gate ) ? $gate : null;
+		}
+
+		return null;
+	}
+}
+
+if ( ! function_exists( 'wdesignkit_ip_is_public' ) ) {
+	/**
+	 * Whether an IP address is a public one that may be fetched from.
+	 *
+	 * Rejects loopback, private (RFC1918, fc00::/7), link-local and reserved ranges, plus
+	 * ranges PHP's filter flags do not cover on every version: CGNAT 100.64.0.0/10,
+	 * 192.0.0.0/24, benchmarking 198.18.0.0/15 and multicast. IPv6 forms that carry an IPv4
+	 * address (IPv4-mapped, IPv4-compatible, NAT64 64:ff9b::/96, 6to4 2002::/16) are judged
+	 * by that IPv4 address; Teredo and local-use NAT64 are refused.
+	 *
+	 * @since 2.8.6
+	 *
+	 * @param string $ip IPv4 or IPv6 address.
+	 * @return bool
+	 */
+	function wdesignkit_ip_is_public( $ip ) {
+		$ip = (string) $ip;
+		if ( ! filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) {
+			return false;
+		}
+
+		if ( filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 ) ) {
+			$long = ip2long( $ip );
+			foreach ( array( '100.64.0.0/10', '192.0.0.0/24', '198.18.0.0/15', '224.0.0.0/4' ) as $range ) {
+				list( $net, $bits ) = explode( '/', $range );
+				$mask               = ( -1 << ( 32 - (int) $bits ) ) & 0xFFFFFFFF;
+				if ( ( $long & $mask ) === ( ip2long( $net ) & $mask ) ) {
+					return false;
+				}
+			}
+			return true;
+		}
+
+		$packed = inet_pton( $ip );
+		if ( false === $packed || 16 !== strlen( $packed ) ) {
+			return false;
+		}
+		$prefix = substr( $packed, 0, 12 );
+		if ( str_repeat( "\0", 10 ) . "\xff\xff" === $prefix || str_repeat( "\0", 12 ) === $prefix || "\x00\x64\xff\x9b" . str_repeat( "\0", 8 ) === $prefix ) {
+			return wdesignkit_ip_is_public( inet_ntop( substr( $packed, 12 ) ) );
+		}
+		if ( "\x20\x02" === substr( $packed, 0, 2 ) ) {
+			return wdesignkit_ip_is_public( inet_ntop( substr( $packed, 2, 4 ) ) );
+		}
+		// Teredo 2001::/32 and local-use NAT64 64:ff9b:1::/48 also tunnel to an IPv4 address.
+		if ( "\x20\x01\x00\x00" === substr( $packed, 0, 4 ) || "\x00\x64\xff\x9b\x00\x01" === substr( $packed, 0, 6 ) ) {
+			return false;
+		}
+
+		return true;
 	}
 }
 
@@ -74,10 +201,10 @@ if ( ! function_exists( 'wdesignkit_validate_external_url' ) ) {
 	 * Resolves the URL's host to its actual IP address(es) and rejects the request
 	 * when ANY resolved address falls in a loopback, private (RFC1918), link-local
 	 * (169.254.0.0/16 — the cloud metadata range — and fe80::/10) or otherwise
-	 * reserved range. Unlike wp_safe_remote_get()/wp_http_validate_url() — which only
-	 * inspect a *literal* IP host and never resolve a hostname, and do NOT block the
-	 * 169.254.x metadata range — this performs real DNS resolution first, so a
-	 * hostname that points at an internal address is also refused.
+	 * reserved range (see wdesignkit_ip_is_public()). wp_http_validate_url() resolves the
+	 * host to one IPv4 address only, and older WordPress versions did not block the
+	 * 169.254.x metadata or CGNAT ranges; this checks every A and AAAA answer, and records
+	 * them so the fetch can be pinned to the addresses that were checked.
 	 *
 	 * Fails closed: if the host cannot be resolved at all, the URL is treated as unsafe.
 	 *
@@ -138,12 +265,7 @@ if ( ! function_exists( 'wdesignkit_validate_external_url' ) ) {
 		}
 
 		foreach ( $ips as $ip ) {
-			// Rejects loopback/link-local/reserved (NO_RES_RANGE) and RFC1918/fc00::/7 (NO_PRIV_RANGE).
-			if ( ! filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) {
-				return false;
-			}
-			// 100.64.0.0/10 (carrier-grade NAT, RFC 6598) is not covered by the flags above.
-			if ( filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 ) && ( ip2long( $ip ) & 0xFFC00000 ) === ( ip2long( '100.64.0.0' ) & 0xFFC00000 ) ) {
+			if ( ! wdesignkit_ip_is_public( $ip ) ) {
 				return false;
 			}
 		}
@@ -213,6 +335,8 @@ if ( ! function_exists( 'wdesignkit_curl_pin_validated_ip' ) ) {
 	 *
 	 * Every hop is covered, including redirects the HTTP API follows itself: a host not yet
 	 * validated is validated here, and a host that fails is aborted before curl connects.
+	 * Core passes the first request's URL to http_api_curl on every hop, so the hop's own
+	 * URL is read from the handle (libcurl reports CURLOPT_URL there before the transfer).
 	 * The connection is then pinned to the validated IP (CURLOPT_RESOLVE), so a DNS answer
 	 * that changes between the check and the connect cannot point the request inward.
 	 * Register it only around a request that must be guarded, and remove it afterwards.
@@ -225,13 +349,19 @@ if ( ! function_exists( 'wdesignkit_curl_pin_validated_ip' ) ) {
 	 * @return void
 	 */
 	function wdesignkit_curl_pin_validated_ip( $handle, $request, $request_url ) {
+		$hop = curl_getinfo( $handle, CURLINFO_EFFECTIVE_URL ); // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_getinfo
+		if ( is_string( $hop ) && '' !== $hop ) {
+			$request_url = $hop;
+		}
 		$parts = wp_parse_url( (string) $request_url );
 		if ( empty( $parts['host'] ) ) {
 			return;
 		}
 		$host = strtolower( trim( $parts['host'], '[]' ) );
 
-		if ( empty( $GLOBALS['wdesignkit_validated_ips'][ $host ] ) && ! filter_var( $host, FILTER_VALIDATE_IP ) ) {
+		// A literal IP is checked on every hop as well: wp_safe_remote_get() lets a redirect
+		// to a link-local address (169.254.0.0/16, the cloud metadata endpoint) through.
+		if ( filter_var( $host, FILTER_VALIDATE_IP ) || empty( $GLOBALS['wdesignkit_validated_ips'][ $host ] ) ) {
 			if ( ! function_exists( 'wdesignkit_validate_external_url' ) || ! wdesignkit_validate_external_url( (string) $request_url ) ) {
 				// Unsupported scheme: curl fails the request without connecting anywhere.
 				curl_setopt( $handle, CURLOPT_URL, 'wdkit-blocked://' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt
@@ -628,9 +758,13 @@ if ( ! function_exists( 'wdesignkit_get_widget_registry' ) ) {
 				$str_replace = str_replace( '.php', '', $sub_dir_value );
 				$str_replace = str_replace( '-', '_', $str_replace );
 
+				// widget_id and editor let an add-on decide which entries it handles
+				// (see Wdkit_Extension_Api::should_load_entry()).
 				$entries[] = array(
-					'file'  => $dir . "{$value}/{$sub_dir_value}",
-					'class' => 'Wdkit_' . sanitize_text_field( $str_replace ),
+					'file'      => $dir . "{$value}/{$sub_dir_value}",
+					'class'     => 'Wdkit_' . sanitize_text_field( $str_replace ),
+					'widget_id' => sanitize_text_field( (string) $widget_id ),
+					'editor'    => class_exists( 'Wdkit_Extension_Api' ) ? Wdkit_Extension_Api::widget_editor_mode( $json_data ) : 'html',
 				);
 			}
 		}
@@ -709,7 +843,9 @@ if ( ! function_exists( 'wdesignkit_widget_registry_cache_key' ) ) {
 
 		$version = defined( 'WDKIT_VERSION' ) ? WDKIT_VERSION : '0';
 
-		return 'wdkit_widget_registry_' . $builder . '_' . str_replace( '.', '_', (string) $version );
+		// The trailing schema number changes whenever the entry shape changes, so a cache
+		// written by an older build is never read back. 2: entries carry widget_id/editor.
+		return 'wdkit_widget_registry_' . $builder . '_' . str_replace( '.', '_', (string) $version ) . '_s2';
 	}
 }
 
@@ -1415,14 +1551,14 @@ if ( ! function_exists( 'wdesignkit_mcp_find_auth_session' ) ) {
 	}
 }
 
-if ( ! class_exists( 'Wdk_Ability_Main' ) ) {
+if ( ! class_exists( 'Wdesignkit_Ability_Main' ) ) {
 
 	/**
 	 * Registers the WDesignKit ability category and loads all ability files.
 	 *
 	 * @since 2.3.0
 	 */
-	class Wdk_Ability_Main {
+	class Wdesignkit_Ability_Main {
 
 		/**
 		 * @since 2.3.0
@@ -1451,14 +1587,16 @@ if ( ! class_exists( 'Wdk_Ability_Main' ) ) {
 		/**
 		 * Whether the "Abilities" switch in Features Manager is on.
 		 *
-		 * Defaults to on: sites that never saved the setting keep their abilities.
+		 * Off unless an administrator turned it on: abilities let a connected AI
+		 * client act on the site, so they need an explicit opt-in. Sites that had the
+		 * switch on before 2.9.0 keep it (see Wdkit_Wdesignkit::wdkit_migrate_addon_split()).
 		 *
 		 * @return bool
 		 */
 		public static function wdk_abilities_enabled() {
 			$settings = get_option( 'wkit_settings_panel', false );
 
-			return ! is_array( $settings ) || ! isset( $settings['abilities'] ) || ! empty( $settings['abilities'] );
+			return is_array( $settings ) && ! empty( $settings['abilities'] );
 		}
 
 		/**
@@ -1518,6 +1656,10 @@ if ( ! class_exists( 'Wdk_Ability_Main' ) ) {
 				return;
 			}
 
+			if ( class_exists( 'Wdkit_Extension_Api' ) ) {
+				$ability_files = Wdkit_Extension_Api::ability_files( $ability_files );
+			}
+
 			foreach ( $ability_files as $ability_file ) {
 				if ( is_file( $ability_file ) ) {
 					require_once $ability_file;
@@ -1526,5 +1668,5 @@ if ( ! class_exists( 'Wdk_Ability_Main' ) ) {
 		}
 	}
 
-	Wdk_Ability_Main::instance();
+	Wdesignkit_Ability_Main::instance();
 }

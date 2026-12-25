@@ -89,7 +89,8 @@ if ( ! class_exists( 'Wdkit_Copy_Paste_Ajax' ) ) {
 			}
 
 			$builder = isset( $_POST['builder'] ) ? sanitize_key( wp_unslash( $_POST['builder'] ) ) : '';
-			$raw_ids = isset( $_POST['widget_ids'] ) ? wp_unslash( $_POST['widget_ids'] ) : '[]';
+			// A JSON list of slug-like widget ids; each id is also regex-validated below.
+			$raw_ids = isset( $_POST['widget_ids'] ) ? sanitize_text_field( wp_unslash( $_POST['widget_ids'] ) ) : '[]';
 
 			// Whitelist builders — anything else gets rejected outright.
 			if ( ! in_array( $builder, array( 'elementor', 'gutenberg' ), true ) ) {
@@ -105,7 +106,7 @@ if ( ! class_exists( 'Wdkit_Copy_Paste_Ajax' ) ) {
 				return;
 			}
 
-			$widget_ids = json_decode( $raw_ids, true );
+			$widget_ids = wdkit_decode_json( $raw_ids, 'sanitize_text_field', true, array() );
 			if ( ! is_array( $widget_ids ) ) {
 				$widget_ids = array();
 			}
@@ -287,7 +288,9 @@ if ( ! class_exists( 'Wdkit_Copy_Paste_Ajax' ) ) {
 				return;
 			}
 
-			$copy_content = isset( $_POST['copy_content'] ) ? wp_unslash( $_POST['copy_content'] ) : '';
+			// Raw Elementor element-tree JSON. It is size-capped, then decoded and sanitized leaf by
+			// leaf through wdkit_decode_json() below, before anything reads it.
+			$copy_content = isset( $_POST['copy_content'] ) ? wp_unslash( $_POST['copy_content'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Elementor element JSON; sanitized recursively by wdkit_decode_json() below.
 
 			if ( empty( $copy_content ) || ! is_string( $copy_content ) ) {
 				wp_send_json_error( array( 'message' => __( 'Empty content.', 'wdesignkit' ) ) );
@@ -302,7 +305,18 @@ if ( ! class_exists( 'Wdkit_Copy_Paste_Ajax' ) ) {
 				return;
 			}
 
-			$decoded = json_decode( $copy_content, true );
+			/*
+			 * Element settings carry HTML, CSS and URLs by design, so the leaves cannot go through
+			 * sanitize_text_field(). A user without unfiltered_html gets every string through
+			 * wp_kses_post(), the same limit WordPress puts on the HTML such a user may save. A user
+			 * with unfiltered_html may already put any markup into Elementor, so their strings are
+			 * kept as they are. Keys are sanitized either way.
+			 *
+			 * Nothing here is written to post meta: the tree goes back to the editor, and
+			 * Elementor saves it through its own document save when the user saves the page.
+			 */
+			$leaf_cb = current_user_can( 'unfiltered_html' ) ? array( __CLASS__, 'wdkit_cp_keep_string' ) : 'wp_kses_post';
+			$decoded = wdkit_decode_json( $copy_content, $leaf_cb, true, null );
 			if ( ! is_array( $decoded ) ) {
 				wp_send_json_error( array( 'message' => __( 'Invalid JSON payload.', 'wdesignkit' ) ) );
 				return;
@@ -318,32 +332,170 @@ if ( ! class_exists( 'Wdkit_Copy_Paste_Ajax' ) ) {
 			$data = $this->wdkit_replace_element_ids( $data );
 			// Elementor's importer saves whatever the remote URL returns (an HTML page reached via a
 			// redirect lands as "image.png"). Run the same payload check the kit importer uses on
-			// every file written during this paste, and refuse anything that is not a real image.
+			// the file Elementor writes for each pasted image, and refuse anything that is not a
+			// real image. Elementor names that file after the fetched URL's basename and writes it
+			// straight after the fetch, so only that write is checked: files other plugins write
+			// during the paste are left alone.
 			if ( ! class_exists( 'Wdkit_Import_Images' ) ) {
 				require_once WDKIT_INCLUDES . 'admin/class-wdkit-import-images.php';
 			}
-			$rejected      = false;
-			$payload_guard = static function ( $upload ) use ( &$rejected ) {
-				if ( is_array( $upload ) && isset( $upload['bits'], $upload['name'] ) && ! Wdkit_Import_Images::is_image_payload( $upload['bits'], $upload['name'] ) ) {
+			$rejected         = false;
+			$max_bytes        = Wdkit_Import_Images::MAX_IMAGE_BYTES;
+			$expect_upload    = null;  // Basename of the pasted image just fetched, awaiting its write.
+			$await_attachment = false; // That write was seen; the next attachment row is its own.
+			$payload_guard    = static function ( $upload ) use ( &$rejected, &$expect_upload, &$await_attachment, $max_bytes ) {
+				if ( ! is_array( $upload ) || ! isset( $upload['bits'], $upload['name'] ) || null === $expect_upload || (string) $upload['name'] !== $expect_upload ) {
+					return $upload;
+				}
+				$expect_upload    = null;
+				$await_attachment = true;
+				if ( strlen( (string) $upload['bits'] ) > $max_bytes ) {
+					$rejected = true;
+					return __( 'The downloaded image is larger than the allowed size.', 'wdesignkit' );
+				}
+				if ( ! Wdkit_Import_Images::is_image_payload( $upload['bits'], $upload['name'] ) ) {
 					$rejected = true;
 					return __( 'The downloaded file is not a valid image.', 'wdesignkit' );
 				}
 				return $upload;
 			};
+			/*
+			 * Elementor fetches each pasted image URL with wp_safe_remote_get(). Depending on the
+			 * WordPress version that check misses link-local (cloud metadata) and CGNAT addresses,
+			 * resolves IPv4 only, and never pins the address it checked, so any user who may
+			 * upload files could make the server probe its internal network (QA SEC-S-01).
+			 *
+			 * Requests for a URL taken from this paste therefore follow the kit importer's rules:
+			 * the host must resolve to public addresses only, every redirect target is checked the
+			 * same way before it is followed, curl is pinned to the checked address on every hop,
+			 * and the body is size-capped. The site's own host stays allowed, as it is in core,
+			 * so images copied between pages of the same site (often on a private IP locally)
+			 * still import. Other HTTP calls made meanwhile, by plugins reacting to the new
+			 * attachments, are left alone.
+			 */
+			if ( ! function_exists( 'wdesignkit_validate_external_url' ) ) {
+				require_once WDKIT_INCLUDES . 'abilities/class-wdk-ability-main.php';
+			}
+			$paste_urls = array();
+			array_walk_recursive(
+				$data,
+				static function ( $value ) use ( &$paste_urls ) {
+					if ( is_string( $value ) && preg_match( '#^https?://#i', $value ) ) {
+						$paste_urls[ $value ]                       = true;
+						$paste_urls[ html_entity_decode( $value ) ] = true;
+					}
+				}
+			);
+			$home_host   = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+			$is_own_host = static function ( $url ) use ( $home_host ) {
+				$host = wp_parse_url( (string) $url, PHP_URL_HOST );
+				return '' !== $home_host && is_string( $host ) && strtolower( trim( $host, '.' ) ) === $home_host;
+			};
+			$blocked_msg = __( 'The requested URL resolves to a disallowed or internal address.', 'wdesignkit' );
+			// Set when a guarded request is let through: the very next Requests call is that
+			// request, whatever form Requests rewrote its URL into (case, default port, IDN).
+			$pending     = false;
+			$cap_args    = static function ( $args, $url ) use ( $max_bytes, &$paste_urls, &$pending, &$expect_upload, &$await_attachment ) {
+				if ( ! isset( $paste_urls[ (string) $url ] ) ) {
+					return $args;
+				}
+				// A new pasted image starts here: drop whatever the previous one left behind (a
+				// fetch Elementor did not write, an attachment row that was never inserted, a
+				// request WP_Http gave up on before Requests ran).
+				$pending          = false;
+				$expect_upload    = null;
+				$await_attachment = false;
+				$args['_wdkit_paste_guard'] = true;
+				$args['reject_unsafe_urls'] = true;
+				$args['redirection']        = min( 3, isset( $args['redirection'] ) ? (int) $args['redirection'] : 5 );
+				if ( empty( $args['limit_response_size'] ) || (int) $args['limit_response_size'] > $max_bytes + 1 ) {
+					$args['limit_response_size'] = $max_bytes + 1;
+				}
+				return $args;
+			};
+			$url_guard   = static function ( $pre, $args, $url ) use ( $is_own_host, $blocked_msg, &$pending ) {
+				if ( false !== $pre || empty( $args['_wdkit_paste_guard'] ) ) {
+					return $pre;
+				}
+				if ( ! $is_own_host( $url ) && ! wdesignkit_validate_external_url( (string) $url ) ) {
+					return new WP_Error( 'wdkit_blocked_url', $blocked_msg );
+				}
+				$pending = true;
+				return $pre;
+			};
+			// Core never calls pre_http_request for a redirect, and passes the first URL to
+			// http_api_curl on every hop. Check each redirect target on the request's own Requests
+			// hooks, where a thrown exception becomes the WP_Error that wp_safe_remote_get() returns
+			// (and where it works without curl too).
+			$redirect_check = static function ( $location ) use ( $is_own_host, $blocked_msg ) {
+				if ( $is_own_host( $location ) || wdesignkit_validate_external_url( (string) $location ) ) {
+					return;
+				}
+				$exception = class_exists( '\WpOrg\Requests\Exception' ) ? '\WpOrg\Requests\Exception' : 'Requests_Exception';
+				throw new $exception( esc_html( $blocked_msg ), 'wdkit_blocked_url' );
+			};
+			$hooked         = new SplObjectStorage();
+			$watch_redirect = static function ( $url, $headers, $body, $type, $options ) use ( &$paste_urls, &$pending, $hooked, $redirect_check ) {
+				$hooks   = isset( $options['hooks'] ) ? $options['hooks'] : null;
+				$guarded = $pending || isset( $paste_urls[ (string) $url ] );
+				$pending = false;
+				if ( ! $guarded || ! is_object( $hooks ) || ! method_exists( $hooks, 'register' ) || $hooked->contains( $hooks ) ) {
+					return;
+				}
+				$hooked->attach( $hooks );
+				$hooks->register( 'requests.before_redirect', $redirect_check );
+			};
+			// A pasted image was fetched: Elementor writes it next, under the URL's basename.
+			$note_fetch     = static function ( $response, $args, $url ) use ( &$expect_upload ) {
+				$code = wp_remote_retrieve_response_code( $response );
+				// Elementor writes the body when the code is 200 or missing.
+				if ( ! empty( $args['_wdkit_paste_guard'] ) && ( '' === $code || 200 === (int) $code ) ) {
+					$expect_upload = basename( (string) $url );
+				}
+				return $response;
+			};
+			$pin_hop        = static function ( $handle, $request, $url ) use ( $is_own_host ) {
+				if ( empty( $request['_wdkit_paste_guard'] ) ) {
+					return;
+				}
+				$hop = curl_getinfo( $handle, CURLINFO_EFFECTIVE_URL ); // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_getinfo
+				if ( is_string( $hop ) && '' !== $hop ) {
+					$url = $hop;
+				}
+				if ( ! $is_own_host( $url ) ) {
+					wdesignkit_curl_pin_validated_ip( $handle, $request, $url );
+				}
+			};
+
 			// Elementor still inserts an attachment row when the file write is refused (no file,
 			// empty MIME, its source-image hash saved), and later pastes of the same URL reuse
-			// it. Collect every attachment created during this paste so broken ones can be removed.
-			$created         = array();
-			$track_attachment = static function ( $attachment_id ) use ( &$created ) {
-				$created[] = (int) $attachment_id;
+			// it. Collect the attachment Elementor creates right after each checked write, so broken
+			// ones can be removed. Runs first on add_attachment, so an attachment another plugin
+			// creates from its own add_attachment callback is never taken for Elementor's.
+			$created          = array();
+			$track_attachment = static function ( $attachment_id ) use ( &$created, &$await_attachment ) {
+				if ( $await_attachment ) {
+					$await_attachment = false;
+					$created[]        = (int) $attachment_id;
+				}
 			};
 			add_filter( 'wp_upload_bits', $payload_guard );
-			add_action( 'add_attachment', $track_attachment );
+			add_action( 'add_attachment', $track_attachment, PHP_INT_MIN );
+			add_filter( 'http_response', $note_fetch, PHP_INT_MAX, 3 );
+			add_filter( 'http_request_args', $cap_args, PHP_INT_MAX, 2 );
+			add_filter( 'pre_http_request', $url_guard, PHP_INT_MAX, 3 );
+			add_action( 'requests-requests.before_request', $watch_redirect, 10, 5 ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
+			add_action( 'http_api_curl', $pin_hop, 10, 3 );
 			try {
 				$data = $this->wdkit_import_media( $data );
 			} finally {
 				remove_filter( 'wp_upload_bits', $payload_guard );
-				remove_action( 'add_attachment', $track_attachment );
+				remove_action( 'add_attachment', $track_attachment, PHP_INT_MIN );
+				remove_filter( 'http_response', $note_fetch, PHP_INT_MAX );
+				remove_filter( 'http_request_args', $cap_args, PHP_INT_MAX );
+				remove_filter( 'pre_http_request', $url_guard, PHP_INT_MAX );
+				remove_action( 'requests-requests.before_request', $watch_redirect, 10 ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
+				remove_action( 'http_api_curl', $pin_hop, 10 );
 			}
 
 			$removed = array();
@@ -364,6 +516,19 @@ if ( ! class_exists( 'Wdkit_Copy_Paste_Ajax' ) ) {
 			}
 
 			wp_send_json_success( $data );
+		}
+
+		/**
+		 * Leaf callback for wdkit_decode_json() when the user has unfiltered_html: the string is
+		 * kept unchanged.
+		 *
+		 * @since 2.8.6
+		 *
+		 * @param string $value Leaf string from the pasted element tree.
+		 * @return string
+		 */
+		public static function wdkit_cp_keep_string( $value ) {
+			return (string) $value;
 		}
 
 		/**

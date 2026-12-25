@@ -69,7 +69,7 @@ if ( ! class_exists( 'Wdkit_Code_Snippet' ) ) {
 			if ( ! is_user_logged_in() || ! current_user_can( 'manage_options' ) ) {
 				wp_send_json_error( array( 'content' => __( 'Insufficient permissions.', 'wdesignkit' ) ) );
 			}
-			$type = isset( $_POST['type'] ) ? strtolower( sanitize_text_field( wp_unslash( $_POST['type'] ) ) ) : false;
+			$type = isset( $_POST['type'] ) ? sanitize_key( wp_unslash( $_POST['type'] ) ) : false;
 
 			if ( ! $type ) {
 				$data = array(
@@ -146,8 +146,8 @@ if ( ! class_exists( 'Wdkit_Code_Snippet' ) ) {
 		 */
 		public function wdkit_code_snippet_filter() {
 
-			$current_page      = isset( $_POST['CurrentPage'] ) ? sanitize_text_field( wp_unslash( $_POST['CurrentPage'] ) ) : 1;
-			$par_page          = isset( $_POST['ParPage'] ) ? sanitize_text_field( wp_unslash( $_POST['ParPage'] ) ) : 1;
+			$current_page      = isset( $_POST['CurrentPage'] ) ? absint( wp_unslash( $_POST['CurrentPage'] ) ) : 1;
+			$par_page          = isset( $_POST['ParPage'] ) ? absint( wp_unslash( $_POST['ParPage'] ) ) : 1;
 			$search            = isset( $_POST['search'] ) ? sanitize_text_field( wp_unslash( $_POST['search'] ) ) : '';
 			$free_pro          = isset( $_POST['free_pro'] ) ? sanitize_text_field( wp_unslash( $_POST['free_pro'] ) ) : '';
 			$category          = isset( $_POST['category'] ) ? sanitize_text_field( wp_unslash( $_POST['category'] ) ) : '';
@@ -250,8 +250,8 @@ if ( ! class_exists( 'Wdkit_Code_Snippet' ) ) {
 			$data     = array(
 				'token'       => isset( $_POST['token'] ) ? sanitize_text_field( wp_unslash( $_POST['token'] ) ) : '',
 				'search'      => isset( $_POST['search'] ) ? sanitize_text_field( wp_unslash( $_POST['search'] ) ) : '',
-				'CurrentPage' => isset( $_POST['CurrentPage'] ) ? sanitize_text_field( wp_unslash( $_POST['CurrentPage'] ) ) : 1,
-				'ParPage'     => isset( $_POST['ParPage'] ) ? sanitize_text_field( wp_unslash( $_POST['ParPage'] ) ) : 1,
+				'CurrentPage' => isset( $_POST['CurrentPage'] ) ? absint( wp_unslash( $_POST['CurrentPage'] ) ) : 1,
+				'ParPage'     => isset( $_POST['ParPage'] ) ? absint( wp_unslash( $_POST['ParPage'] ) ) : 1,
 			);
 			$response = $this->wkit_api_call( $data, 'snippet/save/get_exist' );
 
@@ -340,7 +340,7 @@ if ( ! class_exists( 'Wdkit_Code_Snippet' ) ) {
 			$data = array(
 				'token'      => isset( $_POST['token'] ) ? sanitize_text_field( wp_unslash( $_POST['token'] ) ) : '',
 				'snippet_id' => isset( $_POST['snippet_id'] ) ? sanitize_text_field( wp_unslash( $_POST['snippet_id'] ) ) : '',
-				'type'       => isset( $_POST['favorite_type'] ) ? sanitize_text_field( wp_unslash( $_POST['favorite_type'] ) ) : '',
+				'type'       => isset( $_POST['favorite_type'] ) ? sanitize_key( wp_unslash( $_POST['favorite_type'] ) ) : '',
 			);
 
 			$response = $this->wkit_api_call( $data, 'snippet/favorite' );
@@ -384,7 +384,7 @@ if ( ! class_exists( 'Wdkit_Code_Snippet' ) ) {
 		 */
 		public function wkit_save_code_snippet() {
 			$post_id     = isset( $_POST['post_id'] ) ? sanitize_text_field( wp_unslash( $_POST['post_id'] ) ) : 0;
-			$description = isset( $_POST['description'] ) ? sanitize_text_field( wp_unslash( $_POST['description'] ) ) : '';
+			$description = isset( $_POST['description'] ) ? sanitize_textarea_field( wp_unslash( $_POST['description'] ) ) : '';
 
 			if ( empty( $post_id ) ) {
 				$response = array(
@@ -483,8 +483,8 @@ if ( ! class_exists( 'Wdkit_Code_Snippet' ) ) {
 			}
 			$array_data = array(
 				'token'     => isset( $_POST['token'] ) ? sanitize_text_field( wp_unslash( $_POST['token'] ) ) : '',
-				'type'      => isset( $_POST['stype'] ) ? sanitize_text_field( wp_unslash( $_POST['stype'] ) ) : '',
-				'title'     => isset( $_POST['title'] ) ? sanitize_text_field( $_POST['title'] ) : '',
+				'type'      => isset( $_POST['stype'] ) ? sanitize_key( wp_unslash( $_POST['stype'] ) ) : '',
+				'title'     => isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : '',
 				'plugin_id' => isset( $_POST['plugin'] ) ? sanitize_text_field( wp_unslash( $_POST['plugin'] ) ) : '',
 				'terms_id'  => isset( $_POST['category'] ) ? sanitize_text_field( wp_unslash( $_POST['category'] ) ) : '',
 				'data'      => wp_json_encode(
@@ -496,7 +496,7 @@ if ( ! class_exists( 'Wdkit_Code_Snippet' ) ) {
 				),
 			);
 
-			$stype     = isset( $_POST['stype'] ) ? sanitize_text_field( wp_unslash( $_POST['stype'] ) ) : 'new';
+			$stype     = isset( $_POST['stype'] ) ? sanitize_key( wp_unslash( $_POST['stype'] ) ) : 'new';
 			$save_type = ( ! empty( $stype ) && 'existing' === $stype ) ? 'exist' : 'new';
 			if ( isset( $_POST['snippet_id'] ) && ! empty( $_POST['snippet_id'] ) && 'exist' === $save_type ) {
 				$array_data['id'] = sanitize_text_field( wp_unslash( $_POST['snippet_id'] ) );
@@ -540,7 +540,13 @@ if ( ! class_exists( 'Wdkit_Code_Snippet' ) ) {
 				return $data;
 			}
 
-			$response = $this->wkit_api_call( $data, 'snippet/kit/' . $kit_id );
+			// The cloud shows a private kit only to its owner or workspace members.
+			$array_data = array();
+			if ( ! empty( $_POST['token'] ) ) {
+				$array_data['token'] = sanitize_text_field( wp_unslash( $_POST['token'] ) );
+			}
+
+			$response = $this->wkit_api_call( $array_data, 'snippet/kit/' . $kit_id );
 
 			if ( $response['success'] ) {
 				$data = array(
@@ -562,8 +568,8 @@ if ( ! class_exists( 'Wdkit_Code_Snippet' ) ) {
 		 */
 		public function wkit_get_user_snippets() {
 			$array_data = array(
-				'CurrentPage' => isset( $_POST['CurrentPage'] ) ? sanitize_text_field( wp_unslash( $_POST['CurrentPage'] ) ) : 1,
-				'ParPage'     => isset( $_POST['ParPage'] ) ? sanitize_text_field( wp_unslash( $_POST['ParPage'] ) ) : '',
+				'CurrentPage' => isset( $_POST['CurrentPage'] ) ? absint( wp_unslash( $_POST['CurrentPage'] ) ) : 1,
+				'ParPage'     => isset( $_POST['ParPage'] ) ? absint( wp_unslash( $_POST['ParPage'] ) ) : '',
 				'search'      => isset( $_POST['search'] ) ? sanitize_text_field( wp_unslash( $_POST['search'] ) ) : '',
 				'token'       => isset( $_POST['token'] ) ? sanitize_text_field( wp_unslash( $_POST['token'] ) ) : '',
 			);
@@ -590,8 +596,8 @@ if ( ! class_exists( 'Wdkit_Code_Snippet' ) ) {
 		 */
 		public function wkit_get_user_snippets_favorite() {
 			$array_data = array(
-				'CurrentPage' => isset( $_POST['CurrentPage'] ) ? sanitize_text_field( wp_unslash( $_POST['CurrentPage'] ) ) : 1,
-				'ParPage'     => isset( $_POST['ParPage'] ) ? sanitize_text_field( wp_unslash( $_POST['ParPage'] ) ) : 24,
+				'CurrentPage' => isset( $_POST['CurrentPage'] ) ? absint( wp_unslash( $_POST['CurrentPage'] ) ) : 1,
+				'ParPage'     => isset( $_POST['ParPage'] ) ? absint( wp_unslash( $_POST['ParPage'] ) ) : 24,
 				'token'       => isset( $_POST['token'] ) ? sanitize_text_field( wp_unslash( $_POST['token'] ) ) : '',
 				'search'      => isset( $_POST['search'] ) ? sanitize_text_field( wp_unslash( $_POST['search'] ) ) : '',
 			);
@@ -608,6 +614,90 @@ if ( ! class_exists( 'Wdkit_Code_Snippet' ) ) {
 				);
 			}
 			return $data;
+		}
+
+		/**
+		 * May the current user bring a PHP code snippet onto this site?
+		 *
+		 * Importing runs cloud-supplied PHP through Nexter's executor, so it needs
+		 * manage_options, and on multisite a super admin. Deliberately not tied to
+		 * DISALLOW_FILE_EDIT: Nexter's own hardening toggle and most managed hosts
+		 * define it, so it would switch snippet import off for the sites this
+		 * feature serves. A site that wants the strict reading returns false from
+		 * the wdkit_can_import_php_snippet filter.
+		 *
+		 * @since 2.7.1
+		 *
+		 * @return true|WP_Error True when allowed, otherwise why not.
+		 */
+		public static function can_import_php_snippet() {
+			$allowed = true;
+
+			if ( ! current_user_can( 'manage_options' ) ) {
+				$allowed = new WP_Error( 'wdkit_snippet_php_forbidden', __( 'You do not have permission to import PHP snippets.', 'wdesignkit' ) );
+			} elseif ( is_multisite() && ! is_super_admin() ) {
+				$allowed = new WP_Error( 'wdkit_snippet_php_multisite', __( 'Only network administrators can import PHP snippets on a multisite installation.', 'wdesignkit' ) );
+			}
+
+			/**
+			 * Filters whether the current user may import a PHP snippet.
+			 *
+			 * @since 2.7.1
+			 *
+			 * @param true|WP_Error $allowed True when allowed, else why not.
+			 */
+			$allowed = apply_filters( 'wdkit_can_import_php_snippet', $allowed );
+
+			if ( true === $allowed ) {
+				return true;
+			}
+
+			return is_wp_error( $allowed ) ? $allowed : new WP_Error( 'wdkit_snippet_php_forbidden', __( 'PHP snippet import is disabled on this site.', 'wdesignkit' ) );
+		}
+
+		/**
+		 * Could installing this snippet put executing PHP on disk?
+		 *
+		 * The type alone does not answer it: Nexter stores every snippet as a .php file
+		 * and includes the HTML ones, so "<?php" inside an HTML snippet runs. The details
+		 * go into a comment block that Nexter cleans after this check and reads back by
+		 * splitting on "*": any "*" there can close the block or add a field such as an
+		 * active status.
+		 *
+		 * @since 2.9.0
+		 *
+		 * @param array $snippet Snippet as sent by the cloud.
+		 * @return bool
+		 */
+		private static function snippet_can_run_php( $snippet ) {
+			$type = isset( $snippet['type'] ) && is_string( $snippet['type'] ) ? $snippet['type'] : '';
+
+			// Anything that is not plainly CSS, JS or HTML is treated as PHP.
+			if ( ! in_array( $type, array( 'css', 'js', 'javascript', 'html', 'htmlmixed' ), true ) ) {
+				return true;
+			}
+
+			$code = isset( $snippet['langCode'] ) ? $snippet['langCode'] : '';
+
+			// Backslashes are ignored: the post-based fallback unslashes the code twice.
+			if ( ! is_string( $code ) || false !== strpos( str_replace( '\\', '', $code ), '<?' ) ) {
+				return true;
+			}
+
+			unset( $snippet['langCode'] );
+
+			// Encoded whole so array keys are covered too.
+			$details = wp_json_encode( $snippet );
+
+			if ( ! is_string( $details ) ) {
+				return true;
+			}
+
+			$details = html_entity_decode( $details, ENT_QUOTES | ENT_HTML5 );
+
+			// "<" with "?" covers PHP tags and Nexter's own "Internal End" marker,
+			// which would turn the rest of the details into code on the next status change.
+			return false !== strpos( $details, '*' ) || ( false !== strpos( $details, '<' ) && false !== strpos( $details, '?' ) );
 		}
 
 		/**
@@ -684,14 +774,10 @@ if ( ! class_exists( 'Wdkit_Code_Snippet' ) ) {
 					);
 				}
 
-				// PHP snippets are executed by Nexter, so importing one is authoring PHP.
-				// Checked on the type the cloud returned, before anything is written.
-				if ( 'php' === strtolower( (string) ( $snippet['type'] ?? '' ) ) ) {
-					if ( ! class_exists( 'Wdkit_Php_Guard' ) ) {
-						require_once WDKIT_INCLUDES . 'admin/class-wdkit-php-guard.php';
-					}
-
-					$php_allowed = Wdkit_Php_Guard::can_import_php_snippet();
+				// Importing a snippet that can run PHP is authoring PHP. Checked on what the
+				// cloud returned, after the name is decoded and before anything is written.
+				if ( self::snippet_can_run_php( $snippet ) ) {
+					$php_allowed = self::can_import_php_snippet();
 
 					if ( is_wp_error( $php_allowed ) ) {
 						return array(
@@ -701,14 +787,13 @@ if ( ! class_exists( 'Wdkit_Code_Snippet' ) ) {
 							),
 						);
 					}
-
-					// Cloud-supplied PHP never goes live on import: the status in the
-					// payload is not the site owner's decision. Same rule the
-					// import-snippet ability applies. 0 is the value that ability hands
-					// the same Nexter import function, and the post-based fallback
-					// below reads it too.
-					$snippet['status'] = 0;
 				}
+
+				// Every snippet is imported switched off, whatever its type or the status in
+				// the cloud payload: turning code on is the site owner's decision, made in
+				// Nexter's snippet screen. 0 is the inactive value Nexter's import reads,
+				// and the post-based fallback below reads it too.
+				$snippet['status'] = 0;
 
 				// Initialize file_based handler if available.
 				$file_based = null;
@@ -906,7 +991,7 @@ if ( ! class_exists( 'Wdkit_Code_Snippet' ) ) {
 		public function wdkit_snippet_bundle_count() {
 			$token       = isset( $_POST['token'] ) ? sanitize_text_field( wp_unslash( $_POST['token'] ) ) : '';
 			$id          = isset( $_POST['id'] ) ? sanitize_text_field( wp_unslash( $_POST['id'] ) ) : '';
-			$action_type = isset( $_POST['action_type'] ) ? sanitize_text_field( wp_unslash( $_POST['action_type'] ) ) : '';
+			$action_type = isset( $_POST['action_type'] ) ? sanitize_key( wp_unslash( $_POST['action_type'] ) ) : '';
 
 			if ( empty( $token ) || empty( $id ) || empty( $action_type ) ) {
 				return array(

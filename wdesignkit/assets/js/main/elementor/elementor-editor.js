@@ -95,8 +95,8 @@
 		if (eleTempContent.length > 0) {
 			var actionHtml = eleTempContent.html();
 			let pluginDetail = {
-				pluginName: wdkitData?.wdkit_white_label?.plugin_name || 'WDesignKit',
-				pluginLogo: wdkitData?.wdkit_white_label?.plugin_logo || wdkitData.WDKIT_URL + 'assets/images/jpg/Wdesignkit-logo.png'
+				pluginName: wdkitData?.brand?.plugin_name || 'WDesignKit',
+				pluginLogo: wdkitData?.brand?.plugin_logo || wdkitData.WDKIT_URL + 'assets/images/jpg/Wdesignkit-logo.png'
 			}
 
 			actionHtml = actionHtml.replace(

@@ -490,7 +490,7 @@ if ( ! class_exists( 'Wdkit_Page_Importer' ) ) {
 		 * is sliced across separate WP-Cron requests, each a fresh process with this reset back
 		 * to its initial state, so that guard alone never once fired across a retry. Every slice
 		 * was re-batching AI copy for the WHOLE kit, including templates a previous slice had
-		 * already answered and written to disk via generate_payload() -> save_payload() — on a
+		 * already answered and stored via generate_payload() -> save_payload() — on a
 		 * large kit that batch call alone could run long enough to burn the slice's entire time
 		 * budget before a single template import happened, so `out_of_time()` tripped with zero
 		 * progress made, every retry, forever. Skipping any template `Wdkit_Ai_Content` already
@@ -715,6 +715,8 @@ if ( ! class_exists( 'Wdkit_Page_Importer' ) ) {
 					continue;
 				}
 
+				$result = self::clean_batch_result( $result );
+
 				self::$ai_batch_cache[ (string) $result['id'] ] = $result;
 
 				if ( '' !== $session_id ) {
@@ -723,6 +725,30 @@ if ( ! class_exists( 'Wdkit_Page_Importer' ) ) {
 			}
 
 			return count( self::$ai_batch_cache );
+		}
+
+		/**
+		 * Sanitize one template's batched AI answer before it is cached or stored.
+		 *
+		 * The answer usually arrives as a JSON string; it is decoded here (the consumers accept
+		 * either form) so every value inside can be cleaned like any other AI copy, instead of
+		 * running a sanitizer over raw JSON text. Shape and keys are kept.
+		 *
+		 * @param array $result One entry of the batch response's `results`.
+		 * @return array
+		 */
+		private static function clean_batch_result( $result ) {
+			foreach ( array( 'response', 'data' ) as $key ) {
+				if ( isset( $result[ $key ] ) && is_string( $result[ $key ] ) ) {
+					$decoded = Wdkit_Ai_Content::decode_answer( $result[ $key ] );
+
+					if ( is_array( $decoded ) ) {
+						$result[ $key ] = $decoded;
+					}
+				}
+			}
+
+			return wdkit_sanitize_deep( $result, array( 'Wdkit_Ai_Content', 'clean_payload_string' ) );
 		}
 
 		/**
@@ -882,7 +908,7 @@ if ( ! class_exists( 'Wdkit_Page_Importer' ) ) {
 		 */
 		private function retry_tag( $template ) {
 			$template_id = isset( $template['id'] ) ? (string) $template['id'] : '';
-			$type        = ! empty( $template['wp_post_type'] ) ? (string) $template['wp_post_type'] : 'page';
+			$type        = self::template_post_type( $template );
 
 			if ( '' === $this->session_id || '' === $template_id || 'elementor_library' === $type ) {
 				return null;
@@ -944,7 +970,7 @@ if ( ! class_exists( 'Wdkit_Page_Importer' ) ) {
 
 			$ids = get_posts(
 				array(
-					'post_type'        => $run_tag['type'],
+					'post_type'        => array( $run_tag['type'], 'page' ), // 'page': see the tagger in import_via_bundle().
 					'post_status'      => 'any',
 					'meta_key'         => '_wdkit_import_run',
 					'meta_value'       => $run_tag['key'],
@@ -978,7 +1004,7 @@ if ( ! class_exists( 'Wdkit_Page_Importer' ) ) {
 
 			$ids = get_posts(
 				array(
-					'post_type'        => $run_tag['type'],
+					'post_type'        => array( $run_tag['type'], 'page' ), // 'page': see the tagger in import_via_bundle().
 					'post_status'      => 'any',
 					'meta_key'         => '_wdkit_import_run',
 					'meta_value'       => $run_tag['key'],
@@ -1153,19 +1179,25 @@ if ( ! class_exists( 'Wdkit_Page_Importer' ) ) {
 
 			/* Tag the page the moment the engine inserts it, not after the engine returns: a
 			 * fatal later inside the same call is exactly the case the cleanup above handles.
+			 * transition_post_status, first in line: it fires before every save_post callback, so
+			 * a fatal in another plugin's save hook leaves a tagged page too.
 			 * Only the FIRST insert of the template's own post type is tagged, so nothing else
 			 * created during the call can ever be swept up by a later cleanup. */
 			$tagger    = null;
 			$tagged_id = 0;
 			if ( null !== $run_tag ) {
-				$tagger = function ( $new_id, $new_post, $update ) use ( $run_tag, &$tagged_id ) {
-					if ( $tagged_id || $update || ! is_object( $new_post ) || $run_tag['type'] !== $new_post->post_type ) {
+				/* The engine stores a type outside this list (nxt_builder while Nexter is not
+				 * loaded) as a page, so the same list decides here. */
+				$insert_type = array_key_exists( $run_tag['type'], ( new \wdkit\WdKit_enqueue\Wdkit_Enqueue() )->wdkit_get_post_type_list() ) ? $run_tag['type'] : 'page';
+
+				$tagger = function ( $new_status, $old_status, $new_post ) use ( $run_tag, $insert_type, &$tagged_id ) {
+					if ( $tagged_id || 'new' !== $old_status || ! is_object( $new_post ) || $insert_type !== $new_post->post_type ) {
 						return;
 					}
-					$tagged_id = (int) $new_id;
-					$this->tag_post( $new_id, $run_tag );
+					$tagged_id = (int) $new_post->ID;
+					$this->tag_post( $tagged_id, $run_tag );
 				};
-				add_action( 'wp_insert_post', $tagger, 10, 3 );
+				add_action( 'transition_post_status', $tagger, PHP_INT_MIN, 3 );
 			}
 
 			/* Keep the claim fresh while the engine works: every HTTP call it makes (cloud
@@ -1195,7 +1227,7 @@ if ( ! class_exists( 'Wdkit_Page_Importer' ) ) {
 			} finally {
 				remove_action( 'http_api_debug', $beat );
 				if ( $tagger ) {
-					remove_action( 'wp_insert_post', $tagger, 10 );
+					remove_action( 'transition_post_status', $tagger, PHP_INT_MIN );
 				}
 			}
 
@@ -2895,6 +2927,52 @@ if ( ! class_exists( 'Wdkit_Page_Importer' ) ) {
 		}
 
 		/**
+		 * The post type a template may be stored as.
+		 *
+		 * The kit names the type, so it is held to the types a kit can ship, the same list
+		 * wdkit_get_post_type_list() gives the other importers; anything else becomes a page,
+		 * as it does there. Without this a kit could create an `nxt-code-snippet` post, which
+		 * Nexter runs as PHP. A fixed list, because a kit's nxt_builder template must keep its
+		 * type even when Nexter has not registered it in this request yet.
+		 *
+		 * @param array $template Template record.
+		 * @return string
+		 */
+		private static function template_post_type( $template ) {
+			$type = isset( $template['wp_post_type'] ) ? $template['wp_post_type'] : 'page';
+
+			return in_array( $type, array( 'page', 'post', 'elementor_library', 'nxt_builder' ), true ) ? $type : 'page';
+		}
+
+		/**
+		 * Filter Elementor content for a user who may not post unfiltered HTML.
+		 *
+		 * Elementor's Document::save() does this for the engine path; store() writes the meta
+		 * itself, so without it a kit could put a script on a sub-site through this fallback.
+		 *
+		 * On cron there is no user, so the post author decides, as in wdkit_import_post_meta().
+		 *
+		 * @param string $content Elementor data as JSON.
+		 * @param int    $post_id Post the content belongs to.
+		 * @return string
+		 */
+		private static function filter_elementor_content( $content, $post_id ) {
+			$keep_raw = current_user_can( 'unfiltered_html' );
+			if ( ! $keep_raw && wp_doing_cron() ) {
+				$author   = (int) get_post_field( 'post_author', $post_id );
+				$keep_raw = $author && user_can( $author, 'unfiltered_html' );
+			}
+
+			if ( $keep_raw ) {
+				return $content;
+			}
+
+			$elements = json_decode( $content, true );
+
+			return is_array( $elements ) ? wp_json_encode( wdkit_sanitize_deep( $elements, 'wp_kses_post' ) ) : $content;
+		}
+
+		/**
 		 * Create the post and attach the prepared content.
 		 *
 		 * @param array $template Template record.
@@ -2915,13 +2993,17 @@ if ( ! class_exists( 'Wdkit_Page_Importer' ) ) {
 				$title = $overrides['title'];
 			}
 
-			$post_type = ! empty( $template['wp_post_type'] ) ? $template['wp_post_type'] : 'page';
+			$post_type = self::template_post_type( $template );
 			$run_tag   = $this->retry_tag( $template );
 			$this->lane_alive();
 
 			/* A page left by a failed attempt of this step is reused, not duplicated. */
 			$dead     = $this->failed_attempt_posts( $run_tag );
 			$existing = ! empty( $dead ) ? (int) $dead[0] : 0;
+
+			foreach ( array_slice( $dead, 1 ) as $extra_id ) {
+				wp_delete_post( $extra_id, true );
+			}
 
 			if ( ! $existing ) {
 				$this->back_off_if_in_flight( $run_tag, $template );
@@ -2934,6 +3016,14 @@ if ( ! class_exists( 'Wdkit_Page_Importer' ) ) {
 				'post_type'    => $post_type,
 				'post_content' => ( 'gutenberg' === $builder ) ? $prepared['content'] : '',
 			);
+			if ( null !== $run_tag ) {
+				/* Tagged by the insert itself (see tag_post()): a fatal in another plugin's save
+				 * hook would otherwise leave an untagged page the retry cannot find. */
+				$postarr['meta_input'] = array(
+					'_wdkit_import_run'  => $run_tag['key'],
+					'_wdkit_import_lane' => $run_tag['lane'],
+				);
+			}
 			if ( $existing ) {
 				$postarr['ID'] = $existing;
 				$post_id       = wp_update_post( wp_slash( $postarr ), true );
@@ -2943,10 +3033,6 @@ if ( ! class_exists( 'Wdkit_Page_Importer' ) ) {
 
 			if ( is_wp_error( $post_id ) ) {
 				throw Wdkit_Import_Errors::from_wp_error( $post_id, 'insert_' . $template['id'] );
-			}
-
-			if ( null !== $run_tag ) {
-				$this->tag_post( $post_id, $run_tag );
 			}
 
 			if ( 'elementor' === $builder ) {
@@ -2969,7 +3055,7 @@ if ( ! class_exists( 'Wdkit_Page_Importer' ) ) {
 					);
 				}
 
-				update_post_meta( $post_id, '_elementor_data', wp_slash( $prepared['content'] ) );
+				update_post_meta( $post_id, '_elementor_data', wp_slash( self::filter_elementor_content( $prepared['content'], $post_id ) ) );
 				update_post_meta( $post_id, '_elementor_edit_mode', 'builder' );
 				update_post_meta( $post_id, '_elementor_template_type', 'page' );
 			}
@@ -3013,7 +3099,7 @@ if ( ! class_exists( 'Wdkit_Page_Importer' ) ) {
 				'global_data'     => ( ! empty( $decoded['global_data'] ) && is_array( $decoded['global_data'] ) )
 					? $decoded['global_data']
 					: array(),
-				'post_type'       => ! empty( $template['wp_post_type'] ) ? $template['wp_post_type'] : 'page',
+				'post_type'       => $post_type,
 
 				/* The post id this template had on the site it was authored on - NOT the cloud
 				 * template id. Nexter theme-builder display rules are stored as `post-<id>` against
@@ -3088,9 +3174,8 @@ if ( ! class_exists( 'Wdkit_Page_Importer' ) ) {
 		/**
 		 * Restore the kit's own `nxt-*` post meta (theme-builder conditions and friends).
 		 *
-		 * Uses the same defensive unserialize as the existing importers: an options array
-		 * cannot be passed to maybe_unserialize(), so unserialize() with
-		 * allowed_classes => false is used to avoid object injection (CWE-502).
+		 * Same writer as the other importers: only `nxt-*` keys, no object injection, and HTML
+		 * filtered for users without unfiltered_html. See wdkit_import_post_meta().
 		 *
 		 * @param int   $post_id Post id.
 		 * @param array $decoded Decoded template payload.
@@ -3101,19 +3186,7 @@ if ( ! class_exists( 'Wdkit_Page_Importer' ) ) {
 				return;
 			}
 
-			foreach ( $decoded['custom_meta'] as $meta_key => $meta_val ) {
-				$value = isset( $meta_val[0] ) ? $meta_val[0] : null;
-
-				if ( null === $value ) {
-					continue;
-				}
-
-				if ( is_string( $value ) && is_serialized( $value ) ) {
-					$value = unserialize( $value, array( 'allowed_classes' => false ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize
-				}
-
-				update_post_meta( $post_id, $meta_key, $value );
-			}
+			wdkit_import_post_meta( $post_id, $decoded['custom_meta'], true );
 		}
 	}
 }

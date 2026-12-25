@@ -129,13 +129,13 @@ if ( ! class_exists( 'Wdkit_Review_Form' ) ) {
 			}
 
 			global $wpdb;
-			$allow_email     	= !empty( $_POST['allow_email'] ) ? sanitize_text_field( $_POST['allow_email'] ) : false;
-			$rating     		= !empty( $_POST['rating'] ) ? sanitize_text_field( $_POST['rating'] ) : '0';
+			$allow_email     	= !empty( $_POST['allow_email'] ) ? sanitize_key( wp_unslash( $_POST['allow_email'] ) ) : false;
+			$rating     		= !empty( $_POST['rating'] ) ? (string) min( 5, absint( $_POST['rating'] ) ) : '0';
 			$email      		= !empty( wp_get_current_user()->user_email ) ? wp_get_current_user()->user_email : '';
-			$description    	= !empty( $_POST['description'] ) ? sanitize_textarea_field( $_POST['description'] ) : '';
+			$description    	= !empty( $_POST['description'] ) ? sanitize_textarea_field( wp_unslash( $_POST['description'] ) ) : '';
 			$plugins    		= !empty( $active_plugins_list ) ? implode(', ', $active_plugins_list) : '';
-			$page_url 			= !empty( $_POST['page_url'] ) ? sanitize_text_field( $_POST['page_url'] ) : '';
-			$screen_resolution  = !empty( $_POST['screen_resolution'] ) ? sanitize_text_field( $_POST['screen_resolution'] ) : '';
+			$page_url 			= !empty( $_POST['page_url'] ) ? esc_url_raw( wp_unslash( $_POST['page_url'] ) ) : '';
+			$screen_resolution  = !empty( $_POST['screen_resolution'] ) ? sanitize_text_field( wp_unslash( $_POST['screen_resolution'] ) ) : '';
 			$active_theme   	= get_option( 'current_theme' );
 			$wp_version 		= get_bloginfo( 'version' );
 			$db_version 		= $wpdb->db_version();

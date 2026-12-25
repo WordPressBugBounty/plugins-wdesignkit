@@ -45,22 +45,12 @@ require_once $wdkit_import_dir . 'class-wdkit-import-posts.php';
 require_once $wdkit_import_dir . 'class-wdkit-import-runner.php';
 require_once $wdkit_import_dir . 'class-wdkit-import-bridge.php';
 require_once $wdkit_import_dir . 'class-wdkit-import-wizard.php';
-require_once $wdkit_import_dir . 'class-wdkit-import-remote.php';
-require_once $wdkit_import_dir . 'class-wdkit-import-job-executor.php';
 
-/* The site-side import queue. The one exception to "no hooks at load time" above: its whole
- * job is to run on cron and on admin_init, so it has to be wired up before either fires. It
- * registers a schedule and two actions and does nothing else until this site has been
- * registered for imports. */
-if ( class_exists( 'Wdkit_Import_Remote' ) ) {
-	Wdkit_Import_Remote::init();
-}
-
-/* The other half: runs a claimed job through wdkit_create_full_site. Listens for the action
- * the transport fires, so it has to be wired up before any cron tick can claim anything. */
-if ( class_exists( 'Wdkit_Import_Job_Executor' ) ) {
-	Wdkit_Import_Job_Executor::init();
-}
+/* Imports queued on wdesignkit.com and run on this site without a browser (the site-side
+ * import queue: Wdkit_Import_Remote and Wdkit_Import_Job_Executor) are part of the
+ * WDesignKit Pro add-on, and only after the administrator turns them on. The runner and
+ * session classes above check class_exists() before using them, so without the add-on
+ * those calls are no-ops and every import runs in the administrator's own request. */
 
 /* Page warm-up, deferred out of the import request. Doing it inline deadlocked against the
  * worker the import itself was holding — see the note in stage_finalize(). The event carries

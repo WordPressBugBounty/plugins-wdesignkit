@@ -140,6 +140,13 @@ if ( ! class_exists( 'Wdkit_User_Prompts' ) ) {
 				wp_send_json_error( array( 'message' => __( 'You are not allowed to do this action', 'wdesignkit' ) ), 403 );
 			}
 
+			/* These events go to the analytics service, so they follow the same opt-in as the rest of
+			 * the usage data (QA SC-05). Without consent nothing is sent; the panel still works. */
+			$consent = class_exists( 'Posimyth_Tracker_WDK' ) ? (bool) get_site_option( Posimyth_Tracker_WDK::OPT_IN_OPTION, false ) : false;
+			if ( ! $consent ) {
+				wp_send_json_success();
+			}
+
 			$event  = isset( $_POST['event'] ) ? sanitize_text_field( wp_unslash( $_POST['event'] ) ) : '';
 			$action = isset( $_POST['event_action'] ) ? sanitize_key( wp_unslash( $_POST['event_action'] ) ) : '';
 			$email  = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';

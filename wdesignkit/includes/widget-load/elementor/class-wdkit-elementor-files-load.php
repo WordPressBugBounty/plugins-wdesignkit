@@ -97,6 +97,10 @@ if ( ! class_exists( 'Wdkit_Elementor_Files_Load' ) ) {
 					continue;
 				}
 
+				if ( ! Wdkit_Extension_Api::should_load_entry( $entry, 'elementor' ) ) {
+					continue;
+				}
+
 				// Containment: a widget that does not parse is skipped rather than taking
 				// every page of the site to HTTP 500. Kept in the loader rather than folded
 				// into wdesignkit_get_widget_registry(), because that list is cached until
@@ -107,12 +111,22 @@ if ( ! class_exists( 'Wdkit_Elementor_Files_Load' ) ) {
 					continue;
 				}
 
-				require_once $entry['file'];
+				// A file can parse and still fail when it runs, for example when it uses a
+				// class that does not exist. That skips the one widget, not the whole site.
+				try {
+					require_once $entry['file'];
 
-				if ( class_exists( $entry['class'] ) ) {
-					$widgets_manager->register( new $entry['class']() );
+					if ( class_exists( $entry['class'] ) ) {
+						$widgets_manager->register( new $entry['class']() );
+					} else {
+						Wdkit_Widget_Load_Files::wdkit_report_missing_class( $entry['file'], $entry['class'] );
+					}
+				} catch ( \Throwable $error ) {
+					Wdkit_Widget_Load_Files::wdkit_report_load_error( $entry['file'], $error );
 				}
 			}
+
+			Wdkit_Extension_Api::widgets_registered( 'elementor', $widgets_manager );
 		}
 
 		/**

@@ -41,6 +41,13 @@ if ( ! class_exists( 'WDesignKit_Data_Query' ) ) {
 		private static $url = WDKIT_SERVER_API_URL . 'api/wp/';
 
 		/**
+		 * HTTP status of the last get_data() call, 0 when the server was not reached.
+		 *
+		 * @var int
+		 */
+		public static $last_code = 0;
+
+		/**
 		 *  Initiator
 		 */
 		public static function get_instance() {
@@ -122,11 +129,14 @@ if ( ! class_exists( 'WDesignKit_Data_Query' ) ) {
 		 * @param string $args array.
 		 * */
 		private static function wdkit_check_errors( &$response, $args = array() ) {
+			self::$last_code = 0;
+
 			if ( $response instanceof \WP_Error ) {
 				return $response;
 			}
 
 			$res_code    = wp_remote_retrieve_response_code( $response );
+			self::$last_code = (int) $res_code;
 			$res_message = wp_remote_retrieve_response_message( $response );
 
 			$is_rest = isset( $args['is_rest'] ) ? $args['is_rest'] : false;
