@@ -5158,13 +5158,22 @@ private function elementer_data( $item, $repeater = self::UNDEF, $select_opt = s
 		}
 
 		/**
-		 * Replace every occurrence in the render HTML (String.prototype.replaceAll).
+		 * Replace every occurrence in the render HTML.
+		 *
+		 * The replacement is inserted literally with str_replace(). Field names and
+		 * data reach $replacement as generated PHP fragments (for example
+		 * "' . \$r_item['name'] . '"); a name containing a '$' sequence such as $'
+		 * must never be reinterpreted as a String.replace() substitution, or the
+		 * rest of the template would be emitted outside the quoted PHP string and
+		 * run as code. For every legitimate (identifier) field name str_replace()
+		 * produces the same output js_replace() did; it only neutralises the
+		 * injection, so this is a drop-in, behaviour-preserving replacement.
 		 *
 		 * @param string $search      Search.
 		 * @param string $replacement Replacement.
 		 */
 		private function data_replace_all( $search, $replacement ) {
-			$this->data = self::js_replace( $this->data, $search, $replacement, true );
+			$this->data = str_replace( (string) $search, (string) $replacement, (string) $this->data );
 		}
 
 		/**
@@ -5709,7 +5718,11 @@ private function elementer_data( $item, $repeater = self::UNDEF, $select_opt = s
 				$h_tag  = self::js_replace( $first, 'data-' . self::s( $name ), $marker, true );
 				$src    = ( ! self::is_undef( $repeater ) && null !== $repeater ) ? '$r_item' : '$settings';
 				$h_tag  = self::js_replace( $h_tag, self::s( $name ), "'." . $src . '["' . self::ident( $name ) . "\"].'", true );
-				$h_tag  = self::js_replace( $h_tag, $marker, 'data-' . self::s( $name ), true );
+				// Restore the data-<name> attribute with a literal replace and single-quote-escaped
+				// name: $h_tag is embedded into a PHP single-quoted string below, so a name containing
+				// a quote would break out, and js_replace() would expand a $'/$& sequence in the name.
+				// esc_sq() + str_replace() are both no-ops for the identifier-only legitimate names.
+				$h_tag  = str_replace( $marker, 'data-' . self::esc_sq( $name ), $h_tag );
 				$code   = '$' . $var . " = '';
                                 if(" . $src . "['" . $k . "']){
                                     \$" . $var . " = '" . $h_tag . "';

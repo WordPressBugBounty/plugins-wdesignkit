@@ -7,7 +7,7 @@
  * is named *.min.js). Also loads the JS translations at runtime via
  * wp_set_script_translations().
  *
- * 1224 strings.
+ * 1230 strings.
  */
 
 ( function () {
@@ -141,6 +141,7 @@
 	__( "Buy Now", "wdesignkit" );
 	__( "By accepting this you agree to our", "wdesignkit" );
 	__( "By clicking continue, you agree to our ", "wdesignkit" );
+	__( "By", "wdesignkit" );
 	__( "CSS code editor. Press Escape, then Tab, to leave the editor.", "wdesignkit" );
 	__( "CSS", "wdesignkit" );
 	__( "Can Not Find Widget, Please Try Again Later!", "wdesignkit" );
@@ -467,9 +468,12 @@
 	__( "Install Plus Addons for Elementor Plugin for Free Navigation Menu", "wdesignkit" );
 	__( "Install Required Plugin", "wdesignkit" );
 	__( "Install and activate the Pro add-on to add and manage licence keys.", "wdesignkit" );
+	__( "Install this widget?", "wdesignkit" );
+	__( "Install", "wdesignkit" );
 	__( "Installation Failed!", "wdesignkit" );
 	__( "Installation Failed", "wdesignkit" );
 	__( "Installation Successful!", "wdesignkit" );
+	__( "Installation cancelled.", "wdesignkit" );
 	__( "Installation failed for Bricks Theme", "wdesignkit" );
 	__( "Installation failed for Elementor Plugin", "wdesignkit" );
 	__( "Installation failed for Nexter Blocks Plugin", "wdesignkit" );
@@ -486,6 +490,7 @@
 	__( "Installing Plugins & Theme", "wdesignkit" );
 	__( "Installing Plugins and Theme", "wdesignkit" );
 	__( "Installing Required Plugin", "wdesignkit" );
+	__( "Installing Widget", "wdesignkit" );
 	__( "Invalid Email Format", "wdesignkit" );
 	__( "Invalid Login Details", "wdesignkit" );
 	__( "Invalid Login Key", "wdesignkit" );
@@ -1006,6 +1011,7 @@
 	__( "This widget is deactivated and is not loaded on your site.", "wdesignkit" );
 	__( "This widget uses the PHP Editor, which needs the WDesignKit Pro add-on. It was not saved.", "wdesignkit" );
 	__( "This widget was built with the PHP Editor.", "wdesignkit" );
+	__( "This will add the widget to your site.", "wdesignkit" );
 	__( "This will remove your Widget from your current website. If you need to use it in the future, you can simply download it again from the server.", "wdesignkit" );
 	__( "This will remove your widget from cloud and local system both. Make sure you download it as a ZIP as then you will not be able to get access of it.", "wdesignkit" );
 	__( "Time", "wdesignkit" );

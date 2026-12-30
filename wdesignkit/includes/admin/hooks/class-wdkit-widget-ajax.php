@@ -651,6 +651,20 @@ if ( ! class_exists( 'Wdkit_Widget_Ajax' ) ) {
 				if ( ! is_wp_error( $files ) && ( ( '' !== $files['folder_name'] && Wdkit_Php_Guard::safe_segment( $files['folder_name'] ) !== $folder_name ) || ( '' !== $files['file_name'] && Wdkit_Php_Guard::safe_segment( $files['file_name'] ) !== $file_name ) ) ) {
 					$files = new WP_Error( 'wdkit_name_mismatch', __( 'The widget name does not match its definition.', 'wdesignkit' ) );
 				}
+
+				// This widget declares no hand-written PHP, so its generated .php must stay
+				// within the names the generators emit. A file that steps outside that list
+				// carries PHP the template built from attacker-controlled data (a field name
+				// or value), and the save is refused before anything is written. Pro-authored
+				// PHP never reaches here: that goes through the $touches_php branch above,
+				// where the add-on authorises and checks the code itself.
+				if ( ! is_wp_error( $files ) && is_array( $files ) && isset( $files['php'] ) && '' !== (string) $files['php'] ) {
+					$profile = Wdkit_Php_Guard::check_generated_profile( (string) $files['php'], $file_name, 'widget-save:' . $plugin );
+
+					if ( is_wp_error( $profile ) ) {
+						$files = $profile;
+					}
+				}
 			}
 
 			if ( is_wp_error( $files ) || ! is_array( $files ) ) {

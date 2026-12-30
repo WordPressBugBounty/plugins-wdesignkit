@@ -5,7 +5,7 @@ Tags: elementor templates, wordpress mcp, widget builder, elementor widgets, ai 
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.9.0
+Stable tag: 2.9.1
 License: GPLv3
 License URI: https://opensource.org/licenses/GPL-3.0
 
@@ -186,6 +186,11 @@ These fonts ship in assets/fonts/, each with its licence file (SIL OFL 1.1), and
 GSAP is not bundled because its licence is not GPL-compatible; widget authors who add GSAP or any other external script URL to a widget load it from that third party.
 
 == Changelog ==
+
+2.9.1 - 29 Dec 2026
+Security: Widget Builder generated files no longer let a crafted field name run as PHP code.
+Security: Opening the widget download link no longer installs or publishes a widget without the administrator's confirmation.
+Fixed: Minor Bug Fixes & Improvements.
 
 2.9.0 - 24 Dec 2026
 New: Extension API so add-ons can extend WDesignKit through documented hooks.
